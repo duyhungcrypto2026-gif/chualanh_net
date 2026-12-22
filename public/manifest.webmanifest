@@ -1,0 +1,11 @@
+{
+  "name": "chualanh.net — Tri Thức Lối Sống Thuận Tự Nhiên",
+  "short_name": "chualanh.net",
+  "description": "Thư viện tri thức thực dưỡng hiện đại, dược thảo Úc tham khảo và hệ điều hành thói quen lành mạnh mỗi ngày.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F6F1",
+  "theme_color": "#1A4731",
+  "lang": "vi",
+  "orientation": "portrait-primary"
+}

@@ -1,0 +1,244 @@
+import React, { useState } from 'react';
+import { Check, RotateCcw } from 'lucide-react';
+import type { FunnelCtaMapping, HealingProtocol, HealthCondition } from '../../shared/types';
+import { useHabitChecklist } from '../hooks/useHabitChecklist';
+import { EDITORIAL_IMAGES } from '../../data/seedData';
+import {
+  EditorialImage,
+  FunnelCtaBox,
+  YmylDisclaimerBanner,
+} from '../components/CoreEditorialBlocks';
+
+export function ProtocolsPage({
+  protocols,
+  conditions,
+  ctas,
+}: {
+  protocols: HealingProtocol[];
+  conditions: HealthCondition[];
+  ctas: FunnelCtaMapping[];
+}) {
+  const [activeProtocolId, setActiveProtocolId] = useState<string>(
+    protocols[0]?.id || 'proto-7-buoc'
+  );
+  const {
+    selectedDay,
+    setSelectedDay,
+    completedToday,
+    toggleHabit,
+    resetProgress,
+    totalCompletedAllDays,
+  } = useHabitChecklist();
+
+  const currentProtocol =
+    protocols.find((p) => p.id === activeProtocolId) || protocols[0] || null;
+  const totalSteps = currentProtocol?.steps.length || 0;
+  const doneInProtocolToday = currentProtocol
+    ? currentProtocol.steps.filter((s) => completedToday.includes(s.habit_key)).length
+    : 0;
+  const percentToday = totalSteps > 0 ? Math.round((doneInProtocolToday / totalSteps) * 100) : 0;
+
+  const consultCta = ctas.find((c) => c.cta_slug === 'tu-van-lo-trinh-7-ngay') || null;
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-12">
+      {/* Header */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-7 space-y-4">
+          <p className="text-xs font-medium text-[#57534A]">
+            Hệ điều hành Thói quen 7 ngày · Lưu trực tiếp trên trình duyệt
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">
+            Phác đồ Quân bình &amp; Checklist Thực hành Mỗi ngày
+          </h1>
+          <p className="text-base leading-relaxed text-[#57534A] max-w-2xl">
+            Chạm để đánh dấu từng thói quen thuận tự nhiên bạn hoàn thành trong ngày. Tiến độ được
+            lưu tự động trên thiết bị mà không cần đăng ký tài khoản.
+          </p>
+        </div>
+        <div className="lg:col-span-5 rounded-xl overflow-hidden border border-[#E2DDD2]">
+          <EditorialImage
+            src={EDITORIAL_IMAGES.protocol}
+            alt="Nhật ký thói quen buổi sáng và tách trà ấm bên ánh nắng sớm"
+            aspectClass="aspect-[4/3]"
+          />
+        </div>
+      </section>
+
+      {/* Protocol Switcher */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#EFECE4] rounded-xl w-full sm:w-fit">
+        {protocols.map((proto) => {
+          const active = proto.id === currentProtocol?.id;
+          return (
+            <button
+              key={proto.id}
+              type="button"
+              onClick={() => setActiveProtocolId(proto.id)}
+              className={`min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                active
+                  ? 'bg-white text-[#1A4731] font-semibold shadow-sm'
+                  : 'text-[#57534A] hover:text-[#1C1B18]'
+              }`}
+            >
+              {proto.title}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 7-Day Interactive Checklist Panel */}
+      {currentProtocol && (
+        <section
+          aria-label="Checklist thực hành 7 ngày"
+          className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-8 space-y-6"
+        >
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2DDD2] pb-5">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-medium text-[#57534A]">
+                {currentProtocol.category} · Lộ trình {currentProtocol.duration_days} ngày
+              </p>
+              <h2 className="font-serif text-2xl font-semibold text-[#1C1B18]">
+                {currentProtocol.title}
+              </h2>
+              <p className="text-sm leading-relaxed text-[#57534A]">
+                {currentProtocol.geo_direct_answer}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-5 shrink-0">
+              <div className="text-left md:text-right">
+                <p className="text-xs text-[#57534A]">Ngày {selectedDay} hoàn thành</p>
+                <p
+                  data-testid="habit-progress-summary"
+                  className="font-mono tabular-nums text-2xl font-semibold text-[#1A4731]"
+                >
+                  {doneInProtocolToday}/{totalSteps} ({percentToday}%)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={resetProgress}
+                aria-label="Đặt lại toàn bộ tiến độ 7 ngày"
+                className="min-h-[44px] px-3 py-2 rounded-lg border border-[#E2DDD2] text-xs font-medium text-[#57534A] hover:text-[#1C1B18] hover:bg-[#F8F6F1] inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Đặt lại</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Horizontal 7-Day Selector */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {[1, 2, 3, 4, 5, 6, 7].map((day) => {
+              const active = selectedDay === day;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => setSelectedDay(day)}
+                  className={`min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                    active
+                      ? 'bg-[#1A4731] text-white font-semibold'
+                      : 'bg-[#F8F6F1] text-[#57534A] border border-[#E2DDD2] hover:border-[#1A4731]/40'
+                  }`}
+                >
+                  Ngày {day}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Step Checkboxes */}
+          <ul className="divide-y divide-[#E2DDD2]">
+            {currentProtocol.steps.map((step) => {
+              const checked = completedToday.includes(step.habit_key);
+              return (
+                <li key={step.id} className="py-4 first:pt-2 last:pb-0">
+                  <label className="flex items-start gap-4 cursor-pointer group">
+                    <span className="pt-0.5 shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleHabit(step.habit_key)}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors ${
+                          checked
+                            ? 'bg-[#1A4731] border-[#1A4731] text-white'
+                            : 'bg-[#F8F6F1] border-[#C9C1B0] group-hover:border-[#1A4731]'
+                        }`}
+                      >
+                        {checked && <Check className="w-4 h-4" />}
+                      </span>
+                    </span>
+
+                    <div className="flex-1 space-y-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span
+                          className={`text-base font-semibold ${
+                            checked ? 'line-through text-[#57534A]' : 'text-[#1C1B18]'
+                          }`}
+                        >
+                          {String(step.step_number).padStart(2, '0')}. {step.title}
+                        </span>
+                        {step.time_window && (
+                          <span className="font-mono text-xs text-[#57534A] tabular-nums">
+                            {step.time_window}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm leading-relaxed text-[#57534A]">{step.action_detail}</p>
+                    </div>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+
+          <p className="text-xs text-[#57534A] pt-2 border-t border-[#E2DDD2] tabular-nums">
+            Tổng lượt thói quen bạn đã hoàn thành trong 7 ngày: <strong>{totalCompletedAllDays}</strong>
+          </p>
+        </section>
+      )}
+
+      {/* Health Conditions Educational Reference */}
+      <section aria-label="Tình trạng sức khỏe tham khảo lối sống" className="space-y-5">
+        <div className="space-y-1">
+          <h2 className="font-serif text-2xl font-semibold text-[#1C1B18]">
+            Hồ sơ Lối sống theo Tình trạng Thường gặp
+          </h2>
+          <p className="text-sm text-[#57534A]">
+            Gợi ý điều chỉnh bữa ăn và nhịp sinh học bổ trợ (luôn song hành cùng thăm khám y khoa).
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {conditions.map((cond) => (
+            <article
+              key={cond.id}
+              className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4"
+            >
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium text-[#1A4731]">{cond.organ_system}</p>
+                <h3 className="font-serif text-xl font-semibold text-[#1C1B18]">{cond.name}</h3>
+              </div>
+              <p className="text-sm leading-relaxed text-[#57534A]">{cond.geo_direct_answer}</p>
+              <p className="text-sm leading-relaxed text-[#1C1B18]">
+                <strong className="font-semibold">Trọng tâm thói quen: </strong>
+                {cond.lifestyle_focus}
+              </p>
+              <p className="text-xs leading-relaxed text-[#57534A] pt-3 border-t border-[#E2DDD2]">
+                {cond.medical_disclaimer}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <FunnelCtaBox cta={consultCta} fallbackSlug="tu-van-lo-trinh-7-ngay" />
+      <YmylDisclaimerBanner />
+    </div>
+  );
+}

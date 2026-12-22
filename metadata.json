@@ -1,0 +1,6 @@
+{
+  "name": "chualanh.net",
+  "description": "Nền tảng tri thức độc lập về lối sống thuận tự nhiên, thực dưỡng hiện đại, dược thảo Úc tham khảo và hệ điều hành thói quen lành mạnh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

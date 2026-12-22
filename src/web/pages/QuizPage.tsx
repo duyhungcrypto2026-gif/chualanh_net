@@ -1,0 +1,185 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
+import { evaluateYinYangQuiz, YIN_YANG_QUIZ_QUESTIONS } from '../../shared/quiz';
+import type { FoodItem, FunnelCtaMapping } from '../../shared/types';
+import { FunnelCtaBox, YmylDisclaimerBanner } from '../components/CoreEditorialBlocks';
+
+export function QuizPage({
+  foods,
+  ctas,
+  onNavigate,
+}: {
+  foods: FoodItem[];
+  ctas: FunnelCtaMapping[];
+  onNavigate: (path: string) => void;
+}) {
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const answeredCount = Object.keys(answers).length;
+  const totalQuestions = YIN_YANG_QUIZ_QUESTIONS.length;
+  const allAnswered = answeredCount === totalQuestions;
+
+  const evaluation = useMemo(() => {
+    if (!submitted || !allAnswered) return null;
+    const scores = YIN_YANG_QUIZ_QUESTIONS.map((q) => answers[q.id] ?? 0);
+    return evaluateYinYangQuiz(scores);
+  }, [submitted, allAnswered, answers]);
+
+  const recommendedFoods = useMemo(() => {
+    if (!evaluation) return [];
+    return foods.filter((f) => evaluation.recommendedFoodSlugs.includes(f.slug));
+  }, [evaluation, foods]);
+
+  const matchedCta = evaluation
+    ? ctas.find((c) => c.cta_slug === evaluation.ctaSlug) || null
+    : null;
+
+  const handleSelect = (questionId: string, score: number) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: score }));
+  };
+
+  const handleReset = () => {
+    setAnswers({});
+    setSubmitted(false);
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
+      <header className="space-y-3">
+        <p className="text-xs font-medium text-[#57534A]">
+          Công cụ tương tác 30 giây · Ban Biên Tập chualanh.net
+        </p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">
+          Bữa ăn hiện tại của bạn đang nghiêng Âm hay Dương?
+        </h1>
+        <p className="text-base leading-relaxed text-[#57534A]">
+          Chọn 5 thói quen gần đúng nhất với bữa cơm hôm nay để nhận ngay gợi ý thực phẩm Câu số 5
+          và bước điều chỉnh nhịp sinh học phù hợp.
+        </p>
+      </header>
+
+      {!evaluation ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (allAnswered) setSubmitted(true);
+          }}
+          className="space-y-6"
+        >
+          {YIN_YANG_QUIZ_QUESTIONS.map((q, idx) => (
+            <fieldset
+              key={q.id}
+              className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 space-y-4"
+            >
+              <legend className="font-serif text-lg sm:text-xl font-semibold text-[#1C1B18]">
+                {idx + 1}. {q.question}
+              </legend>
+
+              <div className="space-y-2.5">
+                {q.options.map((opt) => {
+                  const selected = answers[q.id] === opt.score;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelect(q.id, opt.score)}
+                      aria-pressed={selected}
+                      className={`w-full text-left min-h-[48px] px-4 py-3 rounded-xl border text-[15px] leading-snug transition-colors ${
+                        selected
+                          ? 'bg-[#1A4731] text-white border-[#1A4731] font-medium'
+                          : 'bg-[#F8F6F1] text-[#1C1B18] border-[#E2DDD2] hover:border-[#1A4731]/50'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <p className="text-sm text-[#57534A] tabular-nums">
+              Đã chọn <strong>{answeredCount}</strong>/{totalQuestions} câu hỏi
+            </p>
+            <button
+              type="submit"
+              disabled={!allAnswered}
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-lg bg-[#1A4731] text-white text-sm font-semibold hover:bg-[#133524] disabled:opacity-45 transition-colors"
+            >
+              <span>Xem kết quả quân bình</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      ) : (
+        <section
+          aria-label="Kết quả trắc nghiệm Âm Dương"
+          data-testid="quiz-result-panel"
+          className="space-y-6"
+        >
+          <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 sm:p-8 space-y-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2DDD2] pb-4">
+              <p className="text-xs font-medium text-[#1A4731]">
+                Kết quả định hướng bữa ăn · Điểm quân bình:{' '}
+                <span className="font-mono tabular-nums">{evaluation.totalScore}</span>
+              </p>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#57534A] hover:text-[#1C1B18]"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Làm lại trắc nghiệm</span>
+              </button>
+            </div>
+
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1C1B18]">
+              {evaluation.title}
+            </h2>
+            <p className="text-base leading-relaxed text-[#57534A]">{evaluation.summary}</p>
+
+            <div className="bg-[#F8F6F1] border border-[#E2DDD2] rounded-xl p-5 space-y-1.5">
+              <p className="text-xs font-semibold text-[#1A4731]">
+                Hành động đổi thói quen ngay hôm nay
+              </p>
+              <p className="text-[15px] font-medium text-[#1C1B18]">{evaluation.dailyMicroSwap}</p>
+            </div>
+
+            {recommendedFoods.length > 0 && (
+              <div className="space-y-3 pt-2">
+                <h3 className="font-serif text-xl font-semibold text-[#1C1B18]">
+                  Thực phẩm Câu số 5 nên ưu tiên tuần này
+                </h3>
+                <ul className="divide-y divide-[#E2DDD2] border-t border-[#E2DDD2]">
+                  {recommendedFoods.map((food) => (
+                    <li key={food.id} className="py-3.5 space-y-1">
+                      <p className="font-semibold text-[#1C1B18]">{food.name}</p>
+                      <p className="text-sm text-[#57534A]">{food.cooking_tip}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('/phac-do')}
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-[#1A4731] text-[#1A4731] text-sm font-semibold hover:bg-[#1A4731]/5 transition-colors"
+              >
+                <span>Mở Checklist Phác đồ 7 ngày</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <FunnelCtaBox cta={matchedCta} fallbackSlug={evaluation.ctaSlug} />
+        </section>
+      )}
+
+      <YmylDisclaimerBanner compact />
+    </div>
+  );
+}

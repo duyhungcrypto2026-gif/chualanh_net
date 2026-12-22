@@ -1,0 +1,240 @@
+export type FoodClassification = 'prefer_q5' | 'avoid_q3' | 'conditional';
+export type YinYangScore = 'strongly_yin' | 'yin' | 'balanced' | 'yang' | 'strongly_yang';
+export type HerbRiskLevel = 'low' | 'moderate_caution' | 'high_toxicity_risk';
+export type ArticleStatus = 'draft' | 'review' | 'published' | 'archived';
+
+export interface FoodItem {
+  id: string;
+  slug: string;
+  name: string;
+  name_unsigned: string;
+  classification: FoodClassification;
+  yin_yang_score: YinYangScore;
+  food_group: string;
+  summary: string;
+  cooking_tip: string;
+  caution_note?: string | null;
+  image_url?: string | null;
+  cta_slug?: string | null;
+}
+
+export interface AustralianHerb {
+  id: string;
+  slug: string;
+  name: string;
+  name_unsigned: string;
+  english_name: string;
+  organ_system: string;
+  risk_level: HerbRiskLevel;
+  reference_price_vnd: number;
+  summary: string;
+  usage_guide: string;
+  safety_warning: string;
+  image_url?: string | null;
+  cta_slug?: string | null;
+}
+
+export interface ProtocolStep {
+  id: string;
+  protocol_id: string;
+  step_number: number;
+  title: string;
+  action_detail: string;
+  time_window?: string | null;
+  habit_key: string;
+}
+
+export interface HealingProtocol {
+  id: string;
+  slug: string;
+  title: string;
+  title_unsigned: string;
+  category: string;
+  duration_days: number;
+  summary: string;
+  geo_direct_answer: string;
+  image_url?: string | null;
+  steps: ProtocolStep[];
+}
+
+export interface HealthCondition {
+  id: string;
+  slug: string;
+  name: string;
+  name_unsigned: string;
+  organ_system: string;
+  summary: string;
+  geo_direct_answer: string;
+  lifestyle_focus: string;
+  medical_disclaimer: string;
+  cta_slug?: string | null;
+  protocol_slugs: string[];
+}
+
+export interface MicroHabitSwap {
+  before: string;
+  after: string;
+  impact: string;
+  timeNeeded: string;
+}
+
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  title_unsigned: string;
+  category_id: string;
+  category_name: string;
+  author_name: string;
+  status: ArticleStatus;
+  excerpt: string;
+  geo_direct_answer: string;
+  content_markdown: string;
+  micro_habit_swap: MicroHabitSwap;
+  reading_time_min: number;
+  cover_image_url?: string | null;
+  cta_slug?: string | null;
+  ymyl_verified: boolean;
+  published_at: string;
+}
+
+export interface KnowledgeUnit {
+  id: string;
+  code: string;
+  topic: string;
+  pillar_slug: string;
+  statement: string;
+  practical_habit: string;
+  safety_boundary: string;
+}
+
+export interface FunnelDestination {
+  id: string;
+  code: string;
+  label: string;
+  base_url: string;
+  default_utm_source: string;
+  default_utm_medium: string;
+  description: string;
+  is_active: boolean;
+  updated_at: string;
+}
+
+export interface FunnelCtaMapping {
+  id: string;
+  cta_slug: string;
+  destination_id: string;
+  path_suffix: string;
+  utm_campaign: string;
+  utm_content: string;
+  headline: string;
+  subcopy: string;
+  button_label: string;
+  entity_type: string;
+  is_enabled: boolean;
+}
+
+export interface FunnelClickEvent {
+  id: string;
+  cta_slug: string;
+  destination_id: string;
+  referrer_path: string;
+  user_agent_group: string;
+  clicked_at: string;
+}
+
+export interface SeoFaqItem {
+  q: string;
+  a: string;
+}
+
+export interface SeoGeoMetadata {
+  id: string;
+  entity_type: string;
+  entity_slug: string;
+  route_path: string;
+  meta_title: string;
+  meta_description: string;
+  geo_direct_answer: string;
+  schema_type: string;
+  faq: SeoFaqItem[];
+  llms_txt_priority: number;
+  is_indexable: boolean;
+  updated_at: string;
+}
+
+export interface AiContentPillar {
+  id: string;
+  slug: string;
+  name: string;
+  objective: string;
+  target_cta_slug: string;
+  forbidden_claims: string[];
+  is_active: boolean;
+}
+
+export interface AiPromptTemplate {
+  id: string;
+  step_name: string;
+  system_prompt: string;
+  user_prompt_template: string;
+}
+
+export interface AiJobStepLog {
+  id: string;
+  job_id: string;
+  step_order: number;
+  step_name: string;
+  status: 'ok' | 'warn' | 'error';
+  output_summary: string;
+  created_at: string;
+}
+
+export interface AiEditorialJob {
+  id: string;
+  pillar_id: string;
+  topic_title: string;
+  target_slug: string;
+  status: 'queued' | 'running' | 'pending_human_review' | 'published' | 'failed';
+  ymyl_check_passed: boolean;
+  ymyl_report: {
+    flaggedTerms: string[];
+    notes: string;
+  };
+  generated_article_id?: string | null;
+  error_message?: string | null;
+  created_at: string;
+  updated_at: string;
+  step_logs: AiJobStepLog[];
+}
+
+export interface R2MediaAsset {
+  id: string;
+  object_key: string;
+  public_url: string;
+  entity_type: string;
+  mime_type: string;
+  size_bytes: number;
+  alt_text: string;
+  uploaded_at: string;
+}
+
+export interface CmsAuditLog {
+  id: string;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  summary: string;
+  actor: string;
+  created_at: string;
+}
+
+export interface SearchResult {
+  entity_id: string;
+  entity_type: 'article' | 'food' | 'herb' | 'protocol' | 'condition';
+  slug: string;
+  route: string;
+  title: string;
+  excerpt: string;
+  meta: string;
+}
