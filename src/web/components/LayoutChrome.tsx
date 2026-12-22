@@ -5,11 +5,15 @@ import {
   Compass,
   Leaf,
   Lock,
+  Moon,
+  Search,
   Sparkles,
+  Sun,
   Utensils,
   X,
 } from 'lucide-react';
 import { useAdminAuth } from '../hooks/useAdminAuth';
+import { useReaderPrefs, useScrollDirection } from '../hooks/useReaderPrefs';
 import { PWAInstallButton } from './PwaControls';
 
 export type AppRoute =
@@ -32,11 +36,16 @@ const NAV_ITEMS: Array<{ path: AppRoute; label: string; shortLabel: string; icon
 export function TopHeader({
   currentPath,
   onNavigate,
+  onOpenSearch,
+  onPrefetchRoute,
 }: {
   currentPath: string;
   onNavigate: (path: string) => void;
+  onOpenSearch?: () => void;
+  onPrefetchRoute?: (path: string) => void;
 }) {
   const { isAuthenticated, openAdminModal } = useAdminAuth();
+  const { warmNight, toggleWarmNight } = useReaderPrefs();
 
   const handleAdminClick = () => {
     if (isAuthenticated) {
@@ -48,7 +57,7 @@ export function TopHeader({
 
   return (
     <header className="sticky top-0 z-30 h-14 md:h-16 bg-[#F8F6F1]/95 backdrop-blur-md border-b border-[#E2DDD2]">
-      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Single text element wordmark */}
         <a
           href="/"
@@ -64,7 +73,7 @@ export function TopHeader({
         {/* Zone 2: 5 concise single-line text links */}
         <nav
           aria-label="Điều hướng chính"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#57534A]"
+          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-[#57534A]"
         >
           {NAV_ITEMS.map((item) => {
             const active =
@@ -75,6 +84,8 @@ export function TopHeader({
               <a
                 key={item.path}
                 href={item.path}
+                onMouseEnter={() => onPrefetchRoute?.(item.path)}
+                onFocus={() => onPrefetchRoute?.(item.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(item.path);
@@ -92,13 +103,39 @@ export function TopHeader({
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action (+ conditional PWA install when available) */}
-        <div className="shrink-0 flex items-center gap-2">
+        {/* Zone 3: Compact reader utilities + 1 primary Admin CTA */}
+        <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
+          {onOpenSearch && (
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Tìm kiếm nhanh (Ctrl+K)"
+              data-testid="header-search-btn"
+              className="min-h-[40px] min-w-[40px] sm:px-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E2DDD2] bg-white text-[#57534A] hover:text-[#1A4731] hover:border-[#1A4731]/50 transition-colors"
+            >
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden lg:inline font-mono text-[11px]">⌘K</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={toggleWarmNight}
+            aria-label={warmNight ? 'Tắt Chế độ Đọc Đêm Ấm' : 'Bật Chế độ Đọc Đêm Ấm'}
+            aria-pressed={warmNight}
+            data-testid="warm-night-toggle"
+            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD2] bg-white text-[#57534A] hover:text-[#1A4731] hover:border-[#1A4731]/50 transition-colors"
+          >
+            {warmNight ? (
+              <Sun className="w-4 h-4 text-[#D9A75A]" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
           <PWAInstallButton variant="header" />
           <button
             type="button"
             onClick={handleAdminClick}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg bg-[#1A4731] text-white text-xs sm:text-sm font-medium hover:bg-[#133524] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A4731]"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 sm:px-4 py-2 rounded-lg bg-[#1A4731] text-white text-xs sm:text-sm font-medium hover:bg-[#133524] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A4731]"
           >
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{isAuthenticated ? 'Bảng Quản trị' : 'Quản trị'}</span>
@@ -116,10 +153,14 @@ export function MobileBottomNav({
   currentPath: string;
   onNavigate: (path: string) => void;
 }) {
+  const scrollDir = useScrollDirection();
+
   return (
     <nav
       aria-label="Thanh điều hướng di động"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-[56px] pb-safe bg-[#F8F6F1]/95 backdrop-blur-md border-t border-[#E2DDD2]"
+      className={`md:hidden fixed bottom-0 left-0 right-0 z-40 h-[56px] pb-safe bg-[#F8F6F1]/95 backdrop-blur-md border-t border-[#E2DDD2] transition-transform duration-200 ${
+        scrollDir === 'down' ? 'translate-y-full' : 'translate-y-0'
+      }`}
     >
       <div className="grid grid-cols-5 h-full max-w-md mx-auto">
         {NAV_ITEMS.map((item) => {

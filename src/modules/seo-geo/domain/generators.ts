@@ -557,6 +557,31 @@ export function resolveSeoForRoute(
     };
   }
 
+  // Embed widgets (/embed/bai-viet/:slug, /embed/thuc-pham/:slug): 200 with noindex
+  if (cleanPath.startsWith('/embed/')) {
+    return {
+      status: 200,
+      noindex: true,
+      meta: {
+        id: 'seo-embed',
+        entity_type: 'embed',
+        entity_slug: cleanPath.slice('/embed/'.length) || 'widget',
+        route_path: cleanPath,
+        meta_title: 'Thẻ tri thức nhúng | Ban Biên Tập chualanh.net',
+        meta_description: 'Tài liệu tham khảo chuẩn YMYL nhúng trực tiếp từ chualanh.net.',
+        geo_direct_answer: '',
+        schema_type: 'WebPage',
+        faq: [],
+        llms_txt_priority: 0,
+        is_indexable: false,
+        updated_at: DEFAULT_STABLE_LASTMOD,
+      },
+      imageUrl: defaultImage,
+      ogType: 'website',
+      jsonLd: null,
+    };
+  }
+
   // Trust & Editorial Policy Pages
   const trustMatch = TRUST_PAGE_SPECS.find((tp) => tp.route_path === cleanPath);
   if (trustMatch) {
@@ -904,3 +929,47 @@ export function injectSeoIntoHtml(
   out = out.replace('</head>', `    ${injectedHeadTags}\n  </head>`);
   return out;
 }
+
+/**
+ * Generates lightweight auto-resizing embed script for reverse Deep Ocean Funnel (/embed.js).
+ */
+export function generateEmbedScriptJs(origin: string): string {
+  const cleanOrigin = origin.replace(/\/+$/, '');
+  return `(function(){
+  var ORIGIN = ${JSON.stringify(cleanOrigin)};
+  var nodes = document.querySelectorAll('[data-chualanh-embed][data-slug]');
+  var iframes = [];
+  for (var i = 0; i < nodes.length; i++) {
+    var el = nodes[i];
+    if (el.getAttribute('data-chualanh-mounted')) continue;
+    el.setAttribute('data-chualanh-mounted', '1');
+    var kind = el.getAttribute('data-chualanh-embed') === 'article' ? 'bai-viet' : 'thuc-pham';
+    var slug = encodeURIComponent(el.getAttribute('data-slug') || '');
+    if (!slug) continue;
+    var frame = document.createElement('iframe');
+    frame.src = ORIGIN + '/embed/' + kind + '/' + slug;
+    frame.title = 'Thẻ tri thức chualanh.net';
+    frame.loading = 'lazy';
+    frame.style.width = '100%';
+    frame.style.border = '0';
+    frame.style.minHeight = '260px';
+    frame.style.borderRadius = '14px';
+    frame.style.overflow = 'hidden';
+    frame.setAttribute('scrolling', 'no');
+    el.innerHTML = '';
+    el.appendChild(frame);
+    iframes.push(frame);
+  }
+  window.addEventListener('message', function(ev) {
+    if (ev.origin !== ORIGIN || !ev.data || ev.data.type !== 'chualanh:resize') return;
+    var h = Number(ev.data.height);
+    if (!isFinite(h) || h < 120 || h > 4000) return;
+    for (var j = 0; j < iframes.length; j++) {
+      if (iframes[j].contentWindow === ev.source) {
+        iframes[j].style.height = Math.ceil(h) + 'px';
+      }
+    }
+  });
+})();`;
+}
+

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { AlertTriangle, ArrowRight, Leaf, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, CheckSquare, Leaf, ShieldCheck } from 'lucide-react';
 import type { FunnelCtaMapping, MicroHabitSwap } from '../../shared/types';
 import { YMYL_GLOBAL_DISCLAIMER } from '../../shared/ymyl';
+import { useHabitChecklist } from '../hooks/useHabitChecklist';
 
 export function EditorialImage({
   src,
@@ -45,10 +46,28 @@ export function EditorialImage({
   );
 }
 
-export function MicroHabitSwapCard({ swap }: { swap: MicroHabitSwap }) {
+export function MicroHabitSwapCard({
+  swap,
+  onNavigate,
+}: {
+  swap: MicroHabitSwap;
+  onNavigate?: (path: string) => void;
+}) {
+  const { commitMicroHabit, hasCommittedHabit } = useHabitChecklist();
+  const committed = hasCommittedHabit(swap.after);
+
+  const handleCommit = () => {
+    commitMicroHabit({
+      title: swap.after,
+      detail: `Thay cho: ${swap.before}. Tác động: ${swap.impact}`,
+      timeNeeded: swap.timeNeeded,
+    });
+  };
+
   return (
     <section
       aria-label="Đổi thói quen nhỏ hôm nay"
+      data-testid="micro-habit-swap-card"
       className="my-8 bg-white border border-[#E2DDD2] rounded-xl p-6 sm:p-8"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-[#E2DDD2]">
@@ -72,10 +91,36 @@ export function MicroHabitSwapCard({ swap }: { swap: MicroHabitSwap }) {
         </div>
       </div>
 
-      <p className="pt-4 border-t border-[#E2DDD2] text-sm text-[#57534A]">
-        <strong className="font-semibold text-[#1C1B18]">Tác động tích cực: </strong>
-        {swap.impact}
-      </p>
+      <div className="pt-4 border-t border-[#E2DDD2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <p className="text-sm text-[#57534A]">
+          <strong className="font-semibold text-[#1C1B18]">Tác động tích cực: </strong>
+          {swap.impact}
+        </p>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {!committed ? (
+            <button
+              type="button"
+              data-testid="commit-micro-habit-btn"
+              onClick={handleCommit}
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1A4731] text-white text-xs sm:text-sm font-semibold hover:bg-[#133524] transition-colors whitespace-nowrap"
+            >
+              <CheckSquare className="w-4 h-4" aria-hidden="true" />
+              <span>Tôi sẽ thử hôm nay</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-testid="committed-micro-habit-link"
+              onClick={() => (onNavigate ? onNavigate('/phac-do') : (window.location.href = '/phac-do'))}
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#EDF5F0] border border-[#C6DFD0] text-[#1A4731] text-xs sm:text-sm font-semibold hover:opacity-90 transition-colors whitespace-nowrap"
+            >
+              <Check className="w-4 h-4" aria-hidden="true" />
+              <span>Đã thêm vào Checklist 7 ngày</span>
+            </button>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

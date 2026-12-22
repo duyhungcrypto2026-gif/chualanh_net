@@ -16,12 +16,33 @@
   --color-hairline: #E2DDD2;
 }
 
+:root {
+  --article-font-size: 17px;
+  --article-line-height: 1.82;
+}
+
+html[data-font-scale="sm"] {
+  --article-font-size: 15.5px;
+  --article-line-height: 1.75;
+}
+
+html[data-font-scale="md"] {
+  --article-font-size: 17.5px;
+  --article-line-height: 1.82;
+}
+
+html[data-font-scale="lg"] {
+  --article-font-size: 20px;
+  --article-line-height: 1.88;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
     background-color: var(--color-paper);
     color: var(--color-ink);
     scroll-behavior: smooth;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   h1, h2, h3, .font-editorial {
@@ -37,6 +58,167 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+.article-prose p,
+.article-prose li {
+  font-size: var(--article-font-size);
+  line-height: var(--article-line-height);
+}
+
+/* Warm Night Mode (Sepia-Night — blue-light friendly evening reading) */
+html[data-theme="sepia-night"] {
+  --color-paper: #1C1915;
+  --color-paper-soft: #26211B;
+  --color-ink: #EDE6D8;
+  --color-ink-muted: #B9AFA0;
+  --color-hairline: #3A332A;
+  color-scheme: dark;
+}
+
+html[data-theme="sepia-night"] body,
+html[data-theme="sepia-night"] .bg-\[\#F8F6F1\],
+html[data-theme="sepia-night"] .bg-\[\#F8F6F1\]\/95 {
+  background-color: #1C1915 !important;
+  color: #EDE6D8;
+}
+
+html[data-theme="sepia-night"] .bg-white {
+  background-color: #25201A !important;
+  color: #EDE6D8;
+}
+
+html[data-theme="sepia-night"] .bg-\[\#EFECE4\],
+html[data-theme="sepia-night"] .bg-\[\#F3F0E8\],
+html[data-theme="sepia-night"] .bg-\[\#FAF8F5\] {
+  background-color: #2B261F !important;
+}
+
+html[data-theme="sepia-night"] .bg-\[\#EDF5F0\],
+html[data-theme="sepia-night"] .bg-\[\#EEF5F1\] {
+  background-color: #1E2E25 !important;
+}
+
+html[data-theme="sepia-night"] .bg-\[\#FDF4F4\] {
+  background-color: #341E1E !important;
+}
+
+html[data-theme="sepia-night"] .text-\[\#1C1B18\] {
+  color: #EDE6D8 !important;
+}
+
+html[data-theme="sepia-night"] .text-\[\#57534A\],
+html[data-theme="sepia-night"] .text-\[\#6E695E\] {
+  color: #B9AFA0 !important;
+}
+
+html[data-theme="sepia-night"] .text-\[\#1A4731\] {
+  color: #8FC0A2 !important;
+}
+
+html[data-theme="sepia-night"] .text-\[\#9F2B2B\] {
+  color: #F09595 !important;
+}
+
+html[data-theme="sepia-night"] .text-\[\#4E1A1A\] {
+  color: #F3C4C4 !important;
+}
+
+html[data-theme="sepia-night"] .border-\[\#E2DDD2\],
+html[data-theme="sepia-night"] .border-\[\#D8D1C2\],
+html[data-theme="sepia-night"] .divide-\[\#E2DDD2\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #3A332A !important;
+}
+
+html[data-theme="sepia-night"] .border-\[\#E5B8B8\] {
+  border-color: #6E3434 !important;
+}
+
+/* Inline Glossary Tooltip Trigger */
+abbr.gl {
+  text-decoration: underline dotted #4A6B58;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  cursor: help;
+  color: inherit;
+  border-radius: 2px;
+  transition: background-color 150ms ease;
+}
+
+abbr.gl:hover,
+abbr.gl:focus-visible {
+  background-color: rgba(26, 71, 49, 0.1);
+  outline: 2px solid #1A4731;
+  outline-offset: 2px;
+}
+
+html[data-theme="sepia-night"] abbr.gl {
+  text-decoration-color: #8FC0A2;
+}
+
+html[data-theme="sepia-night"] abbr.gl:hover,
+html[data-theme="sepia-night"] abbr.gl:focus-visible {
+  background-color: rgba(143, 192, 162, 0.16);
+  outline-color: #8FC0A2;
+}
+
+/* Responsive Table-to-Card Transformation on Mobile (<= 640px) */
+.responsive-card-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+@media (max-width: 640px) {
+  .responsive-card-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .responsive-card-table,
+  .responsive-card-table tbody,
+  .responsive-card-table tr,
+  .responsive-card-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-card-table tr {
+    margin-bottom: 12px;
+    border: 1px solid var(--color-hairline);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background-color: var(--color-paper);
+  }
+
+  .responsive-card-table td {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px dashed var(--color-hairline) !important;
+    text-align: left !important;
+  }
+
+  .responsive-card-table td:last-child {
+    border-bottom: 0 !important;
+    padding-bottom: 2px !important;
+  }
+
+  .responsive-card-table td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+    letter-spacing: 0.02em;
   }
 }
 

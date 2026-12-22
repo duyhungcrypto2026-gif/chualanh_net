@@ -5,10 +5,12 @@ import type {
   Article,
   AustralianHerb,
   CmsAuditLog,
+  DiagramItem,
   FoodItem,
   FunnelClickEvent,
   FunnelCtaMapping,
   FunnelDestination,
+  GlossaryTerm,
   HealingProtocol,
   HealthCondition,
   KnowledgeUnit,
@@ -102,6 +104,17 @@ async function requestJson<T>(
   return parsed as T;
 }
 
+const prefetchCache = new Map<string, { expiresAt: number; promise: Promise<unknown> }>();
+
+export function prefetchApi(url: string, ttlMs = 30000): void {
+  const existing = prefetchCache.get(url);
+  if (existing && existing.expiresAt > Date.now()) return;
+  const promise = fetch(url)
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  prefetchCache.set(url, { expiresAt: Date.now() + ttlMs, promise });
+}
+
 export const apiClient = {
   // Auth
   getAuthStatus: () => requestJson<AuthStatusResponse>('/api/auth/status'),
@@ -131,6 +144,8 @@ export const apiClient = {
       `/api/articles/${encodeURIComponent(slug)}`
     ),
   getFunnelCtas: () => requestJson<{ items: FunnelCtaMapping[] }>('/api/funnel/ctas'),
+  getGlossary: () => requestJson<{ source: string; items: GlossaryTerm[] }>('/api/glossary'),
+  getDiagrams: () => requestJson<{ source: string; items: DiagramItem[] }>('/api/diagrams'),
   search: (q: string) =>
     requestJson<{ query: string; normalized: string; items: SearchResult[] }>(
       `/api/search?q=${encodeURIComponent(q)}`
@@ -237,6 +252,48 @@ export const apiClient = {
   deleteKnowledgeUnit: (token: string, id: string) =>
     requestJson<{ deleted: boolean }>(
       `/api/admin/knowledge-units/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token
+    ),
+
+  // Admin Glossary & Diagrams CRUD
+  getAdminGlossary: (token: string) =>
+    requestJson<{ items: GlossaryTerm[] }>('/api/admin/glossary', {}, token),
+  createGlossaryTerm: (token: string, payload: Partial<GlossaryTerm>) =>
+    requestJson<{ item: GlossaryTerm }>(
+      '/api/admin/glossary',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token
+    ),
+  updateGlossaryTerm: (token: string, id: string, payload: Partial<GlossaryTerm>) =>
+    requestJson<{ item: GlossaryTerm }>(
+      `/api/admin/glossary/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token
+    ),
+  deleteGlossaryTerm: (token: string, id: string) =>
+    requestJson<{ deleted: boolean }>(
+      `/api/admin/glossary/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token
+    ),
+  getAdminDiagrams: (token: string) =>
+    requestJson<{ items: DiagramItem[] }>('/api/admin/diagrams', {}, token),
+  createDiagram: (token: string, payload: Partial<DiagramItem>) =>
+    requestJson<{ item: DiagramItem }>(
+      '/api/admin/diagrams',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token
+    ),
+  updateDiagram: (token: string, id: string, payload: Partial<DiagramItem>) =>
+    requestJson<{ item: DiagramItem }>(
+      `/api/admin/diagrams/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token
+    ),
+  deleteDiagram: (token: string, id: string) =>
+    requestJson<{ deleted: boolean }>(
+      `/api/admin/diagrams/${encodeURIComponent(id)}`,
       { method: 'DELETE' },
       token
     ),

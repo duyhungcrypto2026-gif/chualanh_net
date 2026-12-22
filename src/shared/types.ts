@@ -250,3 +250,49 @@ export interface SearchResult {
   excerpt: string;
   meta: string;
 }
+
+export interface GlossaryTerm {
+  id: string;
+  slug: string;
+  term: string;
+  short_definition: string;
+  pillar_slug: string;
+  related_route?: string | null;
+  updated_at?: string;
+}
+
+export interface DiagramItem {
+  id: string;
+  slug: string;
+  title: string;
+  caption: string;
+  svg_content?: string | null;
+  image_url?: string | null;
+  pillar_slug: string;
+  updated_at?: string;
+}
+
+export interface ArticleAuditItem {
+  code: string;
+  label: string;
+  detail: string;
+}
+
+export interface ArticleAuditReport {
+  score: number;
+  ymylPassed: boolean;
+  flaggedTerms: string[];
+  blockers: ArticleAuditItem[];
+  warnings: ArticleAuditItem[];
+  passes: ArticleAuditItem[];
+}
+
+export interface CommittedMicroHabit {
+  id: string;
+  title: string;
+  detail: string;
+  timeNeeded: string;
+  sourceRoute: string;
+  committedAt: string;
+}
+

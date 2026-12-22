@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarPlus, Check, Download, RotateCcw, Upload } from 'lucide-react';
+import { CalendarPlus, Check, Download, RotateCcw, Trash2, Upload } from 'lucide-react';
 import type { FunnelCtaMapping, HealingProtocol, HealthCondition } from '../../shared/types';
 import { useHabitChecklist } from '../hooks/useHabitChecklist';
 import { EDITORIAL_IMAGES } from '../../data/seedData';
@@ -62,6 +62,8 @@ export function ProtocolsPage({
     setSelectedDay,
     completedToday,
     toggleHabit,
+    committedHabits,
+    removeCommittedHabit,
     resetProgress,
     importProgress,
     progress,
@@ -310,6 +312,80 @@ export function ProtocolsPage({
               {backupNotice}
             </p>
           )}
+        </section>
+      )}
+
+      {/* Committed Micro-Habits synced from Articles & 3-Pillar Pathways */}
+      {committedHabits.length > 0 && (
+        <section
+          aria-label="Thói quen nhỏ bạn đã cam kết thử hôm nay"
+          data-testid="committed-habits-section"
+          className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-8 space-y-4"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
+            <div>
+              <p className="text-xs font-medium text-[#1A4731]">
+                Cam kết 1 chạm từ bài viết &amp; Lộ trình 3 cột
+              </p>
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1B18]">
+                Thói quen nhỏ bạn đã lưu (Ngày {selectedDay})
+              </h2>
+            </div>
+            <span className="font-mono text-xs text-[#57534A] tabular-nums">
+              {committedHabits.length} mục đã lưu
+            </span>
+          </div>
+
+          <ul className="divide-y divide-[#E2DDD2]">
+            {committedHabits.map((item) => {
+              const checked = completedToday.includes(item.id);
+              return (
+                <li key={item.id} className="py-3.5 flex items-start justify-between gap-4">
+                  <label className="flex items-start gap-3.5 cursor-pointer flex-1 group">
+                    <span className="pt-0.5 shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleHabit(item.id)}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`w-6 h-6 rounded-md border flex items-center justify-center transition-colors ${
+                          checked
+                            ? 'bg-[#1A4731] border-[#1A4731] text-white'
+                            : 'bg-[#F8F6F1] border-[#C9C1B0] group-hover:border-[#1A4731]'
+                        }`}
+                      >
+                        {checked && <Check className="w-3.5 h-3.5" />}
+                      </span>
+                    </span>
+                    <div className="space-y-1">
+                      <p
+                        className={`text-sm sm:text-base font-semibold ${
+                          checked ? 'line-through text-[#57534A]' : 'text-[#1C1B18]'
+                        }`}
+                      >
+                        {item.title}
+                      </p>
+                      <p className="text-xs sm:text-sm text-[#57534A] leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => removeCommittedHabit(item.id)}
+                    aria-label={`Xóa thói quen ${item.title}`}
+                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#57534A] hover:text-[#9F2B2B] hover:bg-[#FDF4F4]"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 

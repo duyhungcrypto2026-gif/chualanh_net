@@ -1,0 +1,52 @@
+-- ============================================================================
+-- Migration 0003: Glossary Terms (Chạm-để-xem) & Diagrams (Shortcode)
+-- Nền tảng tri thức độc lập: Ban Biên Tập chualanh.net
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS glossary_terms (
+  id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  term TEXT NOT NULL,
+  short_definition TEXT NOT NULL,
+  pillar_slug TEXT NOT NULL DEFAULT 'thuc-duong-hien-dai',
+  related_route TEXT,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS diagrams (
+  id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  caption TEXT NOT NULL,
+  svg_content TEXT,
+  image_url TEXT,
+  pillar_slug TEXT NOT NULL DEFAULT 'thuc-duong-hien-dai',
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_glossary_slug ON glossary_terms(slug);
+CREATE INDEX IF NOT EXISTS idx_diagrams_slug ON diagrams(slug);
+
+-- 15 thuật ngữ cốt lõi (Idempotent INSERT OR IGNORE)
+INSERT OR IGNORE INTO glossary_terms (id, slug, term, short_definition, pillar_slug, related_route) VALUES
+('gl-01', 'am-duong', 'Âm – Dương', 'Khái niệm cân bằng nhiệt tính và trạng thái thực phẩm: nhóm quá Âm gây lạnh bụng, mệt mỏi; nhóm quá Dương dễ gây khô nóng; mục tiêu thực dưỡng hiện đại là điểm quân bình ấm áp.', 'thuc-duong-hien-dai', '/trac-nghiem'),
+('gl-02', 'cau-so-3', 'Câu số 3', 'Nhóm thực phẩm mang tính cực Âm hoặc tinh luyện công nghiệp (đường trắng, nước ngọt lạnh, đồ chiên rán nhiều dầu cũ) nên tạm giảm khi cơ thể đang phục hồi.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-03', 'cau-so-5', 'Câu số 5', 'Nhóm thực phẩm quân bình nên ưu tiên hằng ngày: ngũ cốc nguyên cám (gạo lứt đỏ), rau củ rễ theo mùa, củ sen, muối mè rang nhạt và gia vị lên men tự nhiên.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-04', 'chao-nano', 'Cháo Nano', 'Cháo gạo lứt nấu thật nhừ với tỷ lệ nước cao và hạt mềm mịn giúp hệ tiêu hóa nhạy cảm hấp thu dễ dàng mà không phải làm việc quá tải.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-05', 'giac-ngu-gio-vang', 'Giấc ngủ Giờ Vàng', 'Khung giờ 22:00 – 02:00 là giai đoạn cơ thể tiết melatonin tự nhiên mạnh nhất, hỗ trợ tái tạo mô tế bào và phục hồi hệ thần kinh.', 'nhip-sinh-hoc-thoi-quen', '/phac-do'),
+('gl-06', 'hit-tho-co-hoanh-4-thi', 'Hít thở cơ hoành 4 thì', 'Kỹ thuật thở chậm bụng phình đều (Hít 4s – Giữ nhẹ 2s – Thở ra 6s – Nghỉ 2s) giúp kích hoạt thần kinh phó giao cảm và làm dịu nhịp tim.', 'nhip-sinh-hoc-thoi-quen', '/phac-do'),
+('gl-07', 'tuong-miso', 'Tương Miso', 'Gia vị đậu nành lên men tự nhiên lâu năm giàu lợi khuẩn sống và enzyme hỗ trợ tiêu hóa; chỉ hòa vào canh khi đã tắt bếp để giữ trọn men sống.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-08', 'nuoc-tuong-tamari', 'Nước tương Tamari', 'Nước tương ủ chượp tự nhiên lâu năm không phụ gia công nghiệp, vị mặn ấm quân bình, dùng lượng nhỏ để nêm canh hoặc chấm rau củ.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-09', 'muoi-me', 'Muối mè', 'Hỗn hợp mè rang chín thơm giã vừa nát trộn muối biển hầm theo tỷ lệ nhạt (12–15 phần mè : 1 phần muối), giàu canxi và chất béo tốt.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-10', 'gao-lut-do', 'Gạo lứt đỏ', 'Hạt gạo giữ nguyên lớp cám giàu vitamin nhóm B và chất xơ hòa tan; cần ngâm 6–8 tiếng trước khi nấu và nhai thật kỹ 30–50 lần mỗi miếng.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-11', 'nhip-sinh-hoc', 'Nhịp sinh học', 'Đồng hồ sinh học 24 giờ điều phối giấc ngủ, hormone, tiêu hóa và nhiệt độ cơ thể theo chu kỳ ánh sáng mặt trời.', 'nhip-sinh-hoc-thoi-quen', '/phac-do'),
+('gl-12', 'amygdalin', 'Amygdalin', 'Hợp chất tự nhiên có trong hạt mơ đắng có thể chuyển hóa thành Cyanide trong hệ tiêu hóa — nhóm nguy cơ độc tính cao tuyệt đối không tự ý sử dụng.', 'duoc-thao-uc-an-toan', '/duoc-thao-uc/hat-mo-dang-uc-canh-bao-doc-tinh'),
+('gl-13', 'cu-sen', 'Củ sen', 'Rau củ rễ giàu chất xơ và khoáng chất có tính ấm nhẹ, thường nấu canh hoặc hầm cùng gạo lứt để hỗ trợ làm ấm phế và êm dịu hệ hô hấp.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-14', 'tra-bancha', 'Trà Bancha', 'Trà lá già lâu năm ít caffein, tính dương nhẹ và kiềm tính, phù hợp uống ấm vào buổi sáng hoặc đầu giờ chiều để hỗ trợ tiêu hóa.', 'thuc-duong-hien-dai', '/thuc-pham'),
+('gl-15', 'canh-duong-sinh', 'Canh dưỡng sinh', 'Nước canh nấu chậm từ 5 loại rau củ tự nhiên (củ cải trắng, lá củ cải, cà rốt, ngưu bàng, nấm đông cô) hỗ trợ bổ sung khoáng chất dịu nhẹ.', 'thuc-duong-hien-dai', '/thuc-pham');
+
+-- 3 sơ đồ giáo dục vector sắc nét
+INSERT OR IGNORE INTO diagrams (id, slug, title, caption, svg_content, pillar_slug) VALUES
+('diag-01', 'lo-trinh-3-cot', 'Sơ đồ Lộ trình 3 Cột Quân Bình chualanh.net', '3 trụ cột phối hợp: Ăn uống Câu 5 – Nhịp sinh học & Thở 4 thì – Trợ phương thảo mộc an toàn.', '<svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ 3 cột quân bình"><rect width="720" height="260" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">Lộ Trình 3 Cột Quân Bình — chualanh.net</text><rect x="28" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="130" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">1. Ăn uống Câu 5</text><text x="130" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Gạo lứt đỏ, củ sen,</text><text x="130" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Miso sống, muối mè</text><text x="130" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9F2B2B">Giảm Câu 3 &amp; đường lạnh</text><rect x="258" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="360" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">2. Nhịp sinh học</text><text x="360" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ăn tối trước 18h30</text><text x="360" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ngủ giờ vàng 22h–02h</text><text x="360" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4A6B58">Thở cơ hoành 4 thì</text><rect x="488" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="590" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">3. Trợ phương an toàn</text><text x="590" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Dược thảo Úc minh bạch</text><text x="590" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Tham khảo theo cơ quan</text><text x="590" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9F2B2B">Chặn nhóm độc tính cao</text></svg>', 'thuc-duong-hien-dai'),
+('diag-02', 'nhip-sinh-hoc-24h', 'Biểu đồ 4 Khung Giờ Vàng Nhịp Sinh Học', 'Chu kỳ 24 giờ thuận tự nhiên từ đón nắng sáng đến giấc ngủ tái tạo 22h00–02h00.', '<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4 khung giờ vàng nhịp sinh học"><rect width="720" height="240" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">4 Khung Giờ Vàng Trong Ngày</text><line x1="60" y1="120" x2="660" y2="120" stroke="#C8D8CE" stroke-width="3"/><circle cx="110" cy="120" r="14" fill="#1A4731"/><text x="110" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">05:30 – 08:30</text><text x="110" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Nước ấm &amp; Nắng sớm</text><circle cx="275" cy="120" r="14" fill="#4A6B58"/><text x="275" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">11:00 – 13:30</text><text x="275" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Nhai kỹ &amp; Thở 5 phút</text><circle cx="445" cy="120" r="14" fill="#8C5A2B"/><text x="445" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">16:30 – 18:30</text><text x="445" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ăn tối nhẹ sớm</text><circle cx="610" cy="120" r="14" fill="#133524"/><text x="610" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">21:00 – 22:30</text><text x="610" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Tắt màn hình &amp; Ngủ sâu</text></svg>', 'nhip-sinh-hoc-thoi-quen'),
+('diag-03', 'thap-thuc-pham-cau-5', 'Tỷ Lệ Bữa Cơm Thực Dưỡng Hiện Đại', 'Phân bổ tham khảo: 50% ngũ cốc nguyên hạt, 30% rau củ theo mùa, 15% đậu đạm lành & 5% gia vị lên men.', '<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tỷ lệ bữa cơm thực dưỡng"><rect width="720" height="250" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">Cấu Trúc Bữa Cơm Quân Bình Câu Số 5</text><rect x="60" y="68" width="600" height="36" rx="8" fill="#1A4731"/><text x="360" y="91" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">50% Ngũ cốc nguyên hạt (Gạo lứt đỏ, kê, yến mạch nguyên cám)</text><rect x="110" y="114" width="500" height="34" rx="8" fill="#4A6B58"/><text x="360" y="136" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">30% Rau củ rễ theo mùa (Củ sen, bí đỏ, cải xanh, cà rốt)</text><rect x="170" y="158" width="380" height="32" rx="8" fill="#7D9684"/><text x="360" y="179" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">15% Đậu hạt &amp; Đạm dễ tiêu (Đậu đỏ, rong biển, cá nhỏ)</text><rect x="230" y="200" width="260" height="30" rx="8" fill="#EFECE4" stroke="#C8D8CE"/><text x="360" y="220" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1C1B18">5% Gia vị lên men (Miso, Tamari, muối mè)</text></svg>', 'thuc-duong-hien-dai');

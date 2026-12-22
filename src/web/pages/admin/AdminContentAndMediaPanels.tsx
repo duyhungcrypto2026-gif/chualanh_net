@@ -18,14 +18,16 @@ import {
 import type {
   Article,
   ArticleStatus,
+  DiagramItem,
   R2MediaAsset,
   SeoFaqItem,
   SeoGeoMetadata,
 } from '../../../shared/types';
-import { auditYmylContent } from '../../../shared/ymyl';
+import { auditArticleDraft } from '../../../shared/articleAudit';
 import { apiClient, ApiUnauthorizedError } from '../../services/api';
 import { EditorialImage, MicroHabitSwapCard } from '../../components/CoreEditorialBlocks';
 import { MediaPickerModal } from '../../components/MediaPickerModal';
+import { ArticleAuditPanel } from './ArticleAuditPanel';
 
 async function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -72,19 +74,43 @@ export function AdminContentPanel({
   const [uploadingCover, setUploadingCover] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
+  const [availableDiagrams, setAvailableDiagrams] = useState<DiagramItem[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const liveYmyl = useMemo(
-    () => auditYmylContent(`${title} ${excerpt} ${geoAnswer} ${markdown}`),
-    [title, excerpt, geoAnswer, markdown]
+  const liveAudit = useMemo(
+    () =>
+      auditArticleDraft({
+        title,
+        excerpt,
+        geo_direct_answer: geoAnswer,
+        content_markdown: markdown,
+        cover_image_url: coverImageUrl,
+        micro_habit_swap:
+          swapBefore.trim() || swapAfter.trim()
+            ? {
+                before: swapBefore,
+                after: swapAfter,
+                impact: swapImpact,
+                timeNeeded: swapTime,
+              }
+            : null,
+      }),
+    [title, excerpt, geoAnswer, markdown, coverImageUrl, swapBefore, swapAfter, swapImpact, swapTime]
   );
-  const hasDraftInput = Boolean(title.trim() || excerpt.trim() || geoAnswer.trim() || markdown.trim());
+
+  const insertSnippet = (snippet: string) => {
+    setMarkdown((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${snippet}` : snippet));
+  };
 
   const load = async () => {
     try {
-      const artRes = await apiClient.getAdminArticles(token);
+      const [artRes, diagRes] = await Promise.all([
+        apiClient.getAdminArticles(token),
+        apiClient.getAdminDiagrams(token),
+      ]);
       setArticles(artRes.items);
+      setAvailableDiagrams(diagRes.items);
     } catch (err) {
       if (err instanceof ApiUnauthorizedError) onUnauthorized();
     }
@@ -252,10 +278,11 @@ export function AdminContentPanel({
         </p>
       )}
 
-      {/* Article Create / Edit Composer */}
+      {/* Article Create / Edit Composer + Side-by-Side Live Audit */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
       <form
         onSubmit={handleSubmitArticle}
-        className="bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-4"
+        className="xl:col-span-8 bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-serif text-lg font-semibold text-[#1C1B18]">
@@ -283,26 +310,28 @@ export function AdminContentPanel({
           </div>
         </div>
 
-        {hasDraftInput && (
-          <div
-            data-testid="live-ymyl-status"
-            className={`flex items-start gap-2 text-xs rounded-lg px-3.5 py-2.5 border ${
-              liveYmyl.passed
-                ? 'bg-[#EDF5F0] border-[#C6DFD0] text-[#1A4731]'
-                : 'bg-[#FDF4F4] border-[#E5B8B8] text-[#9F2B2B]'
-            }`}
-          >
-            {liveYmyl.passed ? (
-              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            ) : (
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            )}
-            <span>
-              <strong>{liveYmyl.passed ? 'YMYL trực tiếp: Đạt chuẩn — ' : 'Cảnh báo YMYL trực tiếp — '}</strong>
-              {liveYmyl.notes}
-            </span>
-          </div>
-        )}
+        <div
+          data-testid="live-ymyl-status"
+          className={`flex items-start gap-2 text-xs rounded-lg px-3.5 py-2.5 border ${
+            liveAudit.blockers.length === 0
+              ? 'bg-[#EDF5F0] border-[#C6DFD0] text-[#1A4731]'
+              : 'bg-[#FDF4F4] border-[#E5B8B8] text-[#9F2B2B]'
+          }`}
+        >
+          {liveAudit.blockers.length === 0 ? (
+            <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          ) : (
+            <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          )}
+          <span>
+            <strong>
+              Điểm chất lượng trực tiếp: {liveAudit.score}/100 —{' '}
+            </strong>
+            {liveAudit.blockers.length === 0
+              ? 'Không phát hiện vi phạm YMYL hay tuyên bố cực đoan.'
+              : `${liveAudit.blockers[0].label} — ${liveAudit.blockers[0].detail}`}
+          </span>
+        </div>
 
         {previewMode && (
           <div className="bg-[#F8F6F1] border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-4">
@@ -410,17 +439,74 @@ export function AdminContentPanel({
           </div>
         </div>
 
-        <div className="space-y-1">
-          <label htmlFor="cms-art-md" className="block text-xs font-semibold text-[#57534A]">
-            Nội dung Markdown
-          </label>
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="cms-art-md" className="block text-xs font-semibold text-[#57534A]">
+              Nội dung Markdown
+            </label>
+            <div className="flex flex-wrap items-center gap-1.5" aria-label="Thanh công cụ chèn nhanh">
+              <button
+                type="button"
+                onClick={() => insertSnippet('## Tiêu đề mục mới')}
+                className="px-2 py-1 rounded border border-[#D8D1C2] bg-[#F8F6F1] text-[11px] font-semibold text-[#1C1B18] hover:border-[#1A4731]"
+              >
+                + H2
+              </button>
+              <button
+                type="button"
+                onClick={() => insertSnippet('**Nội dung nhấn mạnh**')}
+                className="px-2 py-1 rounded border border-[#D8D1C2] bg-[#F8F6F1] text-[11px] font-semibold text-[#1C1B18] hover:border-[#1A4731]"
+              >
+                + Đậm
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  insertSnippet('- Mục thứ nhất\n- Mục thứ hai\n- Mục thứ ba')
+                }
+                className="px-2 py-1 rounded border border-[#D8D1C2] bg-[#F8F6F1] text-[11px] font-semibold text-[#1C1B18] hover:border-[#1A4731]"
+              >
+                + Danh sách
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  insertSnippet(
+                    '| Khung giờ | Nhóm Câu 5 nên chọn | Nhóm Câu 3 tạm giảm | Ghi chú |\n| --- | --- | --- | --- |\n| Sáng | Cháo gạo lứt, trà Bancha | Đồ ngọt tinh luyện | Uống nước ấm |'
+                  )
+                }
+                className="px-2 py-1 rounded border border-[#D8D1C2] bg-[#F8F6F1] text-[11px] font-semibold text-[#1C1B18] hover:border-[#1A4731]"
+              >
+                + Bảng 4 cột
+              </button>
+              {availableDiagrams.length > 0 && (
+                <select
+                  aria-label="Chèn sơ đồ SVG vào bài viết"
+                  defaultValue=""
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    insertSnippet(`[diagram slug="${e.target.value}"]`);
+                    e.target.value = '';
+                  }}
+                  className="px-2 py-1 rounded border border-[#1A4731]/50 bg-[#EDF5F0] text-[11px] font-semibold text-[#1A4731]"
+                >
+                  <option value="">+ Chèn sơ đồ...</option>
+                  {availableDiagrams.map((d) => (
+                    <option key={d.id} value={d.slug}>
+                      {d.title}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          </div>
           <textarea
             id="cms-art-md"
-            rows={4}
+            rows={7}
             value={markdown}
             onChange={(e) => setMarkdown(e.target.value)}
-            placeholder="## 1. Mở đầu&#10;&#10;Viết nội dung chuẩn YMYL..."
-            className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D1C2] bg-[#F8F6F1] text-sm"
+            placeholder="## 1. Mở đầu&#10;&#10;Viết nội dung chuẩn YMYL... (Hỗ trợ [diagram slug=&quot;...&quot;] và bảng so sánh)"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D1C2] bg-[#F8F6F1] text-sm font-sans"
           />
         </div>
 
@@ -503,6 +589,11 @@ export function AdminContentPanel({
           )}
         </div>
       </form>
+
+      <div className="xl:col-span-4">
+        <ArticleAuditPanel report={liveAudit} />
+      </div>
+      </div>
 
       <MediaPickerModal
         isOpen={pickerOpen}

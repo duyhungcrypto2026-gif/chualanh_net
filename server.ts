@@ -17,6 +17,7 @@ import {
   resolveSafeHerbCtaSlug,
 } from './src/shared/ymyl.ts';
 import {
+  generateEmbedScriptJs,
   generateLlmsFullDigest,
   generateLlmsTxt,
   generateRobotsTxt,
@@ -25,6 +26,7 @@ import {
   LEGACY_ROUTE_REDIRECTS,
   resolveSeoForRoute,
 } from './src/modules/seo-geo/domain/generators.ts';
+import { computeWeakEtag, matchesIfNoneMatch } from './src/shared/edgeCache.ts';
 import { searchInMemoryCatalog } from './src/modules/search-fts/domain/searchEngine.ts';
 import {
   runGroundedAiEditorialPipeline,
@@ -40,8 +42,10 @@ import {
 import type {
   AiPromptTemplate,
   Article,
+  DiagramItem,
   FoodItem,
   AustralianHerb,
+  GlossaryTerm,
   HealingProtocol,
   KnowledgeUnit,
 } from './src/shared/types.ts';
@@ -160,6 +164,31 @@ function getRequestOrigin(req: express.Request): string {
   const proto = req.get('x-forwarded-proto') || req.protocol || 'http';
   const host = req.get('x-forwarded-host') || req.get('host') || `localhost:${PORT}`;
   return `${proto}://${host}`;
+}
+
+function sendJsonWithEtag(
+  req: express.Request,
+  res: express.Response,
+  payload: unknown,
+  maxAgeSec = 120
+): void {
+  const serialized = JSON.stringify(payload);
+  const etagInput =
+    payload && typeof payload === 'object' && !Array.isArray(payload) && 'source' in (payload as Record<string, unknown>)
+      ? JSON.stringify({ ...(payload as Record<string, unknown>), source: undefined })
+      : serialized;
+  const etag = computeWeakEtag(etagInput);
+  const cacheControl = `public, max-age=${maxAgeSec}, stale-while-revalidate=600`;
+  if (matchesIfNoneMatch(req.headers['if-none-match'], etag)) {
+    res.status(304).set('ETag', etag).set('Cache-Control', cacheControl).end();
+    return;
+  }
+  res
+    .status(200)
+    .set('Content-Type', 'application/json; charset=utf-8')
+    .set('ETag', etag)
+    .set('Cache-Control', cacheControl)
+    .send(serialized);
 }
 
 function getGeminiClient(): GoogleGenAI {
@@ -303,6 +332,15 @@ async function bootstrap(): Promise<void> {
     res.type('text/markdown; charset=utf-8').send(body);
   });
 
+  app.get('/embed.js', (req, res) => {
+    const script = generateEmbedScriptJs(getRequestOrigin(req));
+    res
+      .status(200)
+      .set('Content-Type', 'application/javascript; charset=utf-8')
+      .set('Cache-Control', 'public, max-age=3600')
+      .send(script);
+  });
+
   // ==================== 2. DEEP OCEAN FUNNEL REDIRECTOR ====================
   app.get('/go/:ctaSlug', (req, res) => {
     const ctaSlug = req.params.ctaSlug;
@@ -441,7 +479,7 @@ async function bootstrap(): Promise<void> {
     const cacheKey = `foods:${classification}`;
     const cached = kvGet<FoodItem[]>(cacheKey);
     if (cached) {
-      res.json({ source: 'KV_CACHE', items: cached });
+      sendJsonWithEtag(req, res, { source: 'KV_CACHE', items: cached });
       return;
     }
 
@@ -450,14 +488,14 @@ async function bootstrap(): Promise<void> {
         ? db.foods
         : db.foods.filter((f) => f.classification === classification);
     kvSet(cacheKey, items, 900);
-    res.json({ source: 'D1_DATABASE', items });
+    sendJsonWithEtag(req, res, { source: 'D1_DATABASE', items });
   });
 
-  app.get('/api/herbs', (_req, res) => {
+  app.get('/api/herbs', (req, res) => {
     const cacheKey = 'herbs:all';
     const cached = kvGet<AustralianHerb[]>(cacheKey);
     if (cached) {
-      res.json({ source: 'KV_CACHE', items: cached });
+      sendJsonWithEtag(req, res, { source: 'KV_CACHE', items: cached });
       return;
     }
 
@@ -466,32 +504,52 @@ async function bootstrap(): Promise<void> {
       cta_slug: resolveSafeHerbCtaSlug(h),
     }));
     kvSet(cacheKey, safeItems, 900);
-    res.json({ source: 'D1_DATABASE', items: safeItems });
+    sendJsonWithEtag(req, res, { source: 'D1_DATABASE', items: safeItems });
   });
 
-  app.get('/api/protocols', (_req, res) => {
+  app.get('/api/protocols', (req, res) => {
     const cached = kvGet('protocols:all');
     if (cached) {
-      res.json({ source: 'KV_CACHE', items: cached });
+      sendJsonWithEtag(req, res, { source: 'KV_CACHE', items: cached });
       return;
     }
     kvSet('protocols:all', db.protocols, 1200);
-    res.json({ source: 'D1_DATABASE', items: db.protocols });
+    sendJsonWithEtag(req, res, { source: 'D1_DATABASE', items: db.protocols });
   });
 
-  app.get('/api/conditions', (_req, res) => {
-    res.json({ source: 'D1_DATABASE', items: db.conditions });
+  app.get('/api/conditions', (req, res) => {
+    sendJsonWithEtag(req, res, { source: 'D1_DATABASE', items: db.conditions });
   });
 
-  app.get('/api/articles', (_req, res) => {
+  app.get('/api/glossary', (req, res) => {
+    const cached = kvGet<GlossaryTerm[]>('glossary:all');
+    if (cached) {
+      sendJsonWithEtag(req, res, { source: 'KV_CACHE', items: cached }, 300);
+      return;
+    }
+    kvSet('glossary:all', db.glossaryTerms, 1800);
+    sendJsonWithEtag(req, res, { source: 'D1_DATABASE', items: db.glossaryTerms }, 300);
+  });
+
+  app.get('/api/diagrams', (req, res) => {
+    const cached = kvGet<DiagramItem[]>('diagrams:all');
+    if (cached) {
+      sendJsonWithEtag(req, res, { source: 'KV_CACHE', items: cached }, 300);
+      return;
+    }
+    kvSet('diagrams:all', db.diagrams, 1800);
+    sendJsonWithEtag(req, res, { source: 'D1_DATABASE', items: db.diagrams }, 300);
+  });
+
+  app.get('/api/articles', (req, res) => {
     const cached = kvGet<Article[]>('articles:published');
     if (cached) {
-      res.json({ source: 'KV_CACHE', items: cached });
+      sendJsonWithEtag(req, res, { source: 'KV_CACHE', items: cached });
       return;
     }
     const published = db.articles.filter((a) => a.status === 'published');
     kvSet('articles:published', published, 600);
-    res.json({ source: 'D1_DATABASE', items: published });
+    sendJsonWithEtag(req, res, { source: 'D1_DATABASE', items: published });
   });
 
   app.get('/api/articles/:slug', (req, res) => {
@@ -916,6 +974,132 @@ async function bootstrap(): Promise<void> {
   });
 
 
+
+  // Admin Glossary Terms & SVG Diagrams CRUD
+  app.get('/api/admin/glossary', requireAdmin, (_req, res) => {
+    res.json({ items: db.glossaryTerms });
+  });
+
+  app.post('/api/admin/glossary', requireAdmin, (req, res) => {
+    const body = req.body as Partial<GlossaryTerm>;
+    if (!body.term?.trim() || !body.short_definition?.trim()) {
+      res.status(400).json({ error: 'Vui lòng nhập thuật ngữ và giải thích ngắn.' });
+      return;
+    }
+    const created: GlossaryTerm = {
+      id: `gl-${Date.now()}`,
+      slug: body.slug?.trim() || slugifyVietnamese(body.term),
+      term: body.term.trim(),
+      short_definition: body.short_definition.trim(),
+      pillar_slug: body.pillar_slug?.trim() || 'thuc-duong-hien-dai',
+      related_route: body.related_route?.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+    db.glossaryTerms.unshift(created);
+    kvPurge(['glossary:']);
+    logAudit('GLOSSARY_CREATE', 'glossary_term', created.id, `Thêm thuật ngữ "${created.term}"`);
+    res.status(201).json({ item: created });
+  });
+
+  app.put('/api/admin/glossary/:id', requireAdmin, (req, res) => {
+    const idx = db.glossaryTerms.findIndex((g) => g.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Không tìm thấy thuật ngữ.' });
+      return;
+    }
+    const current = db.glossaryTerms[idx];
+    const body = req.body as Partial<GlossaryTerm>;
+    db.glossaryTerms[idx] = {
+      ...current,
+      ...body,
+      term: body.term?.trim() || current.term,
+      slug: body.slug?.trim() || current.slug,
+      short_definition: body.short_definition?.trim() || current.short_definition,
+      updated_at: new Date().toISOString(),
+    };
+    kvPurge(['glossary:']);
+    logAudit('GLOSSARY_UPDATE', 'glossary_term', current.id, `Cập nhật thuật ngữ "${db.glossaryTerms[idx].term}"`);
+    res.json({ item: db.glossaryTerms[idx] });
+  });
+
+  app.delete('/api/admin/glossary/:id', requireAdmin, (req, res) => {
+    const idx = db.glossaryTerms.findIndex((g) => g.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Không tìm thấy thuật ngữ.' });
+      return;
+    }
+    const [removed] = db.glossaryTerms.splice(idx, 1);
+    kvPurge(['glossary:']);
+    logAudit('GLOSSARY_DELETE', 'glossary_term', removed.id, `Xóa thuật ngữ "${removed.term}"`);
+    res.json({ deleted: true, id: removed.id });
+  });
+
+  app.get('/api/admin/diagrams', requireAdmin, (_req, res) => {
+    res.json({ items: db.diagrams });
+  });
+
+  app.post('/api/admin/diagrams', requireAdmin, (req, res) => {
+    const body = req.body as Partial<DiagramItem>;
+    if (!body.title?.trim() || !body.svg_content?.trim()) {
+      res.status(400).json({ error: 'Vui lòng nhập tiêu đề và mã SVG hợp lệ cho sơ đồ.' });
+      return;
+    }
+    if (!body.svg_content.trim().startsWith('<svg') || /<script|on\w+\s*=/i.test(body.svg_content)) {
+      res.status(400).json({ error: 'Mã SVG không hợp lệ hoặc chứa kịch bản không an toàn.' });
+      return;
+    }
+    const created: DiagramItem = {
+      id: `diag-${Date.now()}`,
+      slug: body.slug?.trim() || slugifyVietnamese(body.title),
+      title: body.title.trim(),
+      caption: body.caption?.trim() || body.title.trim(),
+      svg_content: body.svg_content.trim(),
+      pillar_slug: body.pillar_slug?.trim() || 'thuc-duong-hien-dai',
+      updated_at: new Date().toISOString(),
+    };
+    db.diagrams.unshift(created);
+    kvPurge(['diagrams:']);
+    logAudit('DIAGRAM_CREATE', 'diagram', created.id, `Thêm sơ đồ "${created.title}"`);
+    res.status(201).json({ item: created });
+  });
+
+  app.put('/api/admin/diagrams/:id', requireAdmin, (req, res) => {
+    const idx = db.diagrams.findIndex((d) => d.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Không tìm thấy sơ đồ.' });
+      return;
+    }
+    const current = db.diagrams[idx];
+    const body = req.body as Partial<DiagramItem>;
+    if (body.svg_content && (!body.svg_content.trim().startsWith('<svg') || /<script|on\w+\s*=/i.test(body.svg_content))) {
+      res.status(400).json({ error: 'Mã SVG không hợp lệ hoặc chứa kịch bản không an toàn.' });
+      return;
+    }
+    db.diagrams[idx] = {
+      ...current,
+      ...body,
+      title: body.title?.trim() || current.title,
+      slug: body.slug?.trim() || current.slug,
+      caption: body.caption?.trim() || current.caption,
+      svg_content: body.svg_content?.trim() || current.svg_content,
+      updated_at: new Date().toISOString(),
+    };
+    kvPurge(['diagrams:']);
+    logAudit('DIAGRAM_UPDATE', 'diagram', current.id, `Cập nhật sơ đồ "${db.diagrams[idx].title}"`);
+    res.json({ item: db.diagrams[idx] });
+  });
+
+  app.delete('/api/admin/diagrams/:id', requireAdmin, (req, res) => {
+    const idx = db.diagrams.findIndex((d) => d.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Không tìm thấy sơ đồ.' });
+      return;
+    }
+    const [removed] = db.diagrams.splice(idx, 1);
+    kvPurge(['diagrams:']);
+    logAudit('DIAGRAM_DELETE', 'diagram', removed.id, `Xóa sơ đồ "${removed.title}"`);
+    res.json({ deleted: true, id: removed.id });
+  });
 
   // Admin Knowledge Units CRUD
   app.get('/api/admin/knowledge-units', requireAdmin, (_req, res) => {
@@ -1344,6 +1528,9 @@ async function bootstrap(): Promise<void> {
         if (resolved.noindex) {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         }
+        if (pathname.startsWith('/embed/')) {
+          res.setHeader('Content-Security-Policy', 'frame-ancestors *');
+        }
         res.status(resolved.status).type('text/html; charset=utf-8').send(finalHtml);
       } catch (err) {
         vite.ssrFixStacktrace(err as Error);
@@ -1362,6 +1549,9 @@ async function bootstrap(): Promise<void> {
       const finalHtml = injectSeoIntoHtml(rawHtml, origin, resolved);
       if (resolved.noindex) {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      }
+      if (pathname.startsWith('/embed/')) {
+        res.setHeader('Content-Security-Policy', 'frame-ancestors *');
       }
       res.status(resolved.status).type('text/html; charset=utf-8').send(finalHtml);
     });

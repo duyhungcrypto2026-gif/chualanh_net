@@ -5,16 +5,19 @@ import type {
   Article,
   AustralianHerb,
   CmsAuditLog,
+  DiagramItem,
   FoodItem,
   FunnelClickEvent,
   FunnelCtaMapping,
   FunnelDestination,
+  GlossaryTerm,
   HealingProtocol,
   HealthCondition,
   KnowledgeUnit,
   R2MediaAsset,
   SeoGeoMetadata,
 } from '../shared/types';
+import { getMasterCatalogAdditions } from './seedCatalogMapper';
 
 export const EDITORIAL_IMAGES = {
   hero: '/src/assets/images/hero_macrobiotic_table_1797954987266.jpg',
@@ -39,10 +42,18 @@ export interface SeedDatabaseState {
   aiJobs: AiEditorialJob[];
   mediaAssets: R2MediaAsset[];
   auditLogs: CmsAuditLog[];
+  glossaryTerms: GlossaryTerm[];
+  diagrams: DiagramItem[];
 }
 
 export function createInitialSeedState(): SeedDatabaseState {
-  return {
+  const { extraFoods, extraHerbs, extraConditions } = getMasterCatalogAdditions(EDITORIAL_IMAGES);
+  const dedupeBySlug = <T extends { slug: string }>(base: T[], extras: T[]): T[] => {
+    const seen = new Set(base.map((item) => item.slug));
+    return [...base, ...extras.filter((item) => !seen.has(item.slug))];
+  };
+
+  const state: SeedDatabaseState = {
     foods: [
       {
         id: 'food-gao-lut-do',
@@ -475,6 +486,14 @@ Nhiều người mới tìm hiểu thực dưỡng thường e ngại vì tưở
 - **30% Rau củ theo mùa**: Ưu tiên củ sen, bí đỏ, cà rốt, cải xanh luộc hoặc hấp ấm.
 - **20% Đạm thực vật & Gia vị lên men**: Đậu đỏ, đậu gà, tương Miso, muối mè rang nhạt; có thể bổ sung cá cơm nhỏ 2–3 bữa/tuần nếu thể trạng cần thêm đạm.
 
+[diagram slug="thap-thuc-pham-cau-5" caption="Cấu trúc bữa cơm thực dưỡng hiện đại nhóm Câu số 5 (50% ngũ cốc – 30% rau củ – 15% đậu đạm – 5% gia vị lên men)"]
+
+| Bữa ăn trong ngày | Nhóm Câu số 5 nên ưu tiên | Nhóm Câu số 3 nên tạm giảm | Thói quen nhai & Nhịp sinh học |
+| --- | --- | --- | --- |
+| Bữa sáng (06h30–08h00) | Cháo Nano gạo lứt đỏ, muối mè nhạt, trà Bancha ấm | Bánh ngọt công nghiệp, cà phê sữa đá nhiều đường | Uống nước ấm và đón nắng sớm 15 phút |
+| Bữa trưa (11h30–12h30) | Cơm gạo lứt, canh củ sen nêm tương Miso, rau luộc | Đồ chiên rán ngập dầu cũ, nước ngọt có gas lạnh | Nhai kỹ 40 lần, thở cơ hoành 4 thì 5 phút |
+| Bữa chiều (17h30–18h30) | Súp bí đỏ đậu đỏ, rau củ hấp nêm nước tương Tamari | Ăn no sau 20h00, trái cây quá ngọt buổi tối | Ngắt màn hình lúc 21h để đón Giấc ngủ Giờ Vàng |
+
 ## 3. Lắng nghe cơ thể sau 7 ngày đầu
 
 Khi giảm đường tinh luyện và ăn tối sớm hơn, dấu hiệu tích cực dễ nhận thấy nhất là bụng nhẹ vào buổi sáng, giấc ngủ sâu hơn và giảm cảm giác buồn ngủ sau bữa trưa.`,
@@ -515,7 +534,9 @@ Hệ tiêu hóa cần trung bình 3 đến 4 giờ để làm rỗng dạ dày s
 
 ## 3. Tạo vùng đệm 60 phút trước khi ngủ
 
-Lúc 21h15, tắt đèn trắng cường độ cao, ngâm chân nước ấm pha chút muối hạt và gừng tươi trong 10 phút để cơ thể nhận tín hiệu nghỉ ngơi tự nhiên.`,
+[diagram slug="nhip-sinh-hoc-24h" caption="4 khung giờ vàng nhịp sinh học thuận tự nhiên trong ngày"]
+
+Lúc 21h15, tắt đèn trắng cường độ cao, ngâm chân nước ấm pha chút muối hạt và gừng tươi trong 10 phút kết hợp Hít thở cơ hoành 4 thì để cơ thể nhận tín hiệu bước vào Giấc ngủ Giờ Vàng tự nhiên.`,
         micro_habit_swap: {
           before: 'Ăn tối lúc 20h30 và lướt điện thoại trên giường đến 23h30',
           after: 'Kết thúc bữa chiều nhẹ trước 18h30 và ngâm chân nước ấm lúc 21h15',
@@ -1011,5 +1032,195 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         created_at: '2026-12-20T08:00:00Z',
       },
     ],
+    glossaryTerms: [
+      {
+        id: 'gl-01',
+        slug: 'am-duong',
+        term: 'Âm – Dương',
+        short_definition:
+          'Khái niệm cân bằng nhiệt tính và trạng thái thực phẩm: nhóm quá Âm gây lạnh bụng, mệt mỏi; nhóm quá Dương dễ gây khô nóng; mục tiêu thực dưỡng hiện đại là điểm quân bình ấm áp.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/trac-nghiem',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-02',
+        slug: 'cau-so-3',
+        term: 'Câu số 3',
+        short_definition:
+          'Nhóm thực phẩm mang tính cực Âm hoặc tinh luyện công nghiệp (đường trắng, nước ngọt lạnh, đồ chiên rán nhiều dầu cũ) nên tạm giảm khi cơ thể đang phục hồi.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-03',
+        slug: 'cau-so-5',
+        term: 'Câu số 5',
+        short_definition:
+          'Nhóm thực phẩm quân bình nên ưu tiên hằng ngày: ngũ cốc nguyên cám (gạo lứt đỏ), rau củ rễ theo mùa, củ sen, muối mè rang nhạt và gia vị lên men tự nhiên.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-04',
+        slug: 'chao-nano',
+        term: 'Cháo Nano',
+        short_definition:
+          'Cháo gạo lứt nấu thật nhừ với tỷ lệ nước cao và hạt mềm mịn giúp hệ tiêu hóa nhạy cảm hấp thu dễ dàng mà không phải làm việc quá tải.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-05',
+        slug: 'giac-ngu-gio-vang',
+        term: 'Giấc ngủ Giờ Vàng',
+        short_definition:
+          'Khung giờ 22:00 – 02:00 là giai đoạn cơ thể tiết melatonin tự nhiên mạnh nhất, hỗ trợ tái tạo mô tế bào và phục hồi hệ thần kinh.',
+        pillar_slug: 'nhip-sinh-hoc',
+        related_route: '/phac-do',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-06',
+        slug: 'hit-tho-co-hoanh-4-thi',
+        term: 'Hít thở cơ hoành 4 thì',
+        short_definition:
+          'Kỹ thuật thở chậm bụng phình đều (Hít 4s – Giữ nhẹ 2s – Thở ra 6s – Nghỉ 2s) giúp kích hoạt thần kinh phó giao cảm và làm dịu nhịp tim.',
+        pillar_slug: 'nhip-sinh-hoc',
+        related_route: '/phac-do',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-07',
+        slug: 'tuong-miso',
+        term: 'tương Miso',
+        short_definition:
+          'Gia vị đậu nành lên men tự nhiên lâu năm giàu lợi khuẩn sống và enzyme hỗ trợ tiêu hóa; chỉ hòa vào canh khi đã tắt bếp để giữ trọn men sống.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-08',
+        slug: 'nuoc-tuong-tamari',
+        term: 'nước tương Tamari',
+        short_definition:
+          'Nước tương ủ chượp tự nhiên lâu năm không phụ gia công nghiệp, vị mặn ấm quân bình, dùng lượng nhỏ để nêm canh hoặc chấm rau củ.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-09',
+        slug: 'muoi-me',
+        term: 'muối mè',
+        short_definition:
+          'Hỗn hợp mè rang chín thơm giã vừa nát trộn muối biển hầm theo tỷ lệ nhạt (12–15 phần mè : 1 phần muối), giàu canxi và chất béo tốt.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-10',
+        slug: 'gao-lut-do',
+        term: 'gạo lứt đỏ',
+        short_definition:
+          'Hạt gạo giữ nguyên lớp cám giàu vitamin nhóm B và chất xơ hòa tan; cần ngâm 4–6 tiếng trước khi nấu và nhai kỹ 30–50 lần mỗi miếng.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham/gao-lut-do-nguyen-cam',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-11',
+        slug: 'nhip-sinh-hoc',
+        term: 'nhịp sinh học',
+        short_definition:
+          'Đồng hồ sinh học 24 giờ điều phối giấc ngủ, hormone, tiêu hóa và nhiệt độ cơ thể theo chu kỳ ánh sáng mặt trời.',
+        pillar_slug: 'nhip-sinh-hoc',
+        related_route: '/phac-do',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-12',
+        slug: 'amygdalin',
+        term: 'Amygdalin',
+        short_definition:
+          'Hợp chất tự nhiên trong hạt mơ đắng có thể chuyển hóa thành Cyanide trong đường tiêu hóa — nhóm nguy cơ độc tính cao tuyệt đối không tự ý sử dụng.',
+        pillar_slug: 'duoc-thao-an-toan',
+        related_route: '/duoc-thao-uc/hat-mo-dang-uc-canh-bao-doc-tinh',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-13',
+        slug: 'cu-sen',
+        term: 'củ sen',
+        short_definition:
+          'Rau củ rễ giàu chất xơ và khoáng chất có tính ấm nhẹ, thường nấu canh hoặc hầm cùng gạo lứt để hỗ trợ làm ấm phế và êm dịu hệ hô hấp.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-14',
+        slug: 'tra-bancha',
+        term: 'trà Bancha',
+        short_definition:
+          'Trà lá già lâu năm ít caffein, tính dương nhẹ và kiềm tính, phù hợp uống ấm vào buổi sáng hoặc đầu giờ chiều để hỗ trợ tiêu hóa.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'gl-15',
+        slug: 'canh-duong-sinh',
+        term: 'canh dưỡng sinh',
+        short_definition:
+          'Nước canh nấu chậm từ 5 loại rau củ tự nhiên (củ cải trắng, lá củ cải, cà rốt, ngưu bàng, nấm đông cô) hỗ trợ bổ sung khoáng chất dịu nhẹ.',
+        pillar_slug: 'thuc-duong-hien-dai',
+        related_route: '/thuc-pham',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+    ],
+    diagrams: [
+      {
+        id: 'diag-01',
+        slug: 'lo-trinh-3-cot',
+        title: 'Sơ đồ Lộ trình 3 Cột Quân Bình chualanh.net',
+        caption: '3 trụ cột phối hợp: Ăn uống Câu 5 – Nhịp sinh học & Thở 4 thì – Trợ phương thảo mộc an toàn.',
+        svg_content:
+          '<svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ 3 cột quân bình"><rect width="720" height="260" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">Lộ Trình 3 Cột Quân Bình — chualanh.net</text><rect x="28" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="130" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">1. Ăn uống Câu 5</text><text x="130" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Gạo lứt đỏ, củ sen,</text><text x="130" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Miso sống, muối mè</text><text x="130" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9F2B2B">Giảm Câu 3 &amp; đường lạnh</text><rect x="258" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="360" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">2. Nhịp sinh học</text><text x="360" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ăn tối trước 18h30</text><text x="360" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ngủ giờ vàng 22h–02h</text><text x="360" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4A6B58">Thở cơ hoành 4 thì</text><rect x="488" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="590" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">3. Trợ phương an toàn</text><text x="590" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Dược thảo Úc minh bạch</text><text x="590" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Tham khảo theo cơ quan</text><text x="590" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9F2B2B">Chặn nhóm độc tính cao</text></svg>',
+        pillar_slug: 'thuc-duong-hien-dai',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'diag-02',
+        slug: 'nhip-sinh-hoc-24h',
+        title: 'Biểu đồ 4 Khung Giờ Vàng Nhịp Sinh Học',
+        caption: 'Chu kỳ 24 giờ thuận tự nhiên từ đón nắng sáng đến giấc ngủ tái tạo 22h00–02h00.',
+        svg_content:
+          '<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4 khung giờ vàng nhịp sinh học"><rect width="720" height="240" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">4 Khung Giờ Vàng Trong Ngày</text><line x1="60" y1="120" x2="660" y2="120" stroke="#C8D8CE" stroke-width="3"/><circle cx="110" cy="120" r="14" fill="#1A4731"/><text x="110" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">05:30 – 08:30</text><text x="110" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Nước ấm &amp; Nắng sớm</text><circle cx="275" cy="120" r="14" fill="#4A6B58"/><text x="275" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">11:00 – 13:30</text><text x="275" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Nhai kỹ &amp; Thở 5 phút</text><circle cx="445" cy="120" r="14" fill="#8C5A2B"/><text x="445" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">16:30 – 18:30</text><text x="445" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ăn tối nhẹ sớm</text><circle cx="610" cy="120" r="14" fill="#133524"/><text x="610" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">21:00 – 22:30</text><text x="610" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Tắt màn hình &amp; Ngủ sâu</text></svg>',
+        pillar_slug: 'nhip-sinh-hoc',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+      {
+        id: 'diag-03',
+        slug: 'thap-thuc-pham-cau-5',
+        title: 'Tỷ Lệ Bữa Cơm Thực Dưỡng Hiện Đại',
+        caption: 'Phân bổ tham khảo: 50% ngũ cốc nguyên hạt, 30% rau củ theo mùa, 15% đậu đạm lành & 5% gia vị lên men.',
+        svg_content:
+          '<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tỷ lệ bữa cơm thực dưỡng"><rect width="720" height="250" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">Cấu Trúc Bữa Cơm Quân Bình Câu Số 5</text><rect x="60" y="68" width="600" height="36" rx="8" fill="#1A4731"/><text x="360" y="91" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">50% Ngũ cốc nguyên hạt (Gạo lứt đỏ, kê, yến mạch nguyên cám)</text><rect x="110" y="114" width="500" height="34" rx="8" fill="#4A6B58"/><text x="360" y="136" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">30% Rau củ rễ theo mùa (Củ sen, bí đỏ, cải xanh, cà rốt)</text><rect x="170" y="158" width="380" height="32" rx="8" fill="#7D9684"/><text x="360" y="179" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">15% Đậu hạt &amp; Đạm dễ tiêu (Đậu đỏ, rong biển, cá nhỏ)</text><rect x="230" y="200" width="260" height="30" rx="8" fill="#EFECE4" stroke="#C8D8CE"/><text x="360" y="220" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1C1B18">5% Gia vị lên men (Miso, Tamari, muối mè)</text></svg>',
+        pillar_slug: 'thuc-duong-hien-dai',
+        updated_at: '2026-12-20T08:00:00Z',
+      },
+    ],
   };
+
+  state.foods = dedupeBySlug(state.foods, extraFoods);
+  state.herbs = dedupeBySlug(state.herbs, extraHerbs);
+  state.conditions = dedupeBySlug(state.conditions, extraConditions);
+
+  return state;
 }

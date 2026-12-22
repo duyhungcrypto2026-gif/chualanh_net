@@ -13,6 +13,7 @@ import type {
 } from '../../../shared/types';
 import { removeVietnameseAccents, slugifyVietnamese } from '../../../shared/http';
 import { auditYmylContent } from '../../../shared/ymyl';
+import { auditArticleDraft } from '../../../shared/articleAudit';
 
 export interface GroundedDraftOutput {
   title: string;
@@ -267,7 +268,7 @@ export async function runGroundedAiEditorialPipeline(params: {
     estimateTokens(userPrompt + draft.content_markdown)
   );
 
-  // Step 3: ymyl_fact_checker — Hard YmylSafetyGuard + toxicity & brand independence check
+  // Step 3: ymyl_fact_checker — Dual-layer deterministic auditArticleDraft (disclaimer-aware) + toxicity check
   const combinedText = [
     draft.title,
     draft.excerpt,
@@ -278,7 +279,21 @@ export async function runGroundedAiEditorialPipeline(params: {
     draft.micro_habit_swap?.impact || '',
   ].join('\n');
 
-  const ymylAudit = auditYmylContent(combinedText, pillar.forbidden_claims);
+  const smartAudit = auditArticleDraft({
+    title: draft.title,
+    excerpt: draft.excerpt,
+    geo_direct_answer: draft.geo_direct_answer,
+    content_markdown: draft.content_markdown,
+    micro_habit_swap: draft.micro_habit_swap,
+    extraForbiddenClaims: pillar.forbidden_claims,
+  });
+  const ymylAudit = smartAudit.ymylPassed
+    ? {
+        passed: true,
+        flaggedTerms: [] as string[],
+        notes: `Điểm biên tập ${smartAudit.score}/100 — Đạt chuẩn an toàn YMYL (đã loại trừ câu miễn trừ hợp lệ khỏi báo động giả).`,
+      }
+    : auditYmylContent(combinedText, pillar.forbidden_claims);
   const normalizedBody = removeVietnameseAccents(combinedText);
   const mentionsHighToxicity =
     normalizedBody.includes('hat mo dang') || normalizedBody.includes('amygdalin');
@@ -287,7 +302,7 @@ export async function runGroundedAiEditorialPipeline(params: {
     3,
     'ymyl_fact_checker',
     ymylAudit.passed ? 'ok' : 'warn',
-    `Kiểm tra ${pillar.forbidden_claims.length} cụm từ cấm trụ cột + bộ lọc YMYL hệ thống`,
+    `Màng lọc kép: điểm ${smartAudit.score}/100 (${smartAudit.blockers.length} blocker, ${smartAudit.warnings.length} cảnh báo)`,
     ymylAudit.notes +
       (mentionsHighToxicity
         ? ' Phát hiện nhắc tới nhóm độc tính cao — bật khóa chặn CTA thương mại.'

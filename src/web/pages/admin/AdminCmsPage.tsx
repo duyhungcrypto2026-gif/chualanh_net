@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  BookMarked,
   BookOpen,
   FileText,
   GitBranch,
@@ -28,6 +29,7 @@ import {
   AdminHerbsPanel,
   AdminKnowledgeAndProtocolsPanel,
 } from './AdminCatalogPanels';
+import { AdminGlossaryDiagramsPanel } from './AdminGlossaryDiagramsPanel';
 
 export type AdminSection =
   | 'dashboard'
@@ -35,6 +37,7 @@ export type AdminSection =
   | 'foods'
   | 'herbs'
   | 'knowledge'
+  | 'glossary'
   | 'funnel'
   | 'seo-geo'
   | 'ai-studio'
@@ -51,6 +54,7 @@ const SIDEBAR_ITEMS: Array<{
   { id: 'foods', path: '/admin/foods', label: 'Thực phẩm Câu 3/5', icon: Utensils },
   { id: 'herbs', path: '/admin/herbs', label: 'Dược thảo Úc', icon: Leaf },
   { id: 'knowledge', path: '/admin/knowledge', label: 'Tri thức & Phác đồ', icon: BookOpen },
+  { id: 'glossary', path: '/admin/glossary', label: 'Từ điển & Sơ đồ', icon: BookMarked },
   { id: 'funnel', path: '/admin/funnel', label: 'Phễu Đại Dương Sâu', icon: GitBranch },
   { id: 'seo-geo', path: '/admin/seo-geo', label: 'SEO/GEO & Cache', icon: Globe },
   { id: 'ai-studio', path: '/admin/ai-studio', label: 'AI Content Studio', icon: Sparkles },
@@ -347,6 +351,14 @@ export function AdminCmsPage({
 
           {activeSection === 'knowledge' && (
             <AdminKnowledgeAndProtocolsPanel
+              token={adminToken}
+              onUnauthorized={handleUnauthorized}
+              onDataMutated={onDataMutated}
+            />
+          )}
+
+          {activeSection === 'glossary' && (
+            <AdminGlossaryDiagramsPanel
               token={adminToken}
               onUnauthorized={handleUnauthorized}
               onDataMutated={onDataMutated}

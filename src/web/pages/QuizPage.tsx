@@ -1,15 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { evaluateYinYangQuiz, YIN_YANG_QUIZ_QUESTIONS } from '../../shared/quiz';
-import type { FoodItem, FunnelCtaMapping } from '../../shared/types';
+import type { AustralianHerb, FoodItem, FunnelCtaMapping } from '../../shared/types';
 import { FunnelCtaBox, YmylDisclaimerBanner } from '../components/CoreEditorialBlocks';
+import { ThreePillarPathway } from '../components/ThreePillarPathway';
 
 export function QuizPage({
   foods,
+  herbs = [],
   ctas,
   onNavigate,
 }: {
   foods: FoodItem[];
+  herbs?: AustralianHerb[];
   ctas: FunnelCtaMapping[];
   onNavigate: (path: string) => void;
 }) {
@@ -174,6 +177,16 @@ export function QuizPage({
               </button>
             </div>
           </div>
+
+          <ThreePillarPathway
+            title="Lộ trình 3 cột cá nhân hóa từ kết quả trắc nghiệm"
+            subtitle="Áp dụng nhẹ nhàng trong 7 ngày tới theo nhịp sinh học thực tế của gia đình bạn."
+            foods={recommendedFoods.length > 0 ? recommendedFoods : foods}
+            herbs={herbs}
+            circadianHabit={evaluation.dailyMicroSwap}
+            circadianDetail="Kết hợp ăn tối trước 18:30, hít thở cơ hoành 4 thì 5 phút mỗi trưa và lên giường trước 22:30."
+            onNavigate={onNavigate}
+          />
 
           <FunnelCtaBox cta={matchedCta} fallbackSlug={evaluation.ctaSlug} />
         </section>

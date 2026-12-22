@@ -1,47 +1,161 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import type { Article, FunnelCtaMapping, SeoGeoMetadata } from '../../shared/types';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  BookmarkCheck,
+  Check,
+  Maximize2,
+  Moon,
+  Play,
+  Share2,
+  Sun,
+  X,
+} from 'lucide-react';
+import type {
+  Article,
+  DiagramItem,
+  FunnelCtaMapping,
+  GlossaryTerm,
+  SeoGeoMetadata,
+} from '../../shared/types';
+import { parseDiagramShortcodes } from '../../shared/diagramShortcode';
 import { apiClient } from '../services/api';
+import { useReaderPrefs, useReadingProgress } from '../hooks/useReaderPrefs';
 import {
   EditorialImage,
   FunnelCtaBox,
   MicroHabitSwapCard,
   YmylDisclaimerBanner,
 } from '../components/CoreEditorialBlocks';
+import { ImageLightbox, type LightboxContent } from '../components/ImageLightbox';
 
-/**
- * Safe Markdown block renderer using structured React JSX elements (zero dangerouslySetInnerHTML).
- */
-function SafeMarkdownContent({ markdown }: { markdown: string }) {
+interface TocHeading {
+  id: string;
+  text: string;
+}
+
+function slugifyHeading(text: string, idx: number): string {
+  const clean = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return `sec-${idx}-${clean || 'muc'}`;
+}
+
+function parseMarkdownTable(block: string): { headers: string[]; rows: string[][] } | null {
+  const lines = block
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length < 3) return null;
+  if (!lines[0].startsWith('|') || !lines[1].includes('---')) return null;
+
+  const parseRow = (line: string) =>
+    line
+      .replace(/^\|/, '')
+      .replace(/\|$/, '')
+      .split('|')
+      .map((cell) => cell.trim());
+
+  const headers = parseRow(lines[0]);
+  if (headers.length < 2) return null;
+  const rows = lines.slice(2).map(parseRow);
+  return { headers, rows };
+}
+
+function LiteYouTube({ videoId, title }: { videoId: string; title: string }) {
+  const [activated, setActivated] = useState(false);
+  const safeId = videoId.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeId) return null;
+
+  return (
+    <figure className="my-6 rounded-xl overflow-hidden border border-[#E2DDD2] bg-[#EFECE4]">
+      <div className="aspect-video relative">
+        {activated ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${safeId}?autoplay=1&rel=0`}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="w-full h-full border-0"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setActivated(true)}
+            className="w-full h-full flex flex-col items-center justify-center gap-3 bg-[#1C1B18] text-white px-6 text-center hover:bg-[#133524] transition-colors"
+          >
+            <span className="w-14 h-14 rounded-full bg-[#1A4731] flex items-center justify-center shadow-lg">
+              <Play className="w-6 h-6 fill-white text-white ml-0.5" aria-hidden="true" />
+            </span>
+            <span className="font-serif text-lg font-semibold">{title}</span>
+            <span className="text-xs text-white/75">
+              Bấm để phát video qua chế độ bảo vệ quyền riêng tư (youtube-nocookie.com)
+            </span>
+          </button>
+        )}
+      </div>
+    </figure>
+  );
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function renderInlineBold(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-semibold text-[#1C1B18]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function SafeMarkdownContent({
+  markdown,
+  diagrams,
+  onOpenLightbox,
+}: {
+  markdown: string;
+  diagrams: DiagramItem[];
+  onOpenLightbox: (item: LightboxContent) => void;
+}) {
+  const diagramMap = useMemo(() => {
+    const map = new Map<string, DiagramItem>();
+    for (const d of diagrams) map.set(d.slug, d);
+    return map;
+  }, [diagrams]);
+
   const blocks = markdown
     .split(/\n{2,}/)
     .map((b) => b.trim())
     .filter(Boolean);
 
-  const renderInlineBold = (text: string) => {
-    const parts = text.split(/(\*\*[^*]+\*\*)/g);
-    return parts.map((part, idx) => {
-      if (part.startsWith('**') && part.endsWith('**')) {
-        return (
-          <strong key={idx} className="font-semibold text-[#1C1B18]">
-            {part.slice(2, -2)}
-          </strong>
-        );
-      }
-      return <React.Fragment key={idx}>{part}</React.Fragment>;
-    });
-  };
+  let h2Counter = 0;
 
   return (
-    <div className="space-y-5 text-base sm:text-[17px] leading-[1.8] text-[#1C1B18]">
+    <div className="article-prose space-y-5 text-[#1C1B18]">
       {blocks.map((block, index) => {
         if (block.startsWith('## ')) {
+          const text = block.slice(3).trim();
+          const id = slugifyHeading(text, h2Counter);
+          h2Counter += 1;
           return (
             <h2
               key={index}
-              className="font-serif text-2xl font-semibold text-[#1C1B18] pt-4"
+              id={id}
+              className="font-serif text-2xl font-semibold text-[#1C1B18] pt-4 scroll-mt-24"
             >
-              {block.slice(3)}
+              {text}
             </h2>
           );
         }
@@ -55,6 +169,106 @@ function SafeMarkdownContent({ markdown }: { markdown: string }) {
             </h3>
           );
         }
+
+        // [diagram slug="..." caption="..."]
+        const diagramMatches = parseDiagramShortcodes(block);
+        if (diagramMatches.length === 1 && diagramMatches[0].raw.trim() === block.trim()) {
+          const found = diagramMap.get(diagramMatches[0].slug);
+          if (!found) return null;
+          const caption = diagramMatches[0].caption || found.caption;
+          return (
+            <figure
+              key={index}
+              data-testid={`article-diagram-${found.slug}`}
+              className="my-7 bg-white border border-[#E2DDD2] rounded-2xl p-4 sm:p-5 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold text-[#1A4731]">{found.title}</p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenLightbox({
+                      type: 'svg',
+                      svgHtml: found.svg_content || '',
+                      title: found.title,
+                      caption,
+                    })
+                  }
+                  className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#E2DDD2] bg-[#F8F6F1] text-xs font-medium text-[#1C1B18] hover:border-[#1A4731]"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 text-[#1A4731]" aria-hidden="true" />
+                  <span>Phóng to</span>
+                </button>
+              </div>
+              <div
+                className="w-full overflow-hidden rounded-xl [&_svg]:w-full [&_svg]:h-auto"
+                dangerouslySetInnerHTML={{ __html: found.svg_content || '' }}
+              />
+              {caption && (
+                <figcaption className="text-xs leading-relaxed text-[#57534A] text-center">
+                  {caption}
+                </figcaption>
+              )}
+            </figure>
+          );
+        }
+
+        // [youtube id="..." title="..."]
+        const ytMatch = /^\[youtube\s+id="([a-zA-Z0-9_-]+)"(?:\s+title="([^"]+)")?\s*\]$/.exec(
+          block
+        );
+        if (ytMatch) {
+          return (
+            <LiteYouTube
+              key={index}
+              videoId={ytMatch[1]}
+              title={ytMatch[2] || 'Video hướng dẫn lối sống thuận tự nhiên'}
+            />
+          );
+        }
+
+        // Markdown Table -> Responsive Table-to-Card
+        const table = parseMarkdownTable(block);
+        if (table) {
+          return (
+            <div
+              key={index}
+              className="my-6 rounded-xl border border-[#E2DDD2] bg-white overflow-hidden"
+            >
+              <table className="responsive-card-table text-sm">
+                <thead className="bg-[#EFECE4] border-b border-[#E2DDD2]">
+                  <tr>
+                    {table.headers.map((header, hi) => (
+                      <th
+                        key={hi}
+                        scope="col"
+                        className="text-left px-4 py-3 text-xs font-semibold text-[#1C1B18]"
+                      >
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2DDD2]">
+                  {table.rows.map((row, ri) => (
+                    <tr key={ri}>
+                      {table.headers.map((header, ci) => (
+                        <td
+                          key={ci}
+                          data-label={header}
+                          className="px-4 py-3 text-sm text-[#1C1B18] align-top"
+                        >
+                          {renderInlineBold(row[ci] || '—')}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+
         const lines = block.split('\n');
         if (lines.every((l) => l.trim().startsWith('- ') || /^\d+\.\s/.test(l.trim()))) {
           const ordered = /^\d+\.\s/.test(lines[0].trim());
@@ -72,6 +286,7 @@ function SafeMarkdownContent({ markdown }: { markdown: string }) {
             </ListTag>
           );
         }
+
         return <p key={index}>{renderInlineBold(block)}</p>;
       })}
     </div>
@@ -82,11 +297,15 @@ export function ArticleDetailPage({
   slug,
   fallbackArticles,
   ctas,
+  glossaryTerms = [],
+  diagrams = [],
   onNavigate,
 }: {
   slug: string;
   fallbackArticles: Article[];
   ctas: FunnelCtaMapping[];
+  glossaryTerms?: GlossaryTerm[];
+  diagrams?: DiagramItem[];
   onNavigate: (path: string) => void;
 }) {
   const [article, setArticle] = useState<Article | null>(
@@ -94,10 +313,19 @@ export function ArticleDetailPage({
   );
   const [seo, setSeo] = useState<SeoGeoMetadata | null>(null);
   const [loading, setLoading] = useState(!article);
+  const [lightbox, setLightbox] = useState<LightboxContent | null>(null);
+  const [activeTerm, setActiveTerm] = useState<GlossaryTerm | null>(null);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+
+  const proseContainerRef = useRef<HTMLDivElement | null>(null);
+  const readingProgress = useReadingProgress();
+  const { fontScale, stepFontScale, warmNight, toggleWarmNight, isSaved, toggleSavedSlug } =
+    useReaderPrefs();
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setActiveTerm(null);
     apiClient
       .getArticleBySlug(slug)
       .then((res) => {
@@ -117,6 +345,159 @@ export function ArticleDetailPage({
       active = false;
     };
   }, [slug, fallbackArticles]);
+
+  // Auto-TOC extracted from ## headings
+  const tocHeadings = useMemo<TocHeading[]>(() => {
+    if (!article) return [];
+    const blocks = article.content_markdown
+      .split(/\n{2,}/)
+      .map((b) => b.trim())
+      .filter((b) => b.startsWith('## '));
+    return blocks.map((b, idx) => {
+      const text = b.slice(3).trim();
+      return { id: slugifyHeading(text, idx), text };
+    });
+  }, [article]);
+
+  // Inline Glossary TreeWalker (wraps first occurrence of each glossary term safely in <abbr class="gl">)
+  useEffect(() => {
+    const root = proseContainerRef.current;
+    if (!root || !article || glossaryTerms.length === 0) return;
+
+    // Reset any previously injected abbr.gl nodes cleanly
+    const existing = root.querySelectorAll('abbr.gl');
+    existing.forEach((el) => {
+      const textNode = document.createTextNode(el.textContent || '');
+      el.replaceWith(textNode);
+    });
+    root.normalize();
+
+    const sortedTerms = [...glossaryTerms].sort((a, b) => b.term.length - a.term.length);
+    const wrappedSlugs = new Set<string>();
+    const SKIP_TAGS = new Set([
+      'H1',
+      'H2',
+      'H3',
+      'H4',
+      'H5',
+      'H6',
+      'A',
+      'ABBR',
+      'BUTTON',
+      'FIGURE',
+      'TABLE',
+      'CODE',
+      'PRE',
+      'SCRIPT',
+      'STYLE',
+    ]);
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        let parent = node.parentElement;
+        while (parent && parent !== root) {
+          if (SKIP_TAGS.has(parent.tagName)) return NodeFilter.FILTER_REJECT;
+          parent = parent.parentElement;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+
+    const textNodes: Text[] = [];
+    let current = walker.nextNode();
+    while (current) {
+      textNodes.push(current as Text);
+      current = walker.nextNode();
+    }
+
+    for (const term of sortedTerms) {
+      if (wrappedSlugs.has(term.slug)) continue;
+      const pattern = new RegExp(`(^|[\\s,(«"])(${escapeRegExp(term.term)})(?=$|[\\s.,;:!?)»"])`, 'i');
+
+      for (const textNode of textNodes) {
+        if (!textNode.isConnected || !textNode.nodeValue) continue;
+        const match = pattern.exec(textNode.nodeValue);
+        if (!match) continue;
+
+        const lead = match[1];
+        const matchedWord = match[2];
+        const matchStart = match.index + lead.length;
+        const before = textNode.nodeValue.slice(0, matchStart);
+        const after = textNode.nodeValue.slice(matchStart + matchedWord.length);
+
+        const frag = document.createDocumentFragment();
+        if (before) frag.appendChild(document.createTextNode(before));
+
+        const abbr = document.createElement('abbr');
+        abbr.className = 'gl';
+        abbr.tabIndex = 0;
+        abbr.dataset.glSlug = term.slug;
+        abbr.setAttribute('role', 'button');
+        abbr.setAttribute('aria-label', `Giải thích thuật ngữ: ${term.term}`);
+        abbr.textContent = matchedWord;
+        frag.appendChild(abbr);
+
+        if (after) {
+          const afterNode = document.createTextNode(after);
+          frag.appendChild(afterNode);
+          textNodes.push(afterNode);
+        }
+
+        textNode.replaceWith(frag);
+        wrappedSlugs.add(term.slug);
+        break;
+      }
+    }
+
+    const handleTrigger = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return;
+      const abbrEl = target.closest('abbr.gl') as HTMLElement | null;
+      if (!abbrEl?.dataset.glSlug) return;
+      const found = glossaryTerms.find((g) => g.slug === abbrEl.dataset.glSlug);
+      if (found) setActiveTerm(found);
+    };
+
+    const onClick = (e: MouseEvent) => handleTrigger(e.target);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('abbr.gl')) {
+          e.preventDefault();
+          handleTrigger(target);
+        }
+      }
+    };
+
+    root.addEventListener('click', onClick);
+    root.addEventListener('keydown', onKeyDown);
+    return () => {
+      root.removeEventListener('click', onClick);
+      root.removeEventListener('keydown', onKeyDown);
+    };
+  }, [article, glossaryTerms]);
+
+  const handleShare = async () => {
+    if (!article) return;
+    const shareUrl = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: article.title,
+          text: article.excerpt,
+          url: shareUrl,
+        });
+        setShareFeedback('Đã mở chia sẻ');
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareFeedback('Đã chép liên kết');
+      }
+    } catch {
+      // User cancelled share
+    } finally {
+      window.setTimeout(() => setShareFeedback(null), 2500);
+    }
+  };
 
   if (loading) {
     return (
@@ -147,92 +528,279 @@ export function ArticleDetailPage({
   const matchedCta = article.cta_slug
     ? ctas.find((c) => c.cta_slug === article.cta_slug) || null
     : null;
+  const saved = isSaved(article.slug);
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
-      <button
-        type="button"
-        onClick={() => onNavigate('/')}
-        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#57534A] hover:text-[#1A4731] transition-colors"
+    <>
+      {/* Reading Progress Bar */}
+      <div
+        aria-hidden="true"
+        className="fixed top-14 md:top-16 left-0 right-0 z-30 h-0.5 bg-transparent pointer-events-none"
       >
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        <span>Quay lại Thư viện</span>
-      </button>
+        <div
+          className="h-full bg-[#1A4731] transition-[width] duration-150"
+          style={{ width: `${readingProgress}%` }}
+        />
+      </div>
 
-      <header className="space-y-4 border-b border-[#E2DDD2] pb-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534A]">
-          <span className="font-semibold text-[#1A4731]">{article.category_name}</span>
-          <span aria-hidden="true">·</span>
-          <span>{article.author_name}</span>
-          <span aria-hidden="true">·</span>
-          <span>{article.reading_time_min} phút đọc</span>
-          <span aria-hidden="true">·</span>
-          <span>
-            Rà soát lần cuối: {(article.reviewed_at || article.updated_at || article.published_at).slice(0, 10)}
-          </span>
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('/')}
+            className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#57534A] hover:text-[#1A4731] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Quay lại Thư viện</span>
+          </button>
+
+          {/* Reader Toolbar: A- / A+, Warm Night, Save, Share */}
+          <div className="flex flex-wrap items-center gap-1.5" aria-label="Tùy chỉnh đọc bài">
+            <button
+              type="button"
+              onClick={() => stepFontScale('smaller')}
+              disabled={fontScale === 'sm'}
+              aria-label="Giảm cỡ chữ"
+              className="min-h-[38px] min-w-[38px] px-2.5 rounded-lg border border-[#E2DDD2] bg-white text-xs font-semibold text-[#1C1B18] disabled:opacity-40 hover:border-[#1A4731]"
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              onClick={() => stepFontScale('larger')}
+              disabled={fontScale === 'lg'}
+              aria-label="Tăng cỡ chữ"
+              className="min-h-[38px] min-w-[38px] px-2.5 rounded-lg border border-[#E2DDD2] bg-white text-xs font-semibold text-[#1C1B18] disabled:opacity-40 hover:border-[#1A4731]"
+            >
+              A+
+            </button>
+            <button
+              type="button"
+              onClick={toggleWarmNight}
+              aria-label="Đổi chế độ Đọc Đêm Ấm"
+              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-[#E2DDD2] bg-white text-[#57534A] hover:border-[#1A4731]"
+            >
+              {warmNight ? (
+                <Sun className="w-4 h-4 text-[#D9A75A]" aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleSavedSlug(article.slug)}
+              aria-pressed={saved}
+              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-lg border text-xs font-medium transition-colors ${
+                saved
+                  ? 'border-[#1A4731] bg-[#EDF5F0] text-[#1A4731]'
+                  : 'border-[#E2DDD2] bg-white text-[#57534A] hover:border-[#1A4731]'
+              }`}
+            >
+              {saved ? (
+                <BookmarkCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{saved ? 'Đã lưu' : 'Lưu đọc'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#E2DDD2] bg-white text-xs font-medium text-[#57534A] hover:border-[#1A4731]"
+            >
+              {shareFeedback ? (
+                <Check className="w-3.5 h-3.5 text-[#1A4731]" aria-hidden="true" />
+              ) : (
+                <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{shareFeedback || 'Chia sẻ'}</span>
+            </button>
+          </div>
         </div>
 
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-[#1C1B18]">
-          {article.title}
-        </h1>
-        <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{article.excerpt}</p>
-
-        {(article.reviewed_by_note || (article.source_ku_codes && article.source_ku_codes.length > 0)) && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#57534A] pt-1">
-            {article.reviewed_by_note && <span>{article.reviewed_by_note}</span>}
-            {article.source_ku_codes && article.source_ku_codes.length > 0 && (
-              <span>
-                Nguồn nội bộ:{' '}
-                <strong className="font-medium text-[#1C1B18]">
-                  {article.source_ku_codes.join(', ')}
-                </strong>
-              </span>
-            )}
+        <header className="space-y-4 border-b border-[#E2DDD2] pb-6">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534A]">
+            <span className="font-semibold text-[#1A4731]">{article.category_name}</span>
+            <span aria-hidden="true">·</span>
+            <span>{article.author_name}</span>
+            <span aria-hidden="true">·</span>
+            <span>{article.reading_time_min} phút đọc</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Rà soát lần cuối:{' '}
+              {(article.reviewed_at || article.updated_at || article.published_at).slice(0, 10)}
+            </span>
           </div>
+
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-[#1C1B18]">
+            {article.title}
+          </h1>
+          <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{article.excerpt}</p>
+
+          {(article.reviewed_by_note ||
+            (article.source_ku_codes && article.source_ku_codes.length > 0)) && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#57534A] pt-1">
+              {article.reviewed_by_note && <span>{article.reviewed_by_note}</span>}
+              {article.source_ku_codes && article.source_ku_codes.length > 0 && (
+                <span>
+                  Nguồn nội bộ:{' '}
+                  <strong className="font-medium text-[#1C1B18]">
+                    {article.source_ku_codes.join(', ')}
+                  </strong>
+                </span>
+              )}
+            </div>
+          )}
+        </header>
+
+        {/* GEO Answer-First Summary Block */}
+        <section
+          aria-label="Tóm tắt trả lời nhanh"
+          className="bg-[#EFECE4] border border-[#D8D1C2] rounded-xl p-5 sm:p-6 space-y-2"
+        >
+          <p className="text-xs font-semibold text-[#1A4731]">Tóm tắt trọng tâm (Answer-First)</p>
+          <p className="text-[15px] sm:text-base leading-relaxed text-[#1C1B18]">
+            {article.geo_direct_answer}
+          </p>
+        </section>
+
+        {/* Auto-TOC generated from H2 headings */}
+        {tocHeadings.length >= 2 && (
+          <nav
+            aria-label="Mục lục bài viết"
+            data-testid="article-toc"
+            className="bg-white border border-[#E2DDD2] rounded-xl p-5 space-y-2.5"
+          >
+            <p className="text-xs font-semibold text-[#57534A]">Nội dung chính trong bài</p>
+            <ol className="space-y-1.5 text-sm">
+              {tocHeadings.map((h) => (
+                <li key={h.id}>
+                  <a
+                    href={`#${h.id}`}
+                    className="text-[#1A4731] hover:underline inline-flex items-center gap-1.5"
+                  >
+                    <span>{h.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         )}
-      </header>
 
-      {/* GEO Answer-First Summary Block */}
-      <section
-        aria-label="Tóm tắt trả lời nhanh"
-        className="bg-[#EFECE4] border border-[#D8D1C2] rounded-xl p-5 sm:p-6 space-y-2"
-      >
-        <p className="text-xs font-semibold text-[#1A4731]">Tóm tắt trọng tâm (Answer-First)</p>
-        <p className="text-[15px] sm:text-base leading-relaxed text-[#1C1B18]">
-          {article.geo_direct_answer}
-        </p>
-      </section>
+        {article.cover_image_url && (
+          <button
+            type="button"
+            onClick={() =>
+              setLightbox({
+                type: 'image',
+                src: article.cover_image_url!,
+                alt: article.title,
+                caption: article.excerpt,
+              })
+            }
+            aria-label="Phóng to ảnh bìa bài viết"
+            className="block w-full text-left rounded-2xl overflow-hidden border border-[#E2DDD2] group relative"
+          >
+            <EditorialImage
+              src={article.cover_image_url}
+              alt={article.title}
+              aspectClass="aspect-[16/9]"
+            />
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1C1B18]/75 text-white text-xs font-medium opacity-90 group-hover:opacity-100">
+              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Phóng to ảnh</span>
+            </span>
+          </button>
+        )}
 
-      {article.cover_image_url && (
-        <div className="rounded-2xl overflow-hidden border border-[#E2DDD2]">
-          <EditorialImage
-            src={article.cover_image_url}
-            alt={article.title}
-            aspectClass="aspect-[16/9]"
+        {glossaryTerms.length > 0 && (
+          <p className="text-xs text-[#57534A]">
+            Mẹo đọc nhanh: Chạm vào các thuật ngữ có gạch chấm mảnh (ví dụ <em>Câu số 5</em>,{' '}
+            <em>Miso</em>, <em>Giấc ngủ Giờ Vàng</em>) để xem giải thích ngắn ngay tại chỗ.
+          </p>
+        )}
+
+        <div ref={proseContainerRef}>
+          <SafeMarkdownContent
+            markdown={article.content_markdown}
+            diagrams={diagrams}
+            onOpenLightbox={setLightbox}
           />
         </div>
+
+        <MicroHabitSwapCard swap={article.micro_habit_swap} onNavigate={onNavigate} />
+
+        {seo && seo.faq.length > 0 && (
+          <section
+            aria-label="Câu hỏi thường gặp"
+            className="space-y-4 pt-4 border-t border-[#E2DDD2]"
+          >
+            <h2 className="font-serif text-2xl font-semibold text-[#1C1B18]">
+              Câu hỏi thường gặp
+            </h2>
+            <dl className="space-y-4">
+              {seo.faq.map((qa, i) => (
+                <div
+                  key={i}
+                  className="bg-white border border-[#E2DDD2] rounded-xl p-5 space-y-1.5"
+                >
+                  <dt className="font-semibold text-[#1C1B18]">{qa.q}</dt>
+                  <dd className="text-sm leading-relaxed text-[#57534A]">{qa.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        <FunnelCtaBox cta={matchedCta} fallbackSlug={article.cta_slug} />
+        <YmylDisclaimerBanner />
+      </article>
+
+      {/* Inline Glossary Popover Sheet (Bottom/Corner non-intrusive card) */}
+      {activeTerm && (
+        <aside
+          role="dialog"
+          aria-label={`Từ điển thuật ngữ: ${activeTerm.term}`}
+          data-testid="glossary-popover"
+          className="fixed bottom-16 md:bottom-6 right-4 left-4 sm:left-auto sm:w-[400px] z-40 bg-white border border-[#1A4731]/30 rounded-2xl p-5 shadow-2xl space-y-3"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1A4731]">
+                Từ điển thuật ngữ chualanh.net
+              </p>
+              <h3 className="font-serif text-lg font-semibold text-[#1C1B18] mt-0.5">
+                {activeTerm.term}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTerm(null)}
+              aria-label="Đóng giải thích thuật ngữ"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#57534A] hover:bg-[#EFECE4]"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <p className="text-sm leading-relaxed text-[#57534A]">{activeTerm.short_definition}</p>
+          {activeTerm.related_route && (
+            <button
+              type="button"
+              onClick={() => {
+                const route = activeTerm.related_route!;
+                setActiveTerm(null);
+                onNavigate(route);
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A4731] hover:underline"
+            >
+              <span>Xem chuyên mục liên quan</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </aside>
       )}
 
-      <SafeMarkdownContent markdown={article.content_markdown} />
-
-      <MicroHabitSwapCard swap={article.micro_habit_swap} />
-
-      {seo && seo.faq.length > 0 && (
-        <section aria-label="Câu hỏi thường gặp" className="space-y-4 pt-4 border-t border-[#E2DDD2]">
-          <h2 className="font-serif text-2xl font-semibold text-[#1C1B18]">Câu hỏi thường gặp</h2>
-          <dl className="space-y-4">
-            {seo.faq.map((qa, i) => (
-              <div key={i} className="bg-white border border-[#E2DDD2] rounded-xl p-5 space-y-1.5">
-                <dt className="font-semibold text-[#1C1B18]">{qa.q}</dt>
-                <dd className="text-sm leading-relaxed text-[#57534A]">{qa.a}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-
-      <FunnelCtaBox cta={matchedCta} fallbackSlug={article.cta_slug} />
-      <YmylDisclaimerBanner />
-    </article>
+      <ImageLightbox content={lightbox} onClose={() => setLightbox(null)} />
+    </>
   );
 }

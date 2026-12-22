@@ -19,6 +19,7 @@ import {
 import {
   buildSeoHeadAppendHtml,
   DEFAULT_STABLE_LASTMOD,
+  generateEmbedScriptJs,
   generateLlmsFullDigest,
   generateLlmsTxt,
   generateRobotsTxt,
@@ -27,6 +28,8 @@ import {
   resolveSeoForRoute,
   type SeoCatalogSnapshot,
 } from './modules/seo-geo/domain/generators';
+import { computeWeakEtag, matchesIfNoneMatch } from './shared/edgeCache';
+import { createInitialSeedState } from './data/seedData';
 import {
   callGeminiRestForDraft,
   runGroundedAiEditorialPipeline,
@@ -44,9 +47,11 @@ import type {
   AiPromptTemplate,
   Article,
   AustralianHerb,
+  DiagramItem,
   FoodItem,
   FunnelCtaMapping,
   FunnelDestination,
+  GlossaryTerm,
   HealingProtocol,
   HealthCondition,
   KnowledgeUnit,
@@ -72,7 +77,43 @@ const ALL_CACHE_KEYS = [
   'foods:list:conditional',
   'herbs:list',
   'protocols:list',
+  'glossary:list',
+  'diagrams:list',
 ];
+
+function jsonWithEtag(
+  request: Request,
+  payload: unknown,
+  cors: Record<string, string>,
+  maxAgeSec = 120
+): Response {
+  const serialized = JSON.stringify(payload);
+  const etagInput =
+    payload && typeof payload === 'object' && !Array.isArray(payload) && 'source' in (payload as Record<string, unknown>)
+      ? JSON.stringify({ ...(payload as Record<string, unknown>), source: undefined })
+      : serialized;
+  const etag = computeWeakEtag(etagInput);
+  const cacheControl = `public, max-age=${maxAgeSec}, stale-while-revalidate=600`;
+  if (matchesIfNoneMatch(request.headers.get('If-None-Match'), etag)) {
+    return new Response(null, {
+      status: 304,
+      headers: {
+        ...cors,
+        ETag: etag,
+        'Cache-Control': cacheControl,
+      },
+    });
+  }
+  return new Response(serialized, {
+    status: 200,
+    headers: {
+      ...cors,
+      'Content-Type': 'application/json; charset=utf-8',
+      ETag: etag,
+      'Cache-Control': cacheControl,
+    },
+  });
+}
 
 const AUTH_RATE_LIMIT_MAX_FAILS = 10;
 const AUTH_RATE_LIMIT_WINDOW_SEC = 900; // 15 minutes
@@ -753,6 +794,17 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
     return textResponse(data, 'text/markdown; charset=utf-8');
   }
 
+  if (pathname === '/embed.js' && request.method === 'GET') {
+    return new Response(generateEmbedScriptJs(url.origin), {
+      status: 200,
+      headers: {
+        ...cors,
+        'Content-Type': 'application/javascript; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      },
+    });
+  }
+
   // 2. Deep Ocean Funnel Edge Redirector: GET /go/:ctaSlug
   if (pathname.startsWith('/go/') && request.method === 'GET') {
     const ctaSlug = decodeURIComponent(pathname.slice('/go/'.length)).trim();
@@ -1060,7 +1112,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         const { results } = await stmt.all();
         return results;
       });
-      return jsonResponse({ source: result.source, items: result.data }, 200, cors);
+      return jsonWithEtag(request, { source: result.source, items: result.data }, cors);
     }
 
     if (pathname === '/api/herbs' && request.method === 'GET') {
@@ -1073,7 +1125,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
           cta_slug: resolveSafeHerbCtaSlug(herb),
         }));
       });
-      return jsonResponse({ source: result.source, items: result.data }, 200, cors);
+      return jsonWithEtag(request, { source: result.source, items: result.data }, cors);
     }
 
     if (pathname === '/api/protocols' && request.method === 'GET') {
@@ -1087,12 +1139,13 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
           steps: steps.results.filter((s) => s.protocol_id === p.id),
         }));
       });
-      return jsonResponse({ source: result.source, items: result.data }, 200, cors);
+      return jsonWithEtag(request, { source: result.source, items: result.data }, cors);
     }
 
     if (pathname === '/api/conditions' && request.method === 'GET') {
       const { results } = await env.DB.prepare('SELECT * FROM health_conditions').all<Record<string, unknown>>();
-      return jsonResponse(
+      return jsonWithEtag(
+        request,
         {
           source: 'D1_DATABASE',
           items: results.map((c) => ({
@@ -1100,9 +1153,36 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
             protocol_slugs: safeJsonParse<string[]>(c.protocol_slugs_json, []),
           })),
         },
-        200,
         cors
       );
+    }
+
+    if (pathname === '/api/glossary' && request.method === 'GET') {
+      const result = await getOrSetCache(env.KV, 'glossary:list', 1800, async () => {
+        try {
+          const { results } = await env.DB.prepare(
+            'SELECT * FROM glossary_terms ORDER BY length(term) DESC'
+          ).all<GlossaryTerm>();
+          return results.length > 0 ? results : createInitialSeedState().glossaryTerms;
+        } catch {
+          return createInitialSeedState().glossaryTerms;
+        }
+      });
+      return jsonWithEtag(request, { source: result.source, items: result.data }, cors, 300);
+    }
+
+    if (pathname === '/api/diagrams' && request.method === 'GET') {
+      const result = await getOrSetCache(env.KV, 'diagrams:list', 1800, async () => {
+        try {
+          const { results } = await env.DB.prepare(
+            'SELECT * FROM diagrams ORDER BY updated_at DESC'
+          ).all<DiagramItem>();
+          return results.length > 0 ? results : createInitialSeedState().diagrams;
+        } catch {
+          return createInitialSeedState().diagrams;
+        }
+      });
+      return jsonWithEtag(request, { source: result.source, items: result.data }, cors, 300);
     }
 
     if (pathname === '/api/articles' && request.method === 'GET') {
@@ -1124,7 +1204,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
           ymyl_verified: Number(r.ymyl_verified) === 1,
         }));
       });
-      return jsonResponse({ source: result.source, items: result.data }, 200, cors);
+      return jsonWithEtag(request, { source: result.source, items: result.data }, cors);
     }
 
     if (pathname.startsWith('/api/articles/') && request.method === 'GET') {
@@ -2010,6 +2090,181 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
       return jsonResponse({ approved: true, article_id: artId, job_id: jobId }, 200, cors);
     }
 
+    // Admin Glossary & Diagrams CRUD
+    if (pathname === '/api/admin/glossary' && request.method === 'GET') {
+      try {
+        const { results } = await env.DB.prepare(
+          'SELECT * FROM glossary_terms ORDER BY updated_at DESC'
+        ).all<GlossaryTerm>();
+        return jsonResponse({ items: results }, 200, cors);
+      } catch {
+        return jsonResponse({ items: createInitialSeedState().glossaryTerms }, 200, cors);
+      }
+    }
+
+    if (pathname === '/api/admin/glossary' && request.method === 'POST') {
+      const body = (await request.json()) as Partial<GlossaryTerm>;
+      if (!body.term?.trim() || !body.short_definition?.trim()) {
+        return jsonResponse({ error: 'Vui lòng nhập thuật ngữ và giải thích ngắn.' }, 400, cors);
+      }
+      const id = `gl-${crypto.randomUUID().slice(0, 8)}`;
+      const slug = body.slug?.trim() || slugifyVietnamese(body.term);
+      await env.DB.prepare(
+        `INSERT INTO glossary_terms (id, slug, term, short_definition, pillar_slug, related_route, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
+      )
+        .bind(
+          id,
+          slug,
+          body.term.trim(),
+          body.short_definition.trim(),
+          body.pillar_slug?.trim() || 'thuc-duong-hien-dai',
+          body.related_route?.trim() || null
+        )
+        .run();
+      invalidateCacheKeys(env.KV, ctx, ['glossary:list']);
+      writeAuditLog(env, ctx, 'GLOSSARY_CREATE', 'glossary_term', id, `Thêm thuật ngữ "${body.term.trim()}"`);
+      return jsonResponse(
+        {
+          item: {
+            id,
+            slug,
+            term: body.term.trim(),
+            short_definition: body.short_definition.trim(),
+            pillar_slug: body.pillar_slug?.trim() || 'thuc-duong-hien-dai',
+            related_route: body.related_route?.trim() || null,
+            updated_at: new Date().toISOString(),
+          },
+        },
+        201,
+        cors
+      );
+    }
+
+    if (pathname.startsWith('/api/admin/glossary/') && request.method === 'PUT') {
+      const id = decodeURIComponent(pathname.slice('/api/admin/glossary/'.length));
+      const body = (await request.json()) as Partial<GlossaryTerm>;
+      await env.DB.prepare(
+        `UPDATE glossary_terms SET term = COALESCE(?, term), slug = COALESCE(?, slug), short_definition = COALESCE(?, short_definition), pillar_slug = COALESCE(?, pillar_slug), related_route = ?, updated_at = datetime('now') WHERE id = ?`
+      )
+        .bind(
+          body.term?.trim() || null,
+          body.slug?.trim() || null,
+          body.short_definition?.trim() || null,
+          body.pillar_slug?.trim() || null,
+          body.related_route ?? null,
+          id
+        )
+        .run();
+      const updated = await env.DB.prepare('SELECT * FROM glossary_terms WHERE id = ? LIMIT 1')
+        .bind(id)
+        .first<GlossaryTerm>();
+      if (!updated) {
+        return jsonResponse({ error: 'Không tìm thấy thuật ngữ.' }, 404, cors);
+      }
+      invalidateCacheKeys(env.KV, ctx, ['glossary:list']);
+      writeAuditLog(env, ctx, 'GLOSSARY_UPDATE', 'glossary_term', id, `Cập nhật thuật ngữ "${updated.term}"`);
+      return jsonResponse({ item: updated }, 200, cors);
+    }
+
+    if (pathname.startsWith('/api/admin/glossary/') && request.method === 'DELETE') {
+      const id = decodeURIComponent(pathname.slice('/api/admin/glossary/'.length));
+      await env.DB.prepare('DELETE FROM glossary_terms WHERE id = ?').bind(id).run();
+      invalidateCacheKeys(env.KV, ctx, ['glossary:list']);
+      writeAuditLog(env, ctx, 'GLOSSARY_DELETE', 'glossary_term', id, `Xóa thuật ngữ ${id}`);
+      return jsonResponse({ deleted: true, id }, 200, cors);
+    }
+
+    if (pathname === '/api/admin/diagrams' && request.method === 'GET') {
+      try {
+        const { results } = await env.DB.prepare(
+          'SELECT * FROM diagrams ORDER BY updated_at DESC'
+        ).all<DiagramItem>();
+        return jsonResponse({ items: results }, 200, cors);
+      } catch {
+        return jsonResponse({ items: createInitialSeedState().diagrams }, 200, cors);
+      }
+    }
+
+    if (pathname === '/api/admin/diagrams' && request.method === 'POST') {
+      const body = (await request.json()) as Partial<DiagramItem>;
+      if (!body.title?.trim() || !body.svg_content?.trim()) {
+        return jsonResponse({ error: 'Vui lòng nhập tiêu đề và mã SVG.' }, 400, cors);
+      }
+      if (!body.svg_content.trim().startsWith('<svg') || /<script|on\w+\s*=/i.test(body.svg_content)) {
+        return jsonResponse({ error: 'Mã SVG không hợp lệ hoặc chứa kịch bản không an toàn.' }, 400, cors);
+      }
+      const id = `diag-${crypto.randomUUID().slice(0, 8)}`;
+      const slug = body.slug?.trim() || slugifyVietnamese(body.title);
+      await env.DB.prepare(
+        `INSERT INTO diagrams (id, slug, title, caption, svg_content, pillar_slug, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
+      )
+        .bind(
+          id,
+          slug,
+          body.title.trim(),
+          body.caption?.trim() || body.title.trim(),
+          body.svg_content.trim(),
+          body.pillar_slug?.trim() || 'thuc-duong-hien-dai'
+        )
+        .run();
+      invalidateCacheKeys(env.KV, ctx, ['diagrams:list']);
+      writeAuditLog(env, ctx, 'DIAGRAM_CREATE', 'diagram', id, `Thêm sơ đồ "${body.title.trim()}"`);
+      return jsonResponse(
+        {
+          item: {
+            id,
+            slug,
+            title: body.title.trim(),
+            caption: body.caption?.trim() || body.title.trim(),
+            svg_content: body.svg_content.trim(),
+            pillar_slug: body.pillar_slug?.trim() || 'thuc-duong-hien-dai',
+            updated_at: new Date().toISOString(),
+          },
+        },
+        201,
+        cors
+      );
+    }
+
+    if (pathname.startsWith('/api/admin/diagrams/') && request.method === 'PUT') {
+      const id = decodeURIComponent(pathname.slice('/api/admin/diagrams/'.length));
+      const body = (await request.json()) as Partial<DiagramItem>;
+      if (body.svg_content && (!body.svg_content.trim().startsWith('<svg') || /<script|on\w+\s*=/i.test(body.svg_content))) {
+        return jsonResponse({ error: 'Mã SVG không hợp lệ hoặc chứa kịch bản không an toàn.' }, 400, cors);
+      }
+      await env.DB.prepare(
+        `UPDATE diagrams SET title = COALESCE(?, title), slug = COALESCE(?, slug), caption = COALESCE(?, caption), svg_content = COALESCE(?, svg_content), pillar_slug = COALESCE(?, pillar_slug), updated_at = datetime('now') WHERE id = ?`
+      )
+        .bind(
+          body.title?.trim() || null,
+          body.slug?.trim() || null,
+          body.caption?.trim() || null,
+          body.svg_content?.trim() || null,
+          body.pillar_slug?.trim() || null,
+          id
+        )
+        .run();
+      const updated = await env.DB.prepare('SELECT * FROM diagrams WHERE id = ? LIMIT 1')
+        .bind(id)
+        .first<DiagramItem>();
+      if (!updated) {
+        return jsonResponse({ error: 'Không tìm thấy sơ đồ.' }, 404, cors);
+      }
+      invalidateCacheKeys(env.KV, ctx, ['diagrams:list']);
+      writeAuditLog(env, ctx, 'DIAGRAM_UPDATE', 'diagram', id, `Cập nhật sơ đồ "${updated.title}"`);
+      return jsonResponse({ item: updated }, 200, cors);
+    }
+
+    if (pathname.startsWith('/api/admin/diagrams/') && request.method === 'DELETE') {
+      const id = decodeURIComponent(pathname.slice('/api/admin/diagrams/'.length));
+      await env.DB.prepare('DELETE FROM diagrams WHERE id = ?').bind(id).run();
+      invalidateCacheKeys(env.KV, ctx, ['diagrams:list']);
+      writeAuditLog(env, ctx, 'DIAGRAM_DELETE', 'diagram', id, `Xóa sơ đồ ${id}`);
+      return jsonResponse({ deleted: true, id }, 200, cors);
+    }
+
     return jsonResponse({ error: 'API route not found' }, 404, cors);
   }
 
@@ -2063,6 +2318,10 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
     const headers = new Headers(rewritten.headers);
     if (resolved.noindex) {
       headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    if (pathname.startsWith('/embed/')) {
+      headers.set('Content-Security-Policy', 'frame-ancestors *');
+      headers.delete('X-Frame-Options');
     }
 
     return new Response(rewritten.body, {

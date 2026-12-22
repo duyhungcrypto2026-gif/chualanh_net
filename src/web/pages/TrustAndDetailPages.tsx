@@ -14,6 +14,7 @@ import {
   ToxicityAlertCard,
   YmylDisclaimerBanner,
 } from '../components/CoreEditorialBlocks';
+import { ThreePillarPathway } from '../components/ThreePillarPathway';
 
 export type TrustRoutePath =
   | '/gioi-thieu'
@@ -454,11 +455,15 @@ export function ProtocolDetailPage({
 export function ConditionDetailPage({
   slug,
   conditions,
+  foods = [],
+  herbs = [],
   ctas,
   onNavigate,
 }: {
   slug: string;
   conditions: HealthCondition[];
+  foods?: FoodItem[];
+  herbs?: AustralianHerb[];
   ctas: FunnelCtaMapping[];
   onNavigate: (path: string) => void;
 }) {
@@ -496,6 +501,16 @@ export function ConditionDetailPage({
         <p className="text-xs font-semibold text-[#1A4731]">Tóm tắt trọng tâm (Answer-First)</p>
         <p className="text-base leading-relaxed text-[#1C1B18]">{condition.geo_direct_answer}</p>
       </section>
+
+      <ThreePillarPathway
+        title="Phối hợp 3 trụ cột hỗ trợ lối sống"
+        subtitle="Kết hợp bữa ăn Câu 5, nhịp sinh học thuận tự nhiên và trợ phương thảo mộc an toàn (song hành theo dõi cùng bác sĩ chuyên khoa)."
+        foods={foods}
+        herbs={herbs}
+        circadianHabit="Ăn tối nhẹ trước 18:30 & Ngủ khung giờ vàng 22:00–02:00"
+        circadianDetail={condition.lifestyle_focus}
+        onNavigate={onNavigate}
+      />
 
       <section className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-3">
         <h2 className="font-serif text-xl font-semibold text-[#1C1B18]">Trọng tâm điều chỉnh lối sống</h2>
