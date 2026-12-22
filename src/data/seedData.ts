@@ -110,6 +110,38 @@ export function createInitialSeedState(): SeedDatabaseState {
         cta_slug: 'mua-thuc-pham-cau-5',
       },
       {
+        id: 'food-chao-nano-gao-lut',
+        slug: 'chao-nano-gao-lut-do',
+        name: 'Cháo Nano gạo lứt đỏ nghiền mịn',
+        name_unsigned: 'chao nano gao lut do nghien min',
+        classification: 'prefer_q5',
+        yin_yang_score: 'balanced',
+        food_group: 'Ngũ cốc dễ tiêu hóa',
+        summary:
+          'Bột gạo lứt đỏ rang chậm và nghiền siêu mịn giúp người lớn tuổi, người dạ dày nhạy cảm hoặc mới chuyển đổi thực dưỡng dễ hấp thu dưỡng chất nguyên cám mà không gây đầy bụng.',
+        cooking_tip:
+          'Khuấy 3 thìa canh bột với 250ml nước nóng 85°C, đun nhỏ lửa 3 phút đến khi sánh mịn, thêm ít muối mè đen hoặc vài giọt tương Tamari ủ lâu năm.',
+        caution_note: 'Nên ăn nóng vào bữa sáng hoặc bữa chiều nhẹ trước 18h30.',
+        image_url: EDITORIAL_IMAGES.foods,
+        cta_slug: 'mua-thuc-pham-cau-5',
+      },
+      {
+        id: 'food-tao-xoan-spirulina',
+        slug: 'tao-xoan-spirulina-huu-co',
+        name: 'Tảo xoắn Spirulina hữu cơ',
+        name_unsigned: 'tao xoan spirulina huu co',
+        classification: 'prefer_q5',
+        yin_yang_score: 'yin',
+        food_group: 'Vi tảo & Đạm thực vật',
+        summary:
+          'Nguồn đạm thực vật hoàn chỉnh giàu diệp lục, sắt và vitamin nhóm B giúp người thực hành thực dưỡng hiện đại bổ sung vi chất êm ái mà không tăng tải đạm động vật.',
+        cooking_tip:
+          'Dùng 3–5 viên hoặc 1/2 thìa cà phê bột hòa nước ấm sau bữa sáng 30 phút; không pha chung nước sôi trên 60°C để giữ trọn enzyme.',
+        caution_note: 'Người có bệnh lý tự miễn hoặc rối loạn tuyến giáp cần hỏi ý kiến bác sĩ trước khi dùng thường xuyên.',
+        image_url: EDITORIAL_IMAGES.foods,
+        cta_slug: 'mua-thuc-pham-cau-5',
+      },
+      {
         id: 'food-duong-tinh-luyen',
         slug: 'duong-trang-tinh-luyen-va-nuoc-ngot',
         name: 'Đường trắng tinh luyện & Nước ngọt đóng chai',
@@ -177,13 +209,14 @@ export function createInitialSeedState(): SeedDatabaseState {
     herbs: [
       {
         id: 'herb-immune-reviver',
-        slug: 'immune-reviver-ho-tro-mien-dich',
+        slug: 'immune-reviver',
         name: 'Immune Reviver — Hỗ trợ miễn dịch thảo mộc Úc',
         name_unsigned: 'immune reviver ho tro mien dich thao moc uc',
         english_name: 'Immune Reviver Herbal Formula',
         organ_system: 'Hệ miễn dịch & Phục hồi thể trạng',
         risk_level: 'low',
         reference_price_vnd: 1250000,
+        specification: 'Lọ 60 viên nang thực vật · Xuất xứ Úc (chuẩn TGA)',
         summary:
           'Công thức chiết xuất thảo mộc từ Úc được nhiều người theo đuổi lối sống thực dưỡng tham khảo nhằm bổ trợ sức đề kháng khi thay đổi thời tiết hoặc sau giai đoạn mệt mỏi kéo dài.',
         usage_guide:
@@ -195,13 +228,14 @@ export function createInitialSeedState(): SeedDatabaseState {
       },
       {
         id: 'herb-cardio-zest',
-        slug: 'cardio-zest-ho-tro-tuan-hoan',
+        slug: 'cardio-zest',
         name: 'Cardio Zest — Thảo mộc hỗ trợ tuần hoàn & tim mạch',
         name_unsigned: 'cardio zest ho tro tuan hoan va tim mach',
         english_name: 'Cardio Zest Botanical Blend',
         organ_system: 'Hệ tim mạch & Tuần hoàn',
         risk_level: 'low',
         reference_price_vnd: 1350000,
+        specification: 'Lọ 60 viên nang · Chiết xuất lá Ô-liu & Sơn tra Úc',
         summary:
           'Hỗn hợp chiết xuất lá ô-liu, sơn tra và thảo mộc chống oxy hóa từ Úc giúp hỗ trợ lưu thông tuần hoàn máu kết hợp cùng chế độ ăn nhạt và vận động nhẹ.',
         usage_guide:
@@ -220,6 +254,7 @@ export function createInitialSeedState(): SeedDatabaseState {
         organ_system: 'Hệ gan mật & Tiêu hóa',
         risk_level: 'moderate_caution',
         reference_price_vnd: 980000,
+        specification: 'Lọ 60 viên · Chuẩn hóa hoạt chất Silymarin',
         summary:
           'Chiết xuất hạt kế sữa chuẩn hóa Silymarin giúp hỗ trợ bảo vệ tế bào gan trước áp lực từ thực phẩm chế biến và thói quen thức khuya.',
         usage_guide:
@@ -235,9 +270,10 @@ export function createInitialSeedState(): SeedDatabaseState {
         name: 'Hạt mơ đắng Úc (Bitter Apricot Kernels)',
         name_unsigned: 'hat mo dang uc canh bao doc tinh',
         english_name: 'Bitter Apricot Kernels (Amygdalin)',
-        organ_system: 'Hồ sơ cảnh báo an toàn — Không tự ý sử dụng',
+        organ_system: 'Hồ sơ cảnh báo an toàn',
         risk_level: 'high_toxicity_risk',
         reference_price_vnd: 0,
+        specification: 'Nguyên liệu thô bị cấm lưu hành làm thực phẩm (FSANZ)',
         summary:
           'Hạt mơ đắng chứa hợp chất Amygdalin có thể chuyển hóa thành Cyanide trong hệ tiêu hóa. Cơ quan Tiêu chuẩn Thực phẩm Úc – New Zealand (FSANZ) đã cấm bán hạt mơ thô làm thực phẩm trực tiếp do nguy cơ ngộ độc cấp tính.',
         usage_guide:

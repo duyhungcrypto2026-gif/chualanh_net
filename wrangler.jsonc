@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "chualanh",
+  "name": "chualanh-net",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -17,8 +17,7 @@
   ],
   "kv_namespaces": [
     {
-      "binding": "KV",
-      "id": "5e80acd6811646889778f885845338e6"
+      "binding": "KV"
     }
   ],
   "r2_buckets": [

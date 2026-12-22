@@ -27,6 +27,7 @@ export interface AustralianHerb {
   organ_system: string;
   risk_level: HerbRiskLevel;
   reference_price_vnd: number;
+  specification?: string;
   summary: string;
   usage_guide: string;
   safety_warning: string;

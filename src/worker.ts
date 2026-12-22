@@ -377,7 +377,8 @@ export default {
         return spaResponse;
       }
 
-      const jsonLd = JSON.stringify(buildSchemaJsonLd(url.origin, matched));
+      const canonicalUrl = `${url.origin}${matched.route_path}`;
+      const jsonLd = JSON.stringify(buildSchemaJsonLd(url.origin, matched)).replace(/</g, '\\u003c');
       return new HTMLRewriter()
         .on('title', {
           element(el) {
@@ -401,7 +402,15 @@ export default {
         })
         .on('head', {
           element(el) {
-            el.append(`<script type="application/ld+json">${jsonLd}</script>`, { html: true });
+            el.append(
+              `<link rel="canonical" href="${canonicalUrl}" />` +
+                `<meta property="og:url" content="${canonicalUrl}" />` +
+                `<meta property="og:site_name" content="chualanh.net" />` +
+                `<meta name="twitter:title" content="${matched.meta_title.replace(/"/g, '&quot;')}" />` +
+                `<meta name="twitter:description" content="${matched.meta_description.replace(/"/g, '&quot;')}" />` +
+                `<script type="application/ld+json">${jsonLd}</script>`,
+              { html: true }
+            );
           },
         })
         .transform(spaResponse);
