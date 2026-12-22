@@ -1,0 +1,47 @@
+-- ============================================================================
+-- chualanh.net — Safe Production Bootstrap Seed (INSERT OR IGNORE ONLY)
+-- Safe to run on remote D1: never overwrites edited funnel URLs or live content.
+-- ============================================================================
+
+INSERT OR IGNORE INTO site_settings (key, value) VALUES
+  ('site_name', 'chualanh.net'),
+  ('editorial_board', 'Ban Biên Tập chualanh.net'),
+  ('ymyl_global_disclaimer', 'Nội dung trên chualanh.net do Ban Biên Tập chualanh.net tổng hợp nhằm mục đích giáo dục lối sống thuận tự nhiên và tham khảo dinh dưỡng, không thay thế chẩn đoán, đơn thuốc hoặc phác đồ điều trị của bác sĩ chuyên khoa.');
+
+INSERT OR IGNORE INTO authors (id, slug, display_name, role_title, bio) VALUES
+  ('auth-bbt', 'ban-bien-tap', 'Ban Biên Tập chualanh.net', 'Hội đồng Biên tập Tri thức Lối sống Tự nhiên', 'Đội ngũ biên tập độc lập chuyên tổng hợp kiến thức thực dưỡng hiện đại, nhịp sinh học tự nhiên và hồ sơ dược thảo tham khảo theo chuẩn minh bạch YMYL.');
+
+INSERT OR IGNORE INTO article_categories (id, slug, name, description, sort_order) VALUES
+  ('cat-thuc-duong', 'thuc-duong-hien-dai', 'Thực dưỡng hiện đại', 'Nguyên lý quân bình Âm – Dương trong bữa cơm hằng ngày, phân nhóm thực phẩm Câu 3 và Câu 5.', 1),
+  ('cat-nhip-sinh-hoc', 'nhip-sinh-hoc', 'Nhịp sinh học & Thói quen', 'Ngủ khung giờ vàng 22h–02h, thở cơ hoành, phơi nắng sớm và chăm sóc hệ tiêu hóa.', 2),
+  ('cat-duoc-thao', 'duoc-thao-uc-tham-khao', 'Dược thảo Úc tham khảo', 'Hồ sơ thảo mộc Úc phổ biến, cách dùng tham khảo và cảnh báo an toàn độc tính.', 3);
+
+INSERT OR IGNORE INTO funnel_destinations (id, code, label, base_url, default_utm_source, default_utm_medium, description) VALUES
+  ('dest-thuc-duong', 'THUC_DUONG_STORE', 'Trang bán hàng Thực dưỡng chung', 'https://[DOMAIN_BAN_HANG_THUC_DUONG]', 'chualanh.net', 'editorial_funnel', 'Cửa hàng thực phẩm Câu 5: gạo lứt đỏ, tương Miso, Tamari, muối mè, trà củ sen.'),
+  ('dest-duoc-thao', 'DUOC_THAO_UC_STORE', 'Trang bán hàng Dược thảo Úc chung', 'https://[DOMAIN_BAN_HANG_DUOC_THAO_UC]', 'chualanh.net', 'herbal_reference', 'Hệ thống phân phối thảo mộc Úc chuẩn nguồn gốc (không áp dụng cho nhóm cảnh báo độc tính cao).'),
+  ('dest-tu-van', 'TU_VAN_LO_TRINH', 'Kênh tư vấn lộ trình lối sống', 'https://[LINK_ZALO_HOAC_FORM_TU_VAN]', 'chualanh.net', 'habit_consult', 'Kênh đồng hành lập thực đơn thực dưỡng và thói quen nhịp sinh học 7 ngày.');
+
+INSERT OR IGNORE INTO funnel_cta_mappings (id, cta_slug, destination_id, path_suffix, utm_campaign, utm_content, headline, subcopy, button_label, entity_type) VALUES
+  ('cta-thuc-pham-cau-5', 'mua-thuc-pham-cau-5', 'dest-thuc-duong', '/bo-thuc-pham-cau-5', 'thuc_pham_cau_5', 'editorial_box', 'Chuẩn bị gian bếp Thực dưỡng Câu số 5', 'Tham khảo bộ gạo lứt đỏ nguyên cám, tương Miso ủ lâu năm và muối mè rang mộc được tuyển chọn đúng chuẩn.', 'Xem thực phẩm Câu 5', 'food'),
+  ('cta-immune-reviver', 'mua-immune-reviver', 'dest-duoc-thao', '/immune-reviver', 'duoc_thao_uc', 'immune_reviver_card', 'Tham khảo Immune Reviver chính hãng Úc', 'Tìm hiểu chi tiết bảng thành phần, chứng nhận nguồn gốc và quy cách đóng gói tại trang phân phối đối tác.', 'Xem thông tin sản phẩm', 'herb'),
+  ('cta-cardio-zest', 'mua-cardio-zest', 'dest-duoc-thao', '/cardio-zest', 'duoc_thao_uc', 'cardio_zest_card', 'Tham khảo Cardio Zest hỗ trợ tuần hoàn', 'Xem đầy đủ hướng dẫn sử dụng tham khảo và nguồn gốc thảo mộc Úc tại hệ thống phân phối chung.', 'Xem thông tin sản phẩm', 'herb'),
+  ('cta-milk-thistle', 'mua-milk-thistle', 'dest-duoc-thao', '/milk-thistle', 'duoc_thao_uc', 'milk_thistle_card', 'Tham khảo Kế sữa Úc chuẩn hóa Silymarin', 'Đối chiếu thông tin xuất xứ và khuyến cáo sử dụng an toàn tại trang phân phối chung.', 'Xem thông tin sản phẩm', 'herb'),
+  ('cta-tu-van-lo-trinh', 'tu-van-lo-trinh-7-ngay', 'dest-tu-van', '', 'lo_trinh_7_ngay', 'quiz_result', 'Nhận gợi ý thực đơn 7 ngày theo kết quả trắc nghiệm', 'Kết nối để nhận tài liệu gợi ý bữa cơm Câu 5 và lịch sinh hoạt giờ vàng phù hợp thể trạng hiện tại.', 'Nhận lộ trình tham khảo', 'protocol');
+
+INSERT OR IGNORE INTO ai_content_pillars (id, slug, name, objective, target_cta_slug, forbidden_claims_json) VALUES
+  ('pillar-thuc-duong', 'thuc-duong-hien-dai', 'Thực dưỡng hiện đại & Thói quen ăn nhai', 'Giáo dục chuyển đổi bữa cơm sang gạo lứt, rau củ Câu 5 và giảm đường tinh luyện một cách bền vững.', 'mua-thuc-pham-cau-5', '["chữa khỏi 100%","bỏ ngay thuốc tây","thần dược","trị dứt điểm ung thư","thay thế hóa trị","khỏi hoàn toàn không cần bác sĩ"]'),
+  ('pillar-nhip-sinh-hoc', 'nhip-sinh-hoc', 'Nhịp sinh học & Giấc ngủ giờ vàng', 'Xây dựng thói quen ngủ trước 22h30, ăn tối trước 18h30 và thở cơ hoành mỗi ngày.', 'mua-immune-reviver', '["chữa khỏi 100%","bỏ ngay thuốc tây","thần dược","chữa dứt điểm mất ngủ vĩnh viễn"]'),
+  ('pillar-duoc-thao', 'duoc-thao-an-toan', 'Dược thảo Úc tham khảo & Ranh giới YMYL', 'Cung cấp thông tin khách quan, minh bạch tương tác thuốc và cảnh báo độc tính cao.', 'mua-cardio-zest', '["chữa khỏi 100%","bỏ ngay thuốc tây","thần dược","trị bách bệnh","dùng hạt mơ đắng trị bệnh"]');
+
+INSERT OR IGNORE INTO ai_prompt_templates (id, step_name, system_prompt, user_prompt_template) VALUES
+  ('tpl-1', 'outline_brief', 'Bạn là biên tập viên trưởng của Ban Biên Tập chualanh.net. Chỉ sử dụng tri thức nội bộ được cung cấp, giọng văn điềm đạm, khoa học, tôn trọng ranh giới YMYL.', 'Lập dàn ý 3 mục rõ ràng cho chủ đề: {{topic_title}} dựa trên kho tri thức: {{knowledge_context}}'),
+  ('tpl-2', 'draft_writer', 'Bạn viết bài chuẩn biên tập cho chualanh.net. Tuyệt đối không dùng lời hứa chữa khỏi 100%, không khuyên bỏ thuốc tây. Luôn đứng tên Ban Biên Tập chualanh.net và kèm 1 thẻ Micro-Habit Swap thực tế.', 'Viết bài Markdown đầy đủ + khối geo_direct_answer (40-60 từ) + micro_habit_swap_json cho chủ đề: {{topic_title}} từ dữ liệu nền: {{knowledge_context}}'),
+  ('tpl-3', 'ymyl_fact_checker', 'Bạn là kiểm duyệt viên an toàn YMYL của Ban Biên Tập chualanh.net. Đối chiếu nghiêm ngặt mọi tuyên bố y khoa quá đà và kiểm tra nhóm độc tính cao.', 'Kiểm tra ranh giới YMYL cho bản thảo {{topic_title}} theo danh sách cấm của trụ cột và nguyên tắc độc lập thương hiệu chualanh.net.'),
+  ('tpl-4', 'seo_geo_optimizer', 'Bạn là chuyên gia tối ưu SEO & GEO (Answer-First 40–60 từ, FAQ Schema) cho nền tảng tri thức chualanh.net.', 'Tạo Meta Title (≤65 ký tự), Meta Description (≤155 ký tự), khối geo_direct_answer (40–60 từ) và tối thiểu 2 câu hỏi FAQ cho {{topic_title}}.');
+
+INSERT OR IGNORE INTO seo_geo_metadata (id, entity_type, entity_slug, route_path, meta_title, meta_description, geo_direct_answer, schema_type, faq_json, llms_txt_priority, is_indexable, updated_at) VALUES
+  ('seo-home', 'page', 'home', '/', 'chualanh.net — Tri Thức Lối Sống Thuận Tự Nhiên & Thực Dưỡng Hiện Đại', 'Thư viện tri thức độc lập của Ban Biên Tập chualanh.net về thực dưỡng Câu 3/5, dược thảo Úc tham khảo và rèn thói quen lành mạnh.', 'chualanh.net là thư viện tri thức độc lập bằng tiếng Việt tập trung vào giáo dục thực dưỡng hiện đại, nhịp sinh học thuận tự nhiên và hồ sơ an toàn dược thảo Úc chuẩn YMYL.', 'WebSite', '[{"q":"chualanh.net có phải là phòng khám y tế không?","a":"Không. chualanh.net là nền tảng giáo dục lối sống và dinh dưỡng tham khảo độc lập, không thay thế bác sĩ chuyên khoa."}]', 100, 1, '2026-12-20T00:00:00Z'),
+  ('seo-foods', 'page', 'thuc-pham', '/thuc-pham', 'Tra cứu Thực phẩm Thực dưỡng Câu 3 & Câu 5 | chualanh.net', 'Phân loại rõ ràng nhóm thực phẩm Câu 5 nên ưu tiên, nhóm Câu 3 nên tạm tránh kèm tính Âm – Dương và mẹo nấu dễ tiêu.', 'Danh mục thực phẩm thực dưỡng trên chualanh.net chia thành 3 nhóm: Câu 5 nên ưu tiên (gạo lứt, tương Miso, củ sen), Câu 3 nên tạm tránh (đường tinh luyện, đồ lạnh) và nhóm dùng có điều kiện.', 'MedicalWebPage', '[{"q":"Nhóm thực phẩm Câu số 5 gồm những gì?","a":"Gồm ngũ cốc nguyên hạt như gạo lứt đỏ, rau củ theo mùa, củ sen, muối mè rang nhạt và gia vị lên men tự nhiên như Miso, Tamari."}]', 95, 1, '2026-12-20T00:00:00Z'),
+  ('seo-herbs', 'page', 'duoc-thao-uc', '/duoc-thao-uc', 'Hồ sơ Dược thảo Úc tham khảo & Cảnh báo an toàn | chualanh.net', 'Tra cứu thảo mộc Úc theo hệ cơ quan, mức giá tham khảo và cảnh báo nghiêm ngặt với nhóm độc tính cao như Hạt mơ đắng.', 'Hồ sơ dược thảo Úc trên chualanh.net cung cấp thông tin giáo dục theo từng hệ cơ quan, phân loại mức độ rủi ro và chặn tuyệt đối nút mua hàng đối với nhóm độc tính cao như Hạt mơ đắng Úc.', 'MedicalWebPage', '[{"q":"Vì sao Hạt mơ đắng Úc không có nút mua hàng?","a":"Do chứa Amygdalin có nguy cơ chuyển hóa thành Cyanide gây ngộ độc cấp tính, nên chỉ hiển thị hồ sơ cảnh báo an toàn."}]', 92, 1, '2026-12-20T00:00:00Z'),
+  ('seo-protocols', 'page', 'phac-do', '/phac-do', 'Phác đồ 7 Bước Quân Bình & Thói Quen Nhịp Sinh Học | chualanh.net', 'Checklist 7 bước ăn lành – ngủ đủ – thở cơ hoành và phác đồ lối sống hỗ trợ theo từng hệ cơ quan.', 'Phác đồ 7 bước quân bình trên chualanh.net giúp bạn rèn 7 thói quen nhỏ hằng ngày mà không cực đoan, lưu tiến độ riêng tư ngay trên thiết bị.', 'HowTo', '[]', 88, 1, '2026-12-20T00:00:00Z'),
+  ('seo-quiz', 'page', 'trac-nghiem', '/trac-nghiem', 'Trắc nghiệm Bữa Ăn Âm – Dương 30 Giây | chualanh.net', '5 câu hỏi nhanh nhận diện xu hướng bữa ăn thiên Âm, thiên Dương hay Quân bình và gợi ý 3 thay đổi thực tế.', 'Công cụ trắc nghiệm 30 giây đánh giá xu hướng nhiệt lượng, vị ngọt và giờ ăn tối hiện tại để gợi ý điều chỉnh theo nhóm Câu 3 và Câu 5.', 'WebPage', '[]', 86, 1, '2026-12-20T00:00:00Z');

@@ -25,8 +25,9 @@ export interface AuthStatusResponse {
 
 export interface AdminDashboardResponse {
   counts: {
-    articlesPublished: number;
+    articlesDraft: number;
     articlesReview: number;
+    articlesPublished: number;
     foods: number;
     herbs: number;
     highRiskHerbsBlocked: number;
@@ -38,6 +39,7 @@ export interface AdminDashboardResponse {
   };
   topCtas: Array<{ cta_slug: string; clicks: number }>;
   dailyClicks: Array<{ date: string; clicks: number }>;
+  clicksByDevice?: Record<string, number>;
   auditLogs: CmsAuditLog[];
 }
 
@@ -45,6 +47,17 @@ export class ApiUnauthorizedError extends Error {
   constructor(message = 'Phiên quản trị không hợp lệ hoặc đã hết hạn.') {
     super(message);
     this.name = 'ApiUnauthorizedError';
+  }
+}
+
+export class ApiConflictError extends Error {
+  flaggedTerms: string[];
+  requiresOverrideReason: boolean;
+  constructor(message: string, flaggedTerms: string[] = [], requiresOverrideReason = false) {
+    super(message);
+    this.name = 'ApiConflictError';
+    this.flaggedTerms = flaggedTerms;
+    this.requiresOverrideReason = requiresOverrideReason;
   }
 }
 
@@ -72,6 +85,14 @@ async function requestJson<T>(
 
   if (res.status === 401) {
     throw new ApiUnauthorizedError(String(parsed.error || 'Yêu cầu xác thực quản trị.'));
+  }
+
+  if (res.status === 409) {
+    throw new ApiConflictError(
+      String(parsed.error || 'Xung đột trạng thái xử lý (409).'),
+      Array.isArray(parsed.flaggedTerms) ? parsed.flaggedTerms.map(String) : [],
+      Boolean(parsed.requires_override_reason)
+    );
   }
 
   if (!res.ok) {
@@ -115,26 +136,92 @@ export const apiClient = {
       `/api/search?q=${encodeURIComponent(q)}`
     ),
 
-  // Admin CMS
+  // Admin Dashboard & Articles CRUD
   getAdminDashboard: (token: string) =>
     requestJson<AdminDashboardResponse>('/api/admin/dashboard', {}, token),
   getAdminArticles: (token: string) =>
     requestJson<{ items: Article[] }>('/api/admin/articles', {}, token),
   createArticle: (token: string, payload: Partial<Article>) =>
     requestJson<{ item: Article }>(
-      '/api/articles',
+      '/api/admin/articles',
       { method: 'POST', body: JSON.stringify(payload) },
       token
     ),
   updateArticle: (token: string, id: string, payload: Partial<Article>) =>
     requestJson<{ item: Article }>(
-      `/api/articles/${encodeURIComponent(id)}`,
+      `/api/admin/articles/${encodeURIComponent(id)}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       token
     ),
   deleteArticle: (token: string, id: string) =>
     requestJson<{ deleted: boolean }>(
-      `/api/articles/${encodeURIComponent(id)}`,
+      `/api/admin/articles/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token
+    ),
+
+  // Admin Foods CRUD
+  getAdminFoods: (token: string) =>
+    requestJson<{ items: FoodItem[] }>('/api/admin/foods', {}, token),
+  createFood: (token: string, payload: Partial<FoodItem>) =>
+    requestJson<{ item: FoodItem }>(
+      '/api/admin/foods',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token
+    ),
+  updateFood: (token: string, id: string, payload: Partial<FoodItem>) =>
+    requestJson<{ item: FoodItem }>(
+      `/api/admin/foods/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token
+    ),
+  deleteFood: (token: string, id: string) =>
+    requestJson<{ deleted: boolean }>(
+      `/api/admin/foods/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token
+    ),
+
+  // Admin Herbs CRUD
+  getAdminHerbs: (token: string) =>
+    requestJson<{ items: AustralianHerb[] }>('/api/admin/herbs', {}, token),
+  createHerb: (token: string, payload: Partial<AustralianHerb>) =>
+    requestJson<{ item: AustralianHerb }>(
+      '/api/admin/herbs',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token
+    ),
+  updateHerb: (token: string, id: string, payload: Partial<AustralianHerb>) =>
+    requestJson<{ item: AustralianHerb }>(
+      `/api/admin/herbs/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token
+    ),
+  deleteHerb: (token: string, id: string) =>
+    requestJson<{ deleted: boolean }>(
+      `/api/admin/herbs/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token
+    ),
+
+  // Admin Protocols & Knowledge Units CRUD
+  getAdminProtocols: (token: string) =>
+    requestJson<{ items: HealingProtocol[] }>('/api/admin/protocols', {}, token),
+  createProtocol: (token: string, payload: Partial<HealingProtocol>) =>
+    requestJson<{ item: HealingProtocol }>(
+      '/api/admin/protocols',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token
+    ),
+  updateProtocol: (token: string, id: string, payload: Partial<HealingProtocol>) =>
+    requestJson<{ item: HealingProtocol }>(
+      `/api/admin/protocols/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token
+    ),
+  deleteProtocol: (token: string, id: string) =>
+    requestJson<{ deleted: boolean }>(
+      `/api/admin/protocols/${encodeURIComponent(id)}`,
       { method: 'DELETE' },
       token
     ),
@@ -143,11 +230,18 @@ export const apiClient = {
     requestJson<{ items: KnowledgeUnit[] }>('/api/admin/knowledge-units', {}, token),
   createKnowledgeUnit: (token: string, payload: Partial<KnowledgeUnit>) =>
     requestJson<{ item: KnowledgeUnit }>(
-      '/api/knowledge-units',
+      '/api/admin/knowledge-units',
       { method: 'POST', body: JSON.stringify(payload) },
       token
     ),
+  deleteKnowledgeUnit: (token: string, id: string) =>
+    requestJson<{ deleted: boolean }>(
+      `/api/admin/knowledge-units/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token
+    ),
 
+  // Admin Funnel Manager
   getAdminFunnel: (token: string) =>
     requestJson<{
       destinations: FunnelDestination[];
@@ -156,28 +250,32 @@ export const apiClient = {
     }>('/api/admin/funnel', {}, token),
   updateFunnelDestination: (token: string, id: string, payload: Partial<FunnelDestination>) =>
     requestJson<{ item: FunnelDestination }>(
-      `/api/funnel/destinations/${encodeURIComponent(id)}`,
+      `/api/admin/funnel/destinations/${encodeURIComponent(id)}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       token
     ),
   updateFunnelCta: (token: string, id: string, payload: Partial<FunnelCtaMapping>) =>
     requestJson<{ item: FunnelCtaMapping }>(
-      `/api/funnel/ctas/${encodeURIComponent(id)}`,
+      `/api/admin/funnel/ctas/${encodeURIComponent(id)}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       token
     ),
 
+  // Admin SEO/GEO & KV Cache
   getAdminSeoGeo: (token: string) =>
     requestJson<{ items: SeoGeoMetadata[]; kvEntries: number }>('/api/admin/seo-geo', {}, token),
   updateSeoGeo: (token: string, id: string, payload: Partial<SeoGeoMetadata>) =>
     requestJson<{ item: SeoGeoMetadata }>(
-      `/api/seo-geo/${encodeURIComponent(id)}`,
+      `/api/admin/seo-geo/${encodeURIComponent(id)}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       token
     ),
   purgeKvCache: (token: string) =>
     requestJson<{ purged: number }>('/api/admin/cache/purge', { method: 'POST' }, token),
+  rebuildSearchIndex: (token: string) =>
+    requestJson<{ indexed: number }>('/api/admin/search/rebuild', { method: 'POST' }, token),
 
+  // Admin Media R2
   getAdminMedia: (token: string) =>
     requestJson<{ items: R2MediaAsset[] }>('/api/admin/media', {}, token),
   uploadMedia: (
@@ -188,6 +286,7 @@ export const apiClient = {
       base64Data: string;
       entityType: string;
       altText: string;
+      caption?: string;
     }
   ) =>
     requestJson<{ item: R2MediaAsset }>(
@@ -195,29 +294,46 @@ export const apiClient = {
       { method: 'POST', body: JSON.stringify(payload) },
       token
     ),
+  deleteMedia: (token: string, id: string) =>
+    requestJson<{ deleted: boolean; id: string }>(
+      `/api/admin/media/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token
+    ),
 
+  // Admin AI Content Studio
   getAiStudio: (token: string) =>
     requestJson<{
       pillars: AiContentPillar[];
       templates: AiPromptTemplate[];
       jobs: AiEditorialJob[];
+      draftArticles?: Record<string, Article>;
     }>('/api/admin/ai-studio', {}, token),
+  updateAiTemplate: (token: string, id: string, payload: Partial<AiPromptTemplate>) =>
+    requestJson<{ item: AiPromptTemplate }>(
+      `/api/admin/ai/templates/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token
+    ),
   createAiJob: (token: string, payload: { pillar_id: string; topic_title: string }) =>
     requestJson<{ item: AiEditorialJob }>(
-      '/api/ai/jobs',
+      '/api/admin/ai/jobs',
       { method: 'POST', body: JSON.stringify(payload) },
       token
     ),
   runAiJob: (token: string, id: string) =>
     requestJson<{ job: AiEditorialJob; article: Article }>(
-      `/api/ai/jobs/${encodeURIComponent(id)}/run`,
+      `/api/admin/ai/jobs/${encodeURIComponent(id)}/run`,
       { method: 'POST' },
       token
     ),
-  approveAiJob: (token: string, id: string) =>
+  approveAiJob: (token: string, id: string, overrideReason?: string) =>
     requestJson<{ job: AiEditorialJob; article: Article }>(
-      `/api/ai/jobs/${encodeURIComponent(id)}/approve`,
-      { method: 'POST' },
+      `/api/admin/ai/jobs/${encodeURIComponent(id)}/approve`,
+      {
+        method: 'POST',
+        body: overrideReason ? JSON.stringify({ override_reason: overrideReason }) : undefined,
+      },
       token
     ),
 };

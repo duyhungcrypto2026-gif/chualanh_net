@@ -16,6 +16,7 @@ import {
   SiteFooter,
   TopHeader,
 } from './web/components/LayoutChrome';
+import { OfflineIndicator } from './web/components/PwaControls';
 import { HomePage } from './web/pages/HomePage';
 import { FoodsPage } from './web/pages/FoodsPage';
 import { HerbsPage } from './web/pages/HerbsPage';
@@ -23,8 +24,25 @@ import { ProtocolsPage } from './web/pages/ProtocolsPage';
 import { QuizPage } from './web/pages/QuizPage';
 import { ArticleDetailPage } from './web/pages/ArticleDetailPage';
 import { AdminCmsPage } from './web/pages/admin/AdminCmsPage';
+import {
+  ConditionDetailPage,
+  FoodDetailPage,
+  HerbDetailPage,
+  NotFoundPage,
+  ProtocolDetailPage,
+  TrustPageView,
+  type TrustRoutePath,
+} from './web/pages/TrustAndDetailPages';
 
 const initialFallback = createInitialSeedState();
+
+const TRUST_ROUTES = new Set<string>([
+  '/gioi-thieu',
+  '/quy-trinh-bien-tap',
+  '/chinh-sach-rieng-tu',
+  '/mien-tru-trach-nhiem',
+  '/lien-he',
+]);
 
 function AppShell() {
   const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || '/');
@@ -36,24 +54,20 @@ function AppShell() {
   const [ctas, setCtas] = useState<FunnelCtaMapping[]>(initialFallback.funnelCtas);
 
   const loadPublicData = useCallback(async () => {
-    try {
-      const [artRes, foodRes, herbRes, protoRes, condRes, ctaRes] = await Promise.all([
-        apiClient.getArticles(),
-        apiClient.getFoods('all'),
-        apiClient.getHerbs(),
-        apiClient.getProtocols(),
-        apiClient.getConditions(),
-        apiClient.getFunnelCtas(),
-      ]);
-      setArticles(artRes.items);
-      setFoods(foodRes.items);
-      setHerbs(herbRes.items);
-      setProtocols(protoRes.items);
-      setConditions(condRes.items);
-      setCtas(ctaRes.items);
-    } catch {
-      // Keep bundled seed preview data if API is temporarily unavailable
-    }
+    const [artRes, foodRes, herbRes, protoRes, condRes, ctaRes] = await Promise.allSettled([
+      apiClient.getArticles(),
+      apiClient.getFoods('all'),
+      apiClient.getHerbs(),
+      apiClient.getProtocols(),
+      apiClient.getConditions(),
+      apiClient.getFunnelCtas(),
+    ]);
+    if (artRes.status === 'fulfilled' && artRes.value.items.length > 0) setArticles(artRes.value.items);
+    if (foodRes.status === 'fulfilled' && foodRes.value.items.length > 0) setFoods(foodRes.value.items);
+    if (herbRes.status === 'fulfilled' && herbRes.value.items.length > 0) setHerbs(herbRes.value.items);
+    if (protoRes.status === 'fulfilled' && protoRes.value.items.length > 0) setProtocols(protoRes.value.items);
+    if (condRes.status === 'fulfilled' && condRes.value.items.length > 0) setConditions(condRes.value.items);
+    if (ctaRes.status === 'fulfilled' && ctaRes.value.items.length > 0) setCtas(ctaRes.value.items);
   }, []);
 
   useEffect(() => {
@@ -79,20 +93,43 @@ function AppShell() {
   }, []);
 
   const renderPage = () => {
-    if (currentPath === '/thuc-pham') {
+    const normalizedPath = currentPath === '/' ? '/' : currentPath.replace(/\/+$/, '');
+
+    if (normalizedPath === '/') {
+      return <HomePage articles={articles} ctas={ctas} onNavigate={navigate} />;
+    }
+    if (normalizedPath === '/thuc-pham') {
       return <FoodsPage foods={foods} ctas={ctas} />;
     }
-    if (currentPath === '/duoc-thao-uc') {
+    if (normalizedPath.startsWith('/thuc-pham/')) {
+      const slug = decodeURIComponent(normalizedPath.slice('/thuc-pham/'.length));
+      return <FoodDetailPage slug={slug} foods={foods} ctas={ctas} onNavigate={navigate} />;
+    }
+    if (normalizedPath === '/duoc-thao-uc') {
       return <HerbsPage herbs={herbs} ctas={ctas} />;
     }
-    if (currentPath === '/phac-do') {
+    if (normalizedPath.startsWith('/duoc-thao-uc/')) {
+      const slug = decodeURIComponent(normalizedPath.slice('/duoc-thao-uc/'.length));
+      return <HerbDetailPage slug={slug} herbs={herbs} ctas={ctas} onNavigate={navigate} />;
+    }
+    if (normalizedPath === '/phac-do') {
       return <ProtocolsPage protocols={protocols} conditions={conditions} ctas={ctas} />;
     }
-    if (currentPath === '/trac-nghiem') {
+    if (normalizedPath.startsWith('/phac-do/')) {
+      const slug = decodeURIComponent(normalizedPath.slice('/phac-do/'.length));
+      return <ProtocolDetailPage slug={slug} protocols={protocols} onNavigate={navigate} />;
+    }
+    if (normalizedPath.startsWith('/benh-ly/')) {
+      const slug = decodeURIComponent(normalizedPath.slice('/benh-ly/'.length));
+      return (
+        <ConditionDetailPage slug={slug} conditions={conditions} ctas={ctas} onNavigate={navigate} />
+      );
+    }
+    if (normalizedPath === '/trac-nghiem') {
       return <QuizPage foods={foods} ctas={ctas} onNavigate={navigate} />;
     }
-    if (currentPath.startsWith('/bai-viet/')) {
-      const slug = decodeURIComponent(currentPath.slice('/bai-viet/'.length));
+    if (normalizedPath.startsWith('/bai-viet/')) {
+      const slug = decodeURIComponent(normalizedPath.slice('/bai-viet/'.length));
       return (
         <ArticleDetailPage
           slug={slug}
@@ -102,10 +139,21 @@ function AppShell() {
         />
       );
     }
-    if (currentPath.startsWith('/admin')) {
-      const sub = currentPath.slice('/admin'.length).replace(/^\//, '');
-      const initialTab =
-        sub === 'funnel'
+    if (TRUST_ROUTES.has(normalizedPath)) {
+      return <TrustPageView routePath={normalizedPath as TrustRoutePath} onNavigate={navigate} />;
+    }
+    if (normalizedPath === '/admin' || normalizedPath.startsWith('/admin/')) {
+      const sub = normalizedPath.slice('/admin'.length).replace(/^\//, '');
+      const initialSection =
+        sub === 'articles' || sub === 'content'
+          ? 'articles'
+          : sub === 'foods'
+          ? 'foods'
+          : sub === 'herbs'
+          ? 'herbs'
+          : sub === 'knowledge'
+          ? 'knowledge'
+          : sub === 'funnel'
           ? 'funnel'
           : sub === 'ai-studio'
           ? 'ai-studio'
@@ -113,12 +161,16 @@ function AppShell() {
           ? 'seo-geo'
           : sub === 'media'
           ? 'media'
-          : sub === 'content'
-          ? 'content'
           : 'dashboard';
-      return <AdminCmsPage initialTab={initialTab} onDataMutated={loadPublicData} />;
+      return (
+        <AdminCmsPage
+          initialSection={initialSection}
+          onNavigate={navigate}
+          onDataMutated={loadPublicData}
+        />
+      );
     }
-    return <HomePage articles={articles} ctas={ctas} onNavigate={navigate} />;
+    return <NotFoundPage pathname={normalizedPath} onNavigate={navigate} />;
   };
 
   return (
@@ -128,6 +180,7 @@ function AppShell() {
       <SiteFooter onNavigate={navigate} />
       <MobileBottomNav currentPath={currentPath} onNavigate={navigate} />
       <AdminLoginModal />
+      <OfflineIndicator />
     </div>
   );
 }

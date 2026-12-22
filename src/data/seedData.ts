@@ -901,7 +901,7 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         system_prompt:
           'Bạn là biên tập viên trưởng của Ban Biên Tập chualanh.net. Chỉ sử dụng tri thức nội bộ được cung cấp, giọng văn điềm đạm, khoa học, tôn trọng ranh giới YMYL.',
         user_prompt_template:
-          'Lập dàn ý 3 mục rõ ràng cho chủ đề: {{topic_title}} dựa trên kho tri thức: {{knowledge_context}}',
+          'Lập dàn ý 3 mục rõ ràng hướng tới thay đổi thói quen thực tế cho chủ đề: {{topic_title}} dựa trên kho tri thức: {{knowledge_context}}',
       },
       {
         id: 'tpl-2',
@@ -910,6 +910,22 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
           'Bạn viết bài chuẩn biên tập cho chualanh.net. Tuyệt đối không dùng lời hứa chữa khỏi 100%, không khuyên bỏ thuốc tây. Luôn đứng tên Ban Biên Tập chualanh.net và kèm 1 thẻ Micro-Habit Swap thực tế.',
         user_prompt_template:
           'Viết bài Markdown đầy đủ + khối geo_direct_answer (40-60 từ) + micro_habit_swap cho chủ đề: {{topic_title}} từ dữ liệu nền: {{knowledge_context}}',
+      },
+      {
+        id: 'tpl-3',
+        step_name: 'ymyl_fact_checker',
+        system_prompt:
+          'Bạn là chuyên viên kiểm duyệt YMYL độc lập của Ban Biên Tập chualanh.net. Rà soát tuyệt đối không để lọt cam kết chữa khỏi 100%, lời khuyên bỏ thuốc bác sĩ, tên cá nhân ngoài hệ thống hoặc nút mua hàng cho nhóm độc tính cao.',
+        user_prompt_template:
+          'Kiểm duyệt bản thảo {{topic_title}} theo danh sách từ cấm YMYL và ranh giới an toàn kho tri thức.',
+      },
+      {
+        id: 'tpl-4',
+        step_name: 'seo_geo_optimizer',
+        system_prompt:
+          'Bạn là chuyên gia SEO & GEO tối ưu trích dẫn cho AI Search (ChatGPT, Perplexity, Google AI Overview). Viết đoạn tóm tắt Answer-First cô đọng 40–60 từ và 2–3 câu hỏi FAQ khách quan.',
+        user_prompt_template:
+          'Tạo meta_title (<=65 ký tự), meta_description (<=155 ký tự), geo_direct_answer (40-60 từ) và faq_json cho bài {{topic_title}}.',
       },
     ],
     aiJobs: [

@@ -167,13 +167,29 @@ export function ArticleDetailPage({
           <span aria-hidden="true">·</span>
           <span>{article.reading_time_min} phút đọc</span>
           <span aria-hidden="true">·</span>
-          <span>{article.published_at.slice(0, 10)}</span>
+          <span>
+            Rà soát lần cuối: {(article.reviewed_at || article.updated_at || article.published_at).slice(0, 10)}
+          </span>
         </div>
 
         <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-[#1C1B18]">
           {article.title}
         </h1>
         <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{article.excerpt}</p>
+
+        {(article.reviewed_by_note || (article.source_ku_codes && article.source_ku_codes.length > 0)) && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#57534A] pt-1">
+            {article.reviewed_by_note && <span>{article.reviewed_by_note}</span>}
+            {article.source_ku_codes && article.source_ku_codes.length > 0 && (
+              <span>
+                Nguồn nội bộ:{' '}
+                <strong className="font-medium text-[#1C1B18]">
+                  {article.source_ku_codes.join(', ')}
+                </strong>
+              </span>
+            )}
+          </div>
+        )}
       </header>
 
       {/* GEO Answer-First Summary Block */}

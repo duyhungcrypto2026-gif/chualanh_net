@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, RotateCcw } from 'lucide-react';
+import { CalendarPlus, Check, Download, RotateCcw, Upload } from 'lucide-react';
 import type { FunnelCtaMapping, HealingProtocol, HealthCondition } from '../../shared/types';
 import { useHabitChecklist } from '../hooks/useHabitChecklist';
 import { EDITORIAL_IMAGES } from '../../data/seedData';
@@ -8,6 +8,41 @@ import {
   FunnelCtaBox,
   YmylDisclaimerBanner,
 } from '../components/CoreEditorialBlocks';
+
+function triggerFileDownload(filename: string, content: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function buildSleepReminderIcs(): string {
+  const now = new Date();
+  const yyyy = now.getUTCFullYear();
+  const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(now.getUTCDate()).padStart(2, '0');
+  const stamp = `${yyyy}${mm}${dd}T000000Z`;
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//chualanh.net//Loi Song Thuan Tu Nhien//VI',
+    'BEGIN:VEVENT',
+    `UID:chualanh-sleep-${yyyy}${mm}${dd}@chualanh.net`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${yyyy}${mm}${dd}T211500`,
+    `DTEND:${yyyy}${mm}${dd}T213000`,
+    'RRULE:FREQ=DAILY;COUNT=7',
+    'SUMMARY:chualanh.net — Tắt màn hình & chuẩn bị ngủ sớm trước 22h',
+    'DESCRIPTION:Nhịp sinh học 7 ngày: Hạ ánh sáng xanh, thở cơ hoành 5 phút để ngủ sâu khung giờ vàng 22h-02h.',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+}
 
 export function ProtocolsPage({
   protocols,
@@ -21,14 +56,53 @@ export function ProtocolsPage({
   const [activeProtocolId, setActiveProtocolId] = useState<string>(
     protocols[0]?.id || 'proto-7-buoc'
   );
+  const [backupNotice, setBackupNotice] = useState<string | null>(null);
   const {
     selectedDay,
     setSelectedDay,
     completedToday,
     toggleHabit,
     resetProgress,
+    importProgress,
+    progress,
     totalCompletedAllDays,
   } = useHabitChecklist();
+
+  const handleExportJson = () => {
+    const payload = JSON.stringify(
+      { version: 1, exportedAt: new Date().toISOString(), progress },
+      null,
+      2
+    );
+    triggerFileDownload('chualanh-checklist-7-ngay.json', payload, 'application/json;charset=utf-8');
+    setBackupNotice('Đã tải xuống bản sao lưu JSON tiến độ 7 ngày.');
+  };
+
+  const handleImportJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as { progress?: unknown } | Record<string, unknown>;
+      const target =
+        parsed && typeof parsed === 'object' && 'progress' in parsed ? parsed.progress : parsed;
+      const ok = importProgress(target);
+      setBackupNotice(
+        ok
+          ? 'Đã khôi phục tiến độ checklist 7 ngày từ tệp JSON thành công.'
+          : 'Tệp JSON không đúng định dạng sao lưu của chualanh.net.'
+      );
+    } catch {
+      setBackupNotice('Không thể đọc tệp JSON sao lưu. Vui lòng kiểm tra lại tệp.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleDownloadIcs = () => {
+    triggerFileDownload('chualanh-nhac-ngu-som-21h15.ics', buildSleepReminderIcs(), 'text/calendar;charset=utf-8');
+    setBackupNotice('Đã tải tệp lịch nhắc ngủ sớm 21:15 hằng ngày (.ics).');
+  };
 
   const currentProtocol =
     protocols.find((p) => p.id === activeProtocolId) || protocols[0] || null;
@@ -197,9 +271,45 @@ export function ProtocolsPage({
             })}
           </ul>
 
-          <p className="text-xs text-[#57534A] pt-2 border-t border-[#E2DDD2] tabular-nums">
-            Tổng lượt thói quen bạn đã hoàn thành trong 7 ngày: <strong>{totalCompletedAllDays}</strong>
-          </p>
+          <div className="pt-4 border-t border-[#E2DDD2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-xs text-[#57534A] tabular-nums">
+              Tổng lượt thói quen bạn đã hoàn thành trong 7 ngày: <strong>{totalCompletedAllDays}</strong>
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8D1C2] bg-[#F8F6F1] text-xs font-medium text-[#1C1B18] hover:border-[#1A4731]"
+              >
+                <Download className="w-3.5 h-3.5 text-[#1A4731]" aria-hidden="true" />
+                <span>Xuất sao lưu JSON</span>
+              </button>
+              <label className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8D1C2] bg-[#F8F6F1] text-xs font-medium text-[#1C1B18] hover:border-[#1A4731] cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-[#1A4731]" aria-hidden="true" />
+                <span>Nhập JSON</span>
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleImportJson}
+                  className="sr-only"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={handleDownloadIcs}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1A4731] text-xs font-semibold text-[#1A4731] hover:bg-[#1A4731]/5"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Lịch nhắc ngủ 21:15 (.ics)</span>
+              </button>
+            </div>
+          </div>
+
+          {backupNotice && (
+            <p className="text-xs text-[#1A4731] bg-[#EDF5F0] border border-[#C6DFD0] rounded-lg px-3.5 py-2.5">
+              {backupNotice}
+            </p>
+          )}
         </section>
       )}
 

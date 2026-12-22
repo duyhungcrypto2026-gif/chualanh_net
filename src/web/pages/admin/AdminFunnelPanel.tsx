@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ExternalLink, Save } from 'lucide-react';
+import { AlertTriangle, ExternalLink, Save } from 'lucide-react';
 import type { FunnelClickEvent, FunnelCtaMapping, FunnelDestination } from '../../../shared/types';
 import { apiClient, ApiUnauthorizedError } from '../../services/api';
 
@@ -51,6 +51,11 @@ export function AdminFunnelPanel({
         setError('Vui lòng nhập đường dẫn đích hợp lệ.');
         return;
       }
+      const isPlaceholder = /^https:\/\/\[[A-Z0-9_]+\]$/.test(nextUrl);
+      if (!isPlaceholder && !/^https:\/\/[^/\s]+/i.test(nextUrl)) {
+        setError('Đường dẫn đích bán hàng phải bắt đầu bằng https:// và trỏ tới tên miền hợp lệ.');
+        return;
+      }
       await apiClient.updateFunnelDestination(token, dest.id, {
         ...dest,
         base_url: nextUrl,
@@ -66,6 +71,10 @@ export function AdminFunnelPanel({
     }
   };
 
+  const placeholderDestinations = destinations.filter(
+    (d) => d.base_url.includes('[') || d.base_url.includes(']')
+  );
+
   return (
     <div className="space-y-8">
       <div className="space-y-1">
@@ -77,6 +86,25 @@ export function AdminFunnelPanel({
           kèm tham số UTM và ghi nhận click bất đồng bộ.
         </p>
       </div>
+
+      {placeholderDestinations.length > 0 && (
+        <div
+          role="alert"
+          data-testid="funnel-placeholder-warning"
+          className="flex items-start gap-3 text-sm text-[#9F2B2B] bg-[#FDF4F4] border border-[#E5B8B8] rounded-xl px-4 py-3.5"
+        >
+          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-semibold">
+              Cảnh báo trước khi Go-Live: Còn {placeholderDestinations.length} đích phễu đang dùng URL placeholder ([...])
+            </p>
+            <p className="text-xs leading-relaxed text-[#7F1D1D]">
+              Vui lòng thay thế bằng tên miền <code>https://</code> thực tế cho:{' '}
+              {placeholderDestinations.map((d) => d.label).join(', ')}.
+            </p>
+          </div>
+        </div>
+      )}
 
       {notice && (
         <p className="text-sm text-[#1A4731] bg-[#EDF5F0] border border-[#C6DFD0] rounded-xl px-4 py-3">
@@ -95,10 +123,14 @@ export function AdminFunnelPanel({
           01. Ba đích bán hàng &amp; tư vấn tập trung
         </h3>
         <div className="space-y-4">
-          {destinations.map((dest) => (
+          {destinations.map((dest) => {
+            const hasPlaceholder = (draftUrls[dest.id] ?? dest.base_url).includes('[');
+            return (
             <div
               key={dest.id}
-              className="bg-white border border-[#E2DDD2] rounded-xl p-5 space-y-3"
+              className={`bg-white border rounded-xl p-5 space-y-3 ${
+                hasPlaceholder ? 'border-[#E5B8B8]' : 'border-[#E2DDD2]'
+              }`}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
@@ -132,7 +164,8 @@ export function AdminFunnelPanel({
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

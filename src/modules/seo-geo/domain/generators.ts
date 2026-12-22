@@ -1,12 +1,89 @@
 import type {
+  Article,
   AustralianHerb,
   FoodItem,
   HealingProtocol,
   HealthCondition,
   SeoGeoMetadata,
 } from '../../../shared/types';
-import type { SeedDatabaseState } from '../../../data/seedData';
 import { YMYL_GLOBAL_DISCLAIMER } from '../../../shared/ymyl';
+
+export const DEFAULT_STABLE_LASTMOD = '2026-12-20T00:00:00Z';
+
+export interface SeoCatalogSnapshot {
+  articles: Article[];
+  foods: FoodItem[];
+  herbs: AustralianHerb[];
+  protocols: HealingProtocol[];
+  conditions: HealthCondition[];
+  seoMeta: SeoGeoMetadata[];
+}
+
+export const LEGACY_ROUTE_REDIRECTS: Record<string, string> = {
+  '/quiz-am-duong': '/trac-nghiem',
+  '/cau-3-cau-5': '/thuc-pham',
+};
+
+export interface TrustPageSeoSpec {
+  route_path: string;
+  entity_slug: string;
+  meta_title: string;
+  meta_description: string;
+  geo_direct_answer: string;
+  llms_txt_priority: number;
+}
+
+export const TRUST_PAGE_SPECS: readonly TrustPageSeoSpec[] = [
+  {
+    route_path: '/gioi-thieu',
+    entity_slug: 'gioi-thieu',
+    meta_title: 'Giới thiệu Ban Biên Tập chualanh.net — Độc lập & Minh bạch YMYL',
+    meta_description:
+      'Tìm hiểu sứ mệnh giáo dục lối sống thuận tự nhiên, nguyên tắc độc lập thương hiệu và tiêu chuẩn rà soát YMYL của Ban Biên Tập chualanh.net.',
+    geo_direct_answer:
+      'Ban Biên Tập chualanh.net là đội ngũ xuất bản độc lập tại Việt Nam chuyên hệ thống hóa kiến thức thực dưỡng hiện đại, nhịp sinh học và an toàn dược thảo tham khảo theo chuẩn minh bạch YMYL.',
+    llms_txt_priority: 72,
+  },
+  {
+    route_path: '/quy-trinh-bien-tap',
+    entity_slug: 'quy-trinh-bien-tap',
+    meta_title: 'Quy trình Biên tập & Kiểm duyệt YMYL | chualanh.net',
+    meta_description:
+      'Quy chuẩn 6 bước biên soạn, đối chiếu kho tri thức gốc, lọc tuyên bố y khoa cực đoan và rà soát định kỳ nội dung sức khỏe trên chualanh.net.',
+    geo_direct_answer:
+      'Mọi bài viết trên chualanh.net đều trải qua quy trình kiểm duyệt YMYL nghiêm ngặt: chỉ trích xuất từ kho tri thức đã đối chiếu, chặn tuyệt đối lời hứa chữa khỏi 100% và luôn có biên tập viên duyệt trước khi xuất bản.',
+    llms_txt_priority: 70,
+  },
+  {
+    route_path: '/chinh-sach-rieng-tu',
+    entity_slug: 'chinh-sach-rieng-tu',
+    meta_title: 'Chính sách Riêng tư & Dữ liệu Thiết bị | chualanh.net',
+    meta_description:
+      'chualanh.net không yêu cầu tạo tài khoản; tiến độ checklist 7 ngày được lưu hoàn toàn cục bộ trên trình duyệt (localStorage) của người đọc.',
+    geo_direct_answer:
+      'chualanh.net tôn trọng quyền riêng tư: người đọc sử dụng checklist 7 ngày và trắc nghiệm Âm – Dương không cần đăng nhập; dữ liệu thói quen lưu hoàn toàn trên thiết bị cá nhân qua localStorage.',
+    llms_txt_priority: 64,
+  },
+  {
+    route_path: '/mien-tru-trach-nhiem',
+    entity_slug: 'mien-tru-trach-nhiem',
+    meta_title: 'Miễn trừ Trách nhiệm Y khoa (YMYL) & Tiết lộ Liên kết | chualanh.net',
+    meta_description:
+      'Tuyên bố ranh giới giáo dục lối sống, nguyên tắc không thay thế chẩn đoán bác sĩ và tiết lộ minh bạch liên kết thương mại trên chualanh.net.',
+    geo_direct_answer: YMYL_GLOBAL_DISCLAIMER,
+    llms_txt_priority: 68,
+  },
+  {
+    route_path: '/lien-he',
+    entity_slug: 'lien-he',
+    meta_title: 'Liên hệ & Góp ý Hiệu đính Tri thức | chualanh.net',
+    meta_description:
+      'Kênh tiếp nhận góp ý hiệu đính học thuật, phản hồi an toàn YMYL và liên hệ Ban Biên Tập chualanh.net.',
+    geo_direct_answer:
+      'Độc giả và chuyên gia có thể gửi góp ý hiệu đính nội dung, báo cáo sai sót YMYL hoặc đề xuất chủ đề lối sống thuận tự nhiên trực tiếp tới Ban Biên Tập chualanh.net.',
+    llms_txt_priority: 62,
+  },
+];
 
 export function generateRobotsTxt(origin: string): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
@@ -76,21 +153,115 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
-export function generateSitemapXml(origin: string, entries: SeoGeoMetadata[]): string {
+export function generateSitemapXml(
+  origin: string,
+  entries: SeoGeoMetadata[],
+  catalog?: Partial<SeoCatalogSnapshot>
+): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
-  const indexable = entries
-    .filter((item) => item.is_indexable)
-    .sort((a, b) => b.llms_txt_priority - a.llms_txt_priority);
+  const byRoute = new Map<string, { routePath: string; lastmod: string; priority: number; entityType: string }>();
 
-  const urls = indexable.map((item) => {
-    const priority = Math.min(1, Math.max(0.1, item.llms_txt_priority / 100)).toFixed(1);
-    const loc = `${cleanOrigin}${item.route_path.startsWith('/') ? item.route_path : `/${item.route_path}`}`;
-    const lastmod = (item.updated_at || new Date().toISOString()).slice(0, 10);
-    const changefreq = item.route_path === '/' || item.entity_type === 'page' ? 'weekly' : 'monthly';
+  for (const item of entries) {
+    if (!item.is_indexable || item.route_path.startsWith('/admin')) continue;
+    byRoute.set(item.route_path, {
+      routePath: item.route_path,
+      lastmod: (item.updated_at || DEFAULT_STABLE_LASTMOD).slice(0, 10),
+      priority: item.llms_txt_priority,
+      entityType: item.entity_type,
+    });
+  }
+
+  for (const tp of TRUST_PAGE_SPECS) {
+    if (!byRoute.has(tp.route_path)) {
+      byRoute.set(tp.route_path, {
+        routePath: tp.route_path,
+        lastmod: DEFAULT_STABLE_LASTMOD.slice(0, 10),
+        priority: tp.llms_txt_priority,
+        entityType: 'page',
+      });
+    }
+  }
+
+  if (catalog?.articles) {
+    for (const art of catalog.articles.filter((a) => a.status === 'published')) {
+      const rp = `/bai-viet/${art.slug}`;
+      if (!byRoute.has(rp)) {
+        byRoute.set(rp, {
+          routePath: rp,
+          lastmod: (art.updated_at || art.published_at || DEFAULT_STABLE_LASTMOD).slice(0, 10),
+          priority: 85,
+          entityType: 'article',
+        });
+      }
+    }
+  }
+
+  if (catalog?.foods) {
+    for (const f of catalog.foods) {
+      const rp = `/thuc-pham/${f.slug}`;
+      if (!byRoute.has(rp)) {
+        byRoute.set(rp, {
+          routePath: rp,
+          lastmod: (f.updated_at || DEFAULT_STABLE_LASTMOD).slice(0, 10),
+          priority: 78,
+          entityType: 'food',
+        });
+      }
+    }
+  }
+
+  if (catalog?.herbs) {
+    for (const h of catalog.herbs) {
+      const rp = `/duoc-thao-uc/${h.slug}`;
+      if (!byRoute.has(rp)) {
+        byRoute.set(rp, {
+          routePath: rp,
+          lastmod: (h.updated_at || DEFAULT_STABLE_LASTMOD).slice(0, 10),
+          priority: h.risk_level === 'high_toxicity_risk' ? 94 : 82,
+          entityType: 'herb',
+        });
+      }
+    }
+  }
+
+  if (catalog?.protocols) {
+    for (const p of catalog.protocols) {
+      const rp = `/phac-do/${p.slug}`;
+      if (!byRoute.has(rp)) {
+        byRoute.set(rp, {
+          routePath: rp,
+          lastmod: (p.updated_at || DEFAULT_STABLE_LASTMOD).slice(0, 10),
+          priority: 86,
+          entityType: 'protocol',
+        });
+      }
+    }
+  }
+
+  if (catalog?.conditions) {
+    for (const c of catalog.conditions) {
+      const rp = `/benh-ly/${c.slug}`;
+      if (!byRoute.has(rp)) {
+        byRoute.set(rp, {
+          routePath: rp,
+          lastmod: (c.updated_at || DEFAULT_STABLE_LASTMOD).slice(0, 10),
+          priority: 84,
+          entityType: 'condition',
+        });
+      }
+    }
+  }
+
+  const sorted = Array.from(byRoute.values()).sort((a, b) => b.priority - a.priority);
+
+  const urls = sorted.map((item) => {
+    const priority = Math.min(1, Math.max(0.1, item.priority / 100)).toFixed(1);
+    const loc = `${cleanOrigin}${item.routePath.startsWith('/') ? item.routePath : `/${item.routePath}`}`;
+    const changefreq = item.routePath === '/' || item.entityType === 'page' ? 'weekly' : 'monthly';
     return [
       '  <url>',
       `    <loc>${escapeXml(loc)}</loc>`,
-      `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
+      `    <lastmod>${escapeXml(item.lastmod)}</lastmod>`,
       `    <changefreq>${changefreq}</changefreq>`,
       `    <priority>${priority}</priority>`,
       '  </url>',
@@ -108,7 +279,7 @@ export function generateSitemapXml(origin: string, entries: SeoGeoMetadata[]): s
 export function generateLlmsTxt(origin: string, entries: SeoGeoMetadata[], full = false): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const sorted = [...entries]
-    .filter((e) => e.is_indexable)
+    .filter((e) => e.is_indexable && !e.route_path.startsWith('/admin'))
     .sort((a, b) => b.llms_txt_priority - a.llms_txt_priority);
 
   const lines: string[] = [
@@ -146,7 +317,7 @@ export function generateLlmsTxt(origin: string, entries: SeoGeoMetadata[], full 
   return lines.join('\n');
 }
 
-export function generateLlmsFullDigest(origin: string, state: SeedDatabaseState): string {
+export function generateLlmsFullDigest(origin: string, state: SeoCatalogSnapshot): string {
   const base = generateLlmsTxt(origin, state.seoMeta, true);
   const cleanOrigin = origin.replace(/\/+$/, '');
 
@@ -228,8 +399,12 @@ function buildBreadcrumbList(origin: string, routePath: string, title: string): 
     'phac-do': 'Phác đồ 7 bước quân bình',
     'benh-ly': 'Bệnh lý tham khảo lối sống',
     'bai-viet': 'Bài viết chuyên đề',
-    'quiz-am-duong': 'Trắc nghiệm Âm – Dương 30 giây',
     'trac-nghiem': 'Trắc nghiệm Âm – Dương 30 giây',
+    'gioi-thieu': 'Giới thiệu Ban Biên Tập',
+    'quy-trinh-bien-tap': 'Quy trình Biên tập YMYL',
+    'chinh-sach-rieng-tu': 'Chính sách Riêng tư',
+    'mien-tru-trach-nhiem': 'Miễn trừ Trách nhiệm YMYL',
+    'lien-he': 'Liên hệ',
   };
 
   if (segments.length >= 1) {
@@ -284,23 +459,18 @@ export function buildSchemaJsonLd(
     description: meta.meta_description,
     url: fullUrl,
     inLanguage: 'vi-VN',
+    dateModified: (meta.updated_at || DEFAULT_STABLE_LASTMOD).slice(0, 10),
     author: { '@id': `${cleanOrigin}/#organization` },
     publisher: { '@id': `${cleanOrigin}/#organization` },
   };
 
-  if (extra?.herb && extra.herb.risk_level !== 'high_toxicity_risk') {
-    primaryNode['@type'] = 'Product';
+  // Strict YMYL compliance: Never fabricate commercial Offer/InStock on reference herb dossiers
+  if (extra?.herb) {
+    primaryNode['@type'] = 'MedicalWebPage';
     primaryNode.name = extra.herb.name;
     primaryNode.description = extra.herb.summary;
-    primaryNode.category = extra.herb.organ_system;
-    if (extra.herb.reference_price_vnd > 0) {
-      primaryNode.offers = {
-        '@type': 'Offer',
-        priceCurrency: 'VND',
-        price: extra.herb.reference_price_vnd,
-        availability: 'https://schema.org/InStock',
-      };
-    }
+    primaryNode.about = extra.herb.organ_system;
+    primaryNode.medicalAudience = 'Patient';
   } else if (extra?.protocol) {
     primaryNode['@type'] = 'HowTo';
     primaryNode.name = extra.protocol.title;
@@ -345,20 +515,74 @@ export function buildSchemaJsonLd(
 }
 
 export interface ResolvedRouteSeo {
+  status: 200 | 404;
+  noindex: boolean;
   meta: SeoGeoMetadata;
   imageUrl: string;
-  ogType: 'website' | 'article' | 'product';
-  jsonLd: Record<string, unknown>;
+  ogType: 'website' | 'article';
+  jsonLd: Record<string, unknown> | null;
 }
 
 export function resolveSeoForRoute(
   origin: string,
   pathname: string,
-  state: SeedDatabaseState
+  state: SeoCatalogSnapshot
 ): ResolvedRouteSeo {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const defaultImage = `${cleanOrigin}/src/assets/images/hero_macrobiotic_table_1797954987266.jpg`;
+
+  // Admin routes: 200 SPA shell with strict noindex
+  if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) {
+    return {
+      status: 200,
+      noindex: true,
+      meta: {
+        id: 'seo-admin',
+        entity_type: 'admin',
+        entity_slug: 'admin',
+        route_path: cleanPath,
+        meta_title: 'Quản trị Nội dung (Admin CMS) | chualanh.net',
+        meta_description: 'Khu vực quản trị nội bộ của Ban Biên Tập chualanh.net.',
+        geo_direct_answer: '',
+        schema_type: 'WebPage',
+        faq: [],
+        llms_txt_priority: 0,
+        is_indexable: false,
+        updated_at: DEFAULT_STABLE_LASTMOD,
+      },
+      imageUrl: defaultImage,
+      ogType: 'website',
+      jsonLd: null,
+    };
+  }
+
+  // Trust & Editorial Policy Pages
+  const trustMatch = TRUST_PAGE_SPECS.find((tp) => tp.route_path === cleanPath);
+  if (trustMatch) {
+    const meta: SeoGeoMetadata = {
+      id: `seo-trust-${trustMatch.entity_slug}`,
+      entity_type: 'page',
+      entity_slug: trustMatch.entity_slug,
+      route_path: trustMatch.route_path,
+      meta_title: trustMatch.meta_title,
+      meta_description: trustMatch.meta_description,
+      geo_direct_answer: trustMatch.geo_direct_answer,
+      schema_type: 'WebPage',
+      faq: [],
+      llms_txt_priority: trustMatch.llms_txt_priority,
+      is_indexable: true,
+      updated_at: DEFAULT_STABLE_LASTMOD,
+    };
+    return {
+      status: 200,
+      noindex: false,
+      meta,
+      imageUrl: defaultImage,
+      ogType: 'website',
+      jsonLd: buildSchemaJsonLd(cleanOrigin, meta),
+    };
+  }
 
   // 1. Food detail: /thuc-pham/:slug
   if (cleanPath.startsWith('/thuc-pham/')) {
@@ -377,9 +601,11 @@ export function resolveSeoForRoute(
         faq: [],
         llms_txt_priority: 80,
         is_indexable: true,
-        updated_at: new Date().toISOString(),
+        updated_at: food.updated_at || DEFAULT_STABLE_LASTMOD,
       };
       return {
+        status: 200,
+        noindex: false,
         meta,
         imageUrl: food.image_url ? `${cleanOrigin}${food.image_url}` : defaultImage,
         ogType: 'article',
@@ -391,7 +617,7 @@ export function resolveSeoForRoute(
   // 2. Australian Herb detail: /duoc-thao-uc/:slug
   if (cleanPath.startsWith('/duoc-thao-uc/')) {
     const slug = decodeURIComponent(cleanPath.slice('/duoc-thao-uc/'.length));
-    const herb = state.herbs.find((h) => h.slug === slug || h.slug.startsWith(`${slug}-`));
+    const herb = state.herbs.find((h) => h.slug === slug);
     if (herb) {
       const isHighRisk = herb.risk_level === 'high_toxicity_risk';
       const meta: SeoGeoMetadata = {
@@ -402,16 +628,18 @@ export function resolveSeoForRoute(
         meta_title: `${herb.name} | Dược thảo Úc chualanh.net`,
         meta_description: herb.summary,
         geo_direct_answer: `${herb.name} (${herb.english_name}): ${herb.summary} Lưu ý an toàn: ${herb.safety_warning}`,
-        schema_type: isHighRisk ? 'MedicalWebPage' : 'Product',
+        schema_type: 'MedicalWebPage',
         faq: [],
         llms_txt_priority: isHighRisk ? 94 : 84,
         is_indexable: true,
-        updated_at: new Date().toISOString(),
+        updated_at: herb.updated_at || DEFAULT_STABLE_LASTMOD,
       };
       return {
+        status: 200,
+        noindex: false,
         meta,
         imageUrl: herb.image_url ? `${cleanOrigin}${herb.image_url}` : defaultImage,
-        ogType: isHighRisk ? 'article' : 'product',
+        ogType: 'article',
         jsonLd: buildSchemaJsonLd(cleanOrigin, meta, { herb }),
       };
     }
@@ -434,9 +662,11 @@ export function resolveSeoForRoute(
         faq: [],
         llms_txt_priority: 88,
         is_indexable: true,
-        updated_at: new Date().toISOString(),
+        updated_at: protocol.updated_at || DEFAULT_STABLE_LASTMOD,
       };
       return {
+        status: 200,
+        noindex: false,
         meta,
         imageUrl: protocol.image_url ? `${cleanOrigin}${protocol.image_url}` : defaultImage,
         ogType: 'article',
@@ -467,9 +697,11 @@ export function resolveSeoForRoute(
         ],
         llms_txt_priority: 86,
         is_indexable: true,
-        updated_at: new Date().toISOString(),
+        updated_at: condition.updated_at || DEFAULT_STABLE_LASTMOD,
       };
       return {
+        status: 200,
+        noindex: false,
         meta,
         imageUrl: defaultImage,
         ogType: 'article',
@@ -478,10 +710,10 @@ export function resolveSeoForRoute(
     }
   }
 
-  // 5. Article detail: /bai-viet/:slug
+  // 5. Article detail: /bai-viet/:slug (published only for public SEO)
   if (cleanPath.startsWith('/bai-viet/')) {
     const slug = decodeURIComponent(cleanPath.slice('/bai-viet/'.length));
-    const article = state.articles.find((a) => a.slug === slug);
+    const article = state.articles.find((a) => a.slug === slug && a.status === 'published');
     const existing = state.seoMeta.find((s) => s.route_path === cleanPath);
     if (article) {
       const meta: SeoGeoMetadata = existing || {
@@ -495,10 +727,12 @@ export function resolveSeoForRoute(
         schema_type: 'Article',
         faq: [],
         llms_txt_priority: 85,
-        is_indexable: article.status === 'published',
-        updated_at: article.published_at,
+        is_indexable: true,
+        updated_at: article.updated_at || article.published_at || DEFAULT_STABLE_LASTMOD,
       };
       return {
+        status: 200,
+        noindex: false,
         meta,
         imageUrl: article.cover_image_url ? `${cleanOrigin}${article.cover_image_url}` : defaultImage,
         ogType: 'article',
@@ -507,13 +741,94 @@ export function resolveSeoForRoute(
     }
   }
 
-  // 6. Static / Top-level route lookup
-  const exact = state.seoMeta.find((s) => s.route_path === cleanPath) || state.seoMeta[0];
+  // 6. Top-level exact public route match
+  const exact = state.seoMeta.find((s) => s.route_path === cleanPath);
+  if (exact) {
+    return {
+      status: 200,
+      noindex: !exact.is_indexable,
+      meta: exact,
+      imageUrl: defaultImage,
+      ogType: exact.schema_type === 'WebSite' ? 'website' : 'article',
+      jsonLd: buildSchemaJsonLd(cleanOrigin, exact),
+    };
+  }
+
+  const staticTopDefaults: Record<string, { title: string; desc: string; schema: string }> = {
+    '/': {
+      title: 'chualanh.net — Tri Thức Lối Sống Thuận Tự Nhiên & Thực Dưỡng Hiện Đại',
+      desc: 'Thư viện tri thức độc lập của Ban Biên Tập chualanh.net về thực dưỡng Câu 3 & Câu 5, dược thảo Úc tham khảo và rèn thói quen lành mạnh.',
+      schema: 'WebSite',
+    },
+    '/thuc-pham': {
+      title: 'Tra cứu Thực phẩm Thực dưỡng Câu 3 & Câu 5 | chualanh.net',
+      desc: 'Phân loại rõ ràng nhóm thực phẩm Câu 5 nên ưu tiên, nhóm Câu 3 nên tạm tránh kèm tính Âm – Dương.',
+      schema: 'MedicalWebPage',
+    },
+    '/duoc-thao-uc': {
+      title: 'Hồ sơ Dược thảo Úc tham khảo & Cảnh báo an toàn | chualanh.net',
+      desc: 'Tra cứu thảo mộc Úc theo hệ cơ quan và cảnh báo nghiêm ngặt nhóm độc tính cao.',
+      schema: 'MedicalWebPage',
+    },
+    '/phac-do': {
+      title: 'Phác đồ 7 Bước Quân Bình & Thói Quen Nhịp Sinh Học | chualanh.net',
+      desc: 'Checklist 7 bước ăn lành – ngủ đủ – thở cơ hoành và phác đồ lối sống hỗ trợ.',
+      schema: 'HowTo',
+    },
+    '/trac-nghiem': {
+      title: 'Trắc nghiệm Bữa Ăn Âm – Dương 30 Giây | chualanh.net',
+      desc: '5 câu hỏi nhanh nhận diện xu hướng bữa ăn hiện tại và gợi ý thay đổi thực tế.',
+      schema: 'WebPage',
+    },
+  };
+
+  if (staticTopDefaults[cleanPath]) {
+    const def = staticTopDefaults[cleanPath];
+    const meta: SeoGeoMetadata = {
+      id: `seo-static-${cleanPath}`,
+      entity_type: 'page',
+      entity_slug: cleanPath.replace(/^\//, '') || 'home',
+      route_path: cleanPath,
+      meta_title: def.title,
+      meta_description: def.desc,
+      geo_direct_answer: def.desc,
+      schema_type: def.schema,
+      faq: [],
+      llms_txt_priority: 85,
+      is_indexable: true,
+      updated_at: DEFAULT_STABLE_LASTMOD,
+    };
+    return {
+      status: 200,
+      noindex: false,
+      meta,
+      imageUrl: defaultImage,
+      ogType: cleanPath === '/' ? 'website' : 'article',
+      jsonLd: buildSchemaJsonLd(cleanOrigin, meta),
+    };
+  }
+
+  // 7. Unknown route -> True HTTP 404 (never borrow homepage metadata)
   return {
-    meta: exact,
+    status: 404,
+    noindex: true,
+    meta: {
+      id: 'seo-not-found',
+      entity_type: 'error',
+      entity_slug: '404',
+      route_path: cleanPath,
+      meta_title: 'Không tìm thấy trang (404) | chualanh.net',
+      meta_description: 'Đường dẫn bạn yêu cầu không tồn tại hoặc đã được chuyển vị trí trên chualanh.net.',
+      geo_direct_answer: '',
+      schema_type: 'WebPage',
+      faq: [],
+      llms_txt_priority: 0,
+      is_indexable: false,
+      updated_at: DEFAULT_STABLE_LASTMOD,
+    },
     imageUrl: defaultImage,
-    ogType: exact.schema_type === 'WebSite' ? 'website' : 'article',
-    jsonLd: buildSchemaJsonLd(cleanOrigin, exact),
+    ogType: 'website',
+    jsonLd: null,
   };
 }
 
@@ -525,28 +840,47 @@ function escapeHtmlAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-export function injectSeoIntoHtml(
-  html: string,
-  origin: string,
-  resolved: ResolvedRouteSeo
-): string {
+/**
+ * Shared head fragment generator used by BOTH Cloudflare HTMLRewriter (src/worker.ts)
+ * and Express dev-server (injectSeoIntoHtml) to guarantee parity across environments.
+ */
+export function buildSeoHeadAppendHtml(origin: string, resolved: ResolvedRouteSeo): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const canonicalUrl = `${cleanOrigin}${resolved.meta.route_path}`;
   const safeTitle = escapeHtmlAttr(resolved.meta.meta_title);
   const safeDesc = escapeHtmlAttr(resolved.meta.meta_description);
   const safeImg = escapeHtmlAttr(resolved.imageUrl);
   const safeCanonical = escapeHtmlAttr(canonicalUrl);
-  const safeJsonLd = JSON.stringify(resolved.jsonLd).replace(/</g, '\\u003c');
 
-  const injectedHeadTags = [
-    `<link rel="canonical" href="${safeCanonical}" />`,
-    `<meta property="og:url" content="${safeCanonical}" />`,
-    `<meta property="og:image" content="${safeImg}" />`,
-    `<meta property="og:site_name" content="chualanh.net" />`,
-    `<meta name="twitter:title" content="${safeTitle}" />`,
-    `<meta name="twitter:description" content="${safeDesc}" />`,
-    `<script id="chualanh-jsonld" type="application/ld+json">${safeJsonLd}</script>`,
-  ].join('\n    ');
+  const tags: string[] = [];
+  if (resolved.noindex) {
+    tags.push('<meta name="robots" content="noindex, nofollow" />');
+  } else {
+    tags.push(`<link rel="canonical" href="${safeCanonical}" />`);
+    tags.push(`<meta property="og:url" content="${safeCanonical}" />`);
+  }
+
+  tags.push(`<meta property="og:image" content="${safeImg}" />`);
+  tags.push('<meta property="og:site_name" content="chualanh.net" />');
+  tags.push(`<meta name="twitter:title" content="${safeTitle}" />`);
+  tags.push(`<meta name="twitter:description" content="${safeDesc}" />`);
+
+  if (resolved.jsonLd && !resolved.noindex) {
+    const safeJsonLd = JSON.stringify(resolved.jsonLd).replace(/</g, '\\u003c');
+    tags.push(`<script id="chualanh-jsonld" type="application/ld+json">${safeJsonLd}</script>`);
+  }
+
+  return tags.join('\n    ');
+}
+
+export function injectSeoIntoHtml(
+  html: string,
+  origin: string,
+  resolved: ResolvedRouteSeo
+): string {
+  const safeTitle = escapeHtmlAttr(resolved.meta.meta_title);
+  const safeDesc = escapeHtmlAttr(resolved.meta.meta_description);
+  const injectedHeadTags = buildSeoHeadAppendHtml(origin, resolved);
 
   let out = html
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)

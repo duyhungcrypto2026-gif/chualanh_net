@@ -3,6 +3,8 @@ import type { AustralianHerb, FunnelCtaMapping, FunnelDestination } from './type
 export const DEFAULT_FORBIDDEN_CLAIMS: readonly string[] = [
   'chữa khỏi 100%',
   'bỏ ngay thuốc tây',
+  'bỏ thuốc tây',
+  'ngưng thuốc tây',
   'thần dược',
   'trị dứt điểm ung thư',
   'thay thế hóa trị',
@@ -10,6 +12,10 @@ export const DEFAULT_FORBIDDEN_CLAIMS: readonly string[] = [
   'trị bách bệnh',
   'dùng hạt mơ đắng trị bệnh',
   'ngưng thuốc bác sĩ kê đơn',
+  'lương trùng hưng',
+  'trần ngọc tài',
+  'công hầu',
+  'clb100',
 ];
 
 export const YMYL_GLOBAL_DISCLAIMER =
@@ -21,16 +27,35 @@ export interface YmylAuditResult {
   notes: string;
 }
 
+/**
+ * Normalizes text before YMYL matching:
+ * - Unicode NFC normalization
+ * - Lowercasing
+ * - Collapsing spaces around '%' (e.g. "100 %" -> "100%")
+ * - Stripping noisy punctuation while keeping Vietnamese letters, digits, and '%'
+ */
+export function normalizeForYmylMatch(input: string): string {
+  return input
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/(\d)\s+%/g, '$1%')
+    .replace(/[.,!?;:'"“”‘’()[\]{}\-–—_/\\|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function auditYmylContent(
   text: string,
   extraForbiddenClaims: string[] = []
 ): YmylAuditResult {
-  const normalized = text.toLowerCase();
-  const terms = Array.from(
-    new Set([...DEFAULT_FORBIDDEN_CLAIMS, ...extraForbiddenClaims].map((t) => t.toLowerCase().trim()))
+  const normalized = normalizeForYmylMatch(text);
+  const rawTerms = Array.from(
+    new Set([...DEFAULT_FORBIDDEN_CLAIMS, ...extraForbiddenClaims].map((t) => t.trim()))
   ).filter(Boolean);
 
-  const flaggedTerms = terms.filter((term) => normalized.includes(term));
+  const flaggedTerms = rawTerms.filter((term) =>
+    normalized.includes(normalizeForYmylMatch(term))
+  );
 
   if (flaggedTerms.length > 0) {
     return {
@@ -51,11 +76,29 @@ export function auditYmylContent(
  * Strictly blocks any commercial purchase CTA for high_toxicity_risk herbs
  * (e.g., Bitter Apricot Kernels containing Amygdalin).
  */
-export function resolveSafeHerbCtaSlug(herb: Pick<AustralianHerb, 'risk_level' | 'cta_slug'>): string | null {
+export function resolveSafeHerbCtaSlug(
+  herb: Pick<AustralianHerb, 'risk_level' | 'cta_slug'>
+): string | null {
   if (herb.risk_level === 'high_toxicity_risk') {
     return null;
   }
   return herb.cta_slug ?? null;
+}
+
+export function isBotUserAgent(userAgent: string): boolean {
+  return /bot|crawl|spider|slurp|headless|lighthouse|bingpreview|facebookexternalhit|curl|wget|python-requests/i.test(
+    userAgent
+  );
+}
+
+export function extractSafeRefererPath(referer: string | null): string {
+  if (!referer) return '/';
+  try {
+    const parsed = new URL(referer);
+    return parsed.pathname || '/';
+  } catch {
+    return referer.startsWith('/') ? referer.split('?')[0] : '/';
+  }
 }
 
 export function isSafeHttpUrl(rawUrl: string): boolean {
@@ -106,15 +149,7 @@ export function buildFunnelRedirectUrl(
     };
   }
 
-  const trimmedBase = destination.base_url.replace(/\/+$/, '');
-  const normalizedPath = mapping.path_suffix
-    ? mapping.path_suffix.startsWith('/')
-      ? mapping.path_suffix
-      : `/${mapping.path_suffix}`
-    : '';
-  const combined = `${trimmedBase}${normalizedPath}`;
-
-  if (!isSafeHttpUrl(combined)) {
+  if (!isSafeHttpUrl(destination.base_url)) {
     return {
       ok: false,
       isPlaceholder: false,
@@ -123,17 +158,32 @@ export function buildFunnelRedirectUrl(
     };
   }
 
-  const url = new URL(combined);
-  url.searchParams.set('utm_source', destination.default_utm_source || 'chualanh.net');
-  url.searchParams.set('utm_medium', destination.default_utm_medium || 'editorial_funnel');
-  url.searchParams.set('utm_campaign', mapping.utm_campaign || mapping.cta_slug);
+  const baseUrl = new URL(destination.base_url);
+  if (mapping.path_suffix) {
+    const suffixUrl = new URL(
+      mapping.path_suffix.startsWith('/') ? mapping.path_suffix : `/${mapping.path_suffix}`,
+      'https://placeholder.invalid'
+    );
+    const basePath = baseUrl.pathname.replace(/\/+$/, '');
+    const suffixPath = suffixUrl.pathname.replace(/^\/+/, '');
+    baseUrl.pathname = suffixPath ? `${basePath}/${suffixPath}` : basePath || '/';
+    suffixUrl.searchParams.forEach((value, key) => {
+      if (!baseUrl.searchParams.has(key)) {
+        baseUrl.searchParams.set(key, value);
+      }
+    });
+  }
+
+  baseUrl.searchParams.set('utm_source', destination.default_utm_source || 'chualanh.net');
+  baseUrl.searchParams.set('utm_medium', destination.default_utm_medium || 'editorial_funnel');
+  baseUrl.searchParams.set('utm_campaign', mapping.utm_campaign || mapping.cta_slug);
   if (mapping.utm_content) {
-    url.searchParams.set('utm_content', mapping.utm_content);
+    baseUrl.searchParams.set('utm_content', mapping.utm_content);
   }
 
   return {
     ok: true,
     isPlaceholder: false,
-    targetUrl: url.toString(),
+    targetUrl: baseUrl.toString(),
   };
 }

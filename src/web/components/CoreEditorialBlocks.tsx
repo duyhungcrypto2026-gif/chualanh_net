@@ -37,6 +37,7 @@ export function EditorialImage({
         alt={alt}
         referrerPolicy="no-referrer"
         loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
         onError={() => setFailed(true)}
         className="w-full h-full object-cover"
       />
@@ -113,10 +114,15 @@ export function FunnelCtaBox({
         </p>
         <h3 className="font-serif text-xl font-semibold text-[#1C1B18]">{headline}</h3>
         <p className="text-[15px] leading-relaxed text-[#57534A]">{subcopy}</p>
+        <p className="text-[11px] leading-relaxed text-[#6E695E] pt-1">
+          Tiết lộ minh bạch: Liên kết có thể dẫn tới hệ thống phân phối đối tác của chualanh.net; nội
+          dung biên tập luôn độc lập và không thay thế tư vấn y khoa.
+        </p>
       </div>
 
       <a
         href={`/go/${encodeURIComponent(slug)}`}
+        rel="nofollow sponsored"
         className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#1A4731] text-white text-sm font-semibold hover:bg-[#133524] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A4731]"
       >
         <span>{buttonLabel}</span>

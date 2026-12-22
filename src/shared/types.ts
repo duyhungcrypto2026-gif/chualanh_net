@@ -16,6 +16,7 @@ export interface FoodItem {
   caution_note?: string | null;
   image_url?: string | null;
   cta_slug?: string | null;
+  updated_at?: string;
 }
 
 export interface AustralianHerb {
@@ -33,6 +34,7 @@ export interface AustralianHerb {
   safety_warning: string;
   image_url?: string | null;
   cta_slug?: string | null;
+  updated_at?: string;
 }
 
 export interface ProtocolStep {
@@ -56,6 +58,7 @@ export interface HealingProtocol {
   geo_direct_answer: string;
   image_url?: string | null;
   steps: ProtocolStep[];
+  updated_at?: string;
 }
 
 export interface HealthCondition {
@@ -70,6 +73,7 @@ export interface HealthCondition {
   medical_disclaimer: string;
   cta_slug?: string | null;
   protocol_slugs: string[];
+  updated_at?: string;
 }
 
 export interface MicroHabitSwap {
@@ -97,6 +101,10 @@ export interface Article {
   cta_slug?: string | null;
   ymyl_verified: boolean;
   published_at: string;
+  updated_at?: string;
+  reviewed_by_note?: string | null;
+  reviewed_at?: string | null;
+  source_ku_codes?: string[];
 }
 
 export interface KnowledgeUnit {
@@ -187,7 +195,9 @@ export interface AiJobStepLog {
   step_order: number;
   step_name: string;
   status: 'ok' | 'warn' | 'error';
+  input_summary?: string;
   output_summary: string;
+  estimated_tokens?: number;
   created_at: string;
 }
 
@@ -217,6 +227,7 @@ export interface R2MediaAsset {
   mime_type: string;
   size_bytes: number;
   alt_text: string;
+  caption?: string;
   uploaded_at: string;
 }
 

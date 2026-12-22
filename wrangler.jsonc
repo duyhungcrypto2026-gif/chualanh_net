@@ -12,12 +12,13 @@
     {
       "binding": "DB",
       "database_name": "chualanh-db",
-      "database_id": "37341aeb-1f95-4c6c-93f8-2a710e685619"
+      "migrations_dir": "migrations"
     }
   ],
   "kv_namespaces": [
     {
-      "binding": "KV"
+      "binding": "KV",
+      "id": "2aea464132bd46d28744aacea801b767"
     }
   ],
   "r2_buckets": [

@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAdminAuth } from '../hooks/useAdminAuth';
+import { PWAInstallButton } from './PwaControls';
 
 export type AppRoute =
   | '/'
@@ -91,8 +92,9 @@ export function TopHeader({
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="shrink-0">
+        {/* Zone 3: 1 primary action (+ conditional PWA install when available) */}
+        <div className="shrink-0 flex items-center gap-2">
+          <PWAInstallButton variant="header" />
           <button
             type="button"
             onClick={handleAdminClick}
@@ -149,13 +151,16 @@ export function MobileBottomNav({
 export function SiteFooter({ onNavigate }: { onNavigate: (path: string) => void }) {
   return (
     <footer className="mt-16 pb-20 md:pb-12 border-t border-[#E2DDD2] bg-[#F3F0E8]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         <div className="space-y-3">
           <p className="font-serif text-lg font-bold text-[#1A4731]">chualanh.net</p>
           <p className="text-sm leading-relaxed text-[#57534A]">
             Thư viện tri thức độc lập của <strong>Ban Biên Tập chualanh.net</strong> về thực dưỡng
             hiện đại, nhịp sinh học thuận tự nhiên và hồ sơ an toàn dược thảo Úc.
           </p>
+          <div className="pt-1">
+            <PWAInstallButton variant="footer" />
+          </div>
         </div>
 
         <div className="space-y-2.5">
@@ -164,30 +169,71 @@ export function SiteFooter({ onNavigate }: { onNavigate: (path: string) => void 
             <button
               type="button"
               onClick={() => onNavigate('/thuc-pham')}
-              className="hover:text-[#1A4731] transition-colors"
+              className="text-left hover:text-[#1A4731] transition-colors"
             >
               Tra cứu Thực phẩm Câu 3 &amp; Câu 5
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/duoc-thao-uc')}
-              className="hover:text-[#1A4731] transition-colors"
+              className="text-left hover:text-[#1A4731] transition-colors"
             >
               Hồ sơ Dược thảo Úc tham khảo
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/phac-do')}
-              className="hover:text-[#1A4731] transition-colors"
+              className="text-left hover:text-[#1A4731] transition-colors"
             >
               Phác đồ 7 bước &amp; Checklist thói quen
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/trac-nghiem')}
-              className="hover:text-[#1A4731] transition-colors"
+              className="text-left hover:text-[#1A4731] transition-colors"
             >
               Trắc nghiệm bữa ăn Âm – Dương 30 giây
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          <p className="text-xs font-semibold text-[#1C1B18]">Minh bạch &amp; Pháp lý YMYL</p>
+          <div className="flex flex-col items-start gap-2 text-sm text-[#57534A]">
+            <button
+              type="button"
+              onClick={() => onNavigate('/gioi-thieu')}
+              className="text-left hover:text-[#1A4731] transition-colors"
+            >
+              Giới thiệu Ban Biên Tập
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/quy-trinh-bien-tap')}
+              className="text-left hover:text-[#1A4731] transition-colors"
+            >
+              Quy trình Biên tập &amp; Kiểm duyệt
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/chinh-sach-rieng-tu')}
+              className="text-left hover:text-[#1A4731] transition-colors"
+            >
+              Chính sách Riêng tư
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/mien-tru-trach-nhiem')}
+              className="text-left hover:text-[#1A4731] transition-colors"
+            >
+              Miễn trừ Trách nhiệm YMYL
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/lien-he')}
+              className="text-left hover:text-[#1A4731] transition-colors"
+            >
+              Liên hệ &amp; Góp ý hiệu đính
             </button>
           </div>
         </div>

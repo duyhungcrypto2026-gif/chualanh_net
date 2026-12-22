@@ -48,6 +48,18 @@ export function useHabitChecklist() {
     setProgress({});
   }, []);
 
+  const importProgress = useCallback((raw: unknown): boolean => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    const cleaned: HabitProgressMap = {};
+    for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+      if (/^day-[1-7]$/.test(key) && Array.isArray(val)) {
+        cleaned[key] = val.filter((v): v is string => typeof v === 'string');
+      }
+    }
+    setProgress(cleaned);
+    return true;
+  }, []);
+
   const totalCompletedAllDays = Object.values(progress).reduce(
     (acc, list) => acc + list.length,
     0
@@ -59,6 +71,7 @@ export function useHabitChecklist() {
     completedToday,
     toggleHabit,
     resetProgress,
+    importProgress,
     progress,
     totalCompletedAllDays,
   };

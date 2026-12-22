@@ -45,7 +45,7 @@ interface R2Bucket {
   put(
     key: string,
     value: ReadableStream | ArrayBuffer | ArrayBufferView | string | Blob,
-    options?: { httpMetadata?: R2HTTPMetadata }
+    options?: { httpMetadata?: R2HTTPMetadata; customMetadata?: Record<string, string> }
   ): Promise<R2ObjectBody | null>;
   delete(key: string): Promise<void>;
 }

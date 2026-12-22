@@ -5,4 +5,5 @@ export interface Env {
   R2: R2Bucket;
   ADMIN_TOKEN: string;
   GEMINI_API_KEY?: string;
+  AI_DAILY_QUOTA_LIMIT?: string;
 }
