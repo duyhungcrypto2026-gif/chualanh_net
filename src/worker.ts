@@ -39,6 +39,7 @@ import {
 import {
   buildR2ObjectKey,
   buildR2PublicUrl,
+  computeSha256Hex,
   isValidR2ObjectKey,
   R2_IMMUTABLE_CACHE_CONTROL,
   validateR2Upload,
@@ -982,8 +983,30 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
     if (pathname === '/api/admin/media' && request.method === 'GET') {
       const res = await env.DB.prepare(
         'SELECT * FROM r2_media_assets ORDER BY uploaded_at DESC LIMIT 100'
-      ).all();
-      return jsonResponse({ items: res.results }, 200, cors);
+      ).all<Record<string, unknown>>();
+      const coverMap = new Map<string, string[]>();
+      try {
+        const artCovers = await env.DB.prepare(
+          'SELECT slug, cover_image_url FROM articles WHERE cover_image_url IS NOT NULL'
+        ).all<{ slug: string; cover_image_url: string }>();
+        for (const row of artCovers.results) {
+          const list = coverMap.get(row.cover_image_url) || [];
+          list.push(row.slug);
+          coverMap.set(row.cover_image_url, list);
+        }
+      } catch {
+        // Ignore if table unavailable
+      }
+      const items = res.results.map((row) => {
+        const pubUrl = String(row.public_url || '');
+        const usedBy = coverMap.get(pubUrl) || [];
+        return {
+          ...row,
+          usage_count: usedBy.length,
+          used_as_cover_by: usedBy,
+        };
+      });
+      return jsonResponse({ items }, 200, cors);
     }
 
     if (pathname.startsWith('/api/admin/media/') && request.method === 'DELETE') {
@@ -1062,6 +1085,29 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         return jsonResponse({ error: validation.error || 'Tệp ảnh không hợp lệ.' }, 400, cors);
       }
 
+      // Layer-1 SHA-256 Zero-Duplicate Check (graceful pre- and post-migration 0004)
+      const contentHash = await computeSha256Hex(fileBytes);
+      try {
+        const existingByHash = await env.DB.prepare(
+          'SELECT * FROM r2_media_assets WHERE content_hash = ? LIMIT 1'
+        )
+          .bind(contentHash)
+          .first<Record<string, unknown>>();
+        if (existingByHash) {
+          writeAuditLog(
+            env,
+            ctx,
+            'MEDIA_DEDUP_HIT',
+            'r2_media',
+            String(existingByHash.id || ''),
+            `Tái sử dụng ảnh trùng SHA-256 (${String(existingByHash.object_key || '')})`
+          );
+          return jsonResponse({ item: existingByHash, deduplicated: true }, 200, cors);
+        }
+      } catch {
+        // content_hash column not migrated yet on this D1 instance; proceed normally
+      }
+
       const key = buildR2ObjectKey(entityType, validation.extension);
       await env.R2.put(key, fileBuffer, {
         httpMetadata: {
@@ -1074,11 +1120,28 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
       const publicUrl = buildR2PublicUrl(key);
       const assetId = crypto.randomUUID();
       const safeEntity = key.split('/')[1] || 'article';
-      await env.DB.prepare(
-        'INSERT INTO r2_media_assets (id, object_key, public_url, entity_type, mime_type, size_bytes, alt_text) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      )
-        .bind(assetId, key, publicUrl, safeEntity, mimeType, fileBuffer.byteLength, altText)
-        .run();
+      try {
+        await env.DB.prepare(
+          'INSERT INTO r2_media_assets (id, object_key, public_url, entity_type, mime_type, size_bytes, alt_text, content_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        )
+          .bind(
+            assetId,
+            key,
+            publicUrl,
+            safeEntity,
+            mimeType,
+            fileBuffer.byteLength,
+            altText,
+            contentHash
+          )
+          .run();
+      } catch {
+        await env.DB.prepare(
+          'INSERT INTO r2_media_assets (id, object_key, public_url, entity_type, mime_type, size_bytes, alt_text) VALUES (?, ?, ?, ?, ?, ?, ?)'
+        )
+          .bind(assetId, key, publicUrl, safeEntity, mimeType, fileBuffer.byteLength, altText)
+          .run();
+      }
 
       writeAuditLog(env, ctx, 'MEDIA_UPLOAD', 'r2_media', assetId, `Tải lên ảnh R2 (${key})`);
       return jsonResponse(
@@ -1092,8 +1155,12 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
             size_bytes: fileBuffer.byteLength,
             alt_text: altText,
             caption: caption || undefined,
+            content_hash: contentHash,
+            usage_count: 0,
+            used_as_cover_by: [],
             uploaded_at: new Date().toISOString(),
           },
+          deduplicated: false,
         },
         201,
         cors

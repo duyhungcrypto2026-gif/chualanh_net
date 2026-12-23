@@ -19,6 +19,18 @@
 :root {
   --article-font-size: 17px;
   --article-line-height: 1.82;
+  --cl-cream: #FAF8F5;
+  --cl-surface: #FFFFFF;
+  --cl-ink: #1C1B18;
+  --cl-ink-muted: #57534A;
+  --cl-leaf: #1A4731;
+  --cl-leaf-soft: #3D634E;
+  --cl-badge-bg: #1A4731;
+  --cl-border: #DDD7CB;
+  --cl-warn: #8C5A2B;
+  --cl-warn-bg: #FBF4E7;
+  --cl-danger: #9F2B2B;
+  --cl-danger-bg: #FDF4F4;
 }
 
 html[data-font-scale="sm"] {
@@ -74,6 +86,18 @@ html[data-theme="sepia-night"] {
   --color-ink: #EDE6D8;
   --color-ink-muted: #B9AFA0;
   --color-hairline: #3A332A;
+  --cl-cream: #221E19;
+  --cl-surface: #28231D;
+  --cl-ink: #EDE6D8;
+  --cl-ink-muted: #B9AFA0;
+  --cl-leaf: #8FC0A2;
+  --cl-leaf-soft: #2E5440;
+  --cl-badge-bg: #1F4E37;
+  --cl-border: #3E372D;
+  --cl-warn: #D9A75A;
+  --cl-warn-bg: #2E251A;
+  --cl-danger: #F09595;
+  --cl-danger-bg: #341E1E;
   color-scheme: dark;
 }
 
@@ -220,6 +244,52 @@ html[data-theme="sepia-night"] abbr.gl:focus-visible {
     color: var(--color-ink-muted);
     letter-spacing: 0.02em;
   }
+}
+
+/* Magazine Editorial Blocks (Spec 13: Story, Steel-manning Counterpoint, 3-7 Day Self-Experiment) */
+.cl-story,
+.cl-counterpoint,
+.cl-experiment {
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin: 24px 0;
+  border: 1px solid var(--cl-border);
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.cl-story {
+  background-color: var(--cl-cream);
+}
+
+.cl-counterpoint {
+  background-color: var(--cl-warn-bg);
+  border-color: color-mix(in srgb, var(--cl-warn) 32%, var(--cl-border));
+}
+
+.cl-experiment {
+  background-color: color-mix(in srgb, var(--cl-leaf) 7%, var(--cl-surface));
+  border-color: color-mix(in srgb, var(--cl-leaf) 30%, var(--cl-border));
+}
+
+.cl-block-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.cl-story .cl-block-label {
+  color: var(--cl-ink-muted);
+}
+
+.cl-counterpoint .cl-block-label {
+  color: var(--cl-warn);
+}
+
+.cl-experiment .cl-block-label {
+  color: var(--cl-leaf);
 }
 
 .pb-safe {

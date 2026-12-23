@@ -78,6 +78,18 @@ export function AdminContentPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const existingCoverUrls = useMemo(
+    () =>
+      articles
+        .filter((a) => Boolean(a.cover_image_url?.trim()))
+        .map((a) => ({
+          articleId: a.id,
+          title: a.title,
+          url: a.cover_image_url!.trim(),
+        })),
+    [articles]
+  );
+
   const liveAudit = useMemo(
     () =>
       auditArticleDraft({
@@ -86,6 +98,9 @@ export function AdminContentPanel({
         geo_direct_answer: geoAnswer,
         content_markdown: markdown,
         cover_image_url: coverImageUrl,
+        currentArticleId: editingId,
+        existingCoverUrls,
+        healthSensitive: categoryId === 'cat-duoc-thao',
         micro_habit_swap:
           swapBefore.trim() || swapAfter.trim()
             ? {
@@ -96,7 +111,20 @@ export function AdminContentPanel({
               }
             : null,
       }),
-    [title, excerpt, geoAnswer, markdown, coverImageUrl, swapBefore, swapAfter, swapImpact, swapTime]
+    [
+      title,
+      excerpt,
+      geoAnswer,
+      markdown,
+      coverImageUrl,
+      editingId,
+      existingCoverUrls,
+      categoryId,
+      swapBefore,
+      swapAfter,
+      swapImpact,
+      swapTime,
+    ]
   );
 
   const insertSnippet = (snippet: string) => {
@@ -467,6 +495,39 @@ export function AdminContentPanel({
                 className="px-2 py-1 rounded border border-[#D8D1C2] bg-[#F8F6F1] text-[11px] font-semibold text-[#1C1B18] hover:border-[#1A4731]"
               >
                 + Danh sách
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  insertSnippet(
+                    ':::story Tình huống đời thực\nMô tả ngắn gọn tình huống thực tế của độc giả trước và sau khi điều chỉnh một thói quen nhỏ...\n:::'
+                  )
+                }
+                className="px-2 py-1 rounded border border-[#D8D1C2] bg-[#F8F6F1] text-[11px] font-semibold text-[#1C1B18] hover:border-[#1A4731]"
+              >
+                + Tình huống
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  insertSnippet(
+                    ':::counterpoint Góc nhìn phản biện công tâm\nNêu rõ giới hạn của phương pháp, ai chưa phù hợp và ranh giới cần tham khảo bác sĩ chuyên khoa...\n:::'
+                  )
+                }
+                className="px-2 py-1 rounded border border-[#D8D1C2] bg-[#FBF4E7] text-[11px] font-semibold text-[#8C5A2B] hover:border-[#8C5A2B]"
+              >
+                + Phản biện
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  insertSnippet(
+                    ':::experiment Thử nghiệm nhỏ 7 ngày\nChọn 1 thay đổi nhỏ nhất trong 7 ngày tới và theo dõi 3 dấu hiệu: giấc ngủ, tiêu hóa và mức tỉnh táo...\n:::'
+                  )
+                }
+                className="px-2 py-1 rounded border border-[#C6DFD0] bg-[#EDF5F0] text-[11px] font-semibold text-[#1A4731] hover:border-[#1A4731]"
+              >
+                + Thử nghiệm
               </button>
               <button
                 type="button"
@@ -1017,7 +1078,11 @@ export function AdminMediaR2Panel({
       });
       setAltText('');
       setCaption('');
-      setNotice(`Đã tải ảnh lên chualanh-r2 thành công: ${res.item.public_url}`);
+      setNotice(
+        res.deduplicated
+          ? `Ảnh trùng mã SHA-256 với tệp đã có — tái sử dụng URL cũ (0 byte lưu trữ thêm): ${res.item.public_url}`
+          : `Đã tải ảnh lên chualanh-r2 thành công: ${res.item.public_url}`
+      );
       await load();
     } catch (err) {
       if (err instanceof ApiUnauthorizedError) onUnauthorized();
@@ -1131,6 +1196,22 @@ export function AdminMediaR2Panel({
                 <p className="font-mono text-[11px] text-[#57534A] truncate">{asset.public_url}</p>
                 <p className="text-xs text-[#57534A] tabular-nums">
                   {asset.mime_type} · {Math.round(asset.size_bytes / 1024)} KB
+                  {typeof asset.usage_count === 'number' && (
+                    <>
+                      {' · '}
+                      <span
+                        className={
+                          asset.usage_count > 0
+                            ? 'font-semibold text-[#1A4731]'
+                            : 'text-[#6E695E]'
+                        }
+                      >
+                        {asset.usage_count > 0
+                          ? `Đang dùng ở ${asset.usage_count} bài`
+                          : 'Chưa gắn bài viết'}
+                      </span>
+                    </>
+                  )}
                 </p>
               </div>
               <div className="flex items-center gap-2">

@@ -135,16 +135,80 @@ function SafeMarkdownContent({
     return map;
   }, [diagrams]);
 
-  const blocks = markdown
-    .split(/\n{2,}/)
-    .map((b) => b.trim())
-    .filter(Boolean);
+  const blocks = useMemo(() => {
+    // Preserve fenced editorial callout blocks (:::story / :::counterpoint / :::experiment ... :::)
+    // even if they span multiple paragraphs separated by blank lines.
+    const raw = markdown.replace(/\r\n/g, '\n').trim();
+    const result: string[] = [];
+    const fenceRegex = /:::(story|counterpoint|experiment)([^\n]*)\n([\s\S]*?)\n:::/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = fenceRegex.exec(raw)) !== null) {
+      const before = raw.slice(lastIndex, match.index).trim();
+      if (before) {
+        result.push(
+          ...before
+            .split(/\n{2,}/)
+            .map((b) => b.trim())
+            .filter(Boolean)
+        );
+      }
+      result.push(match[0].trim());
+      lastIndex = match.index + match[0].length;
+    }
+
+    const tail = raw.slice(lastIndex).trim();
+    if (tail) {
+      result.push(
+        ...tail
+          .split(/\n{2,}/)
+          .map((b) => b.trim())
+          .filter(Boolean)
+      );
+    }
+    return result;
+  }, [markdown]);
 
   let h2Counter = 0;
 
   return (
     <div className="article-prose space-y-5 text-[#1C1B18]">
       {blocks.map((block, index) => {
+        // Semantic magazine blocks: :::story | :::counterpoint | :::experiment
+        const fenceMatch = /^:::(story|counterpoint|experiment)([^\n]*)\n([\s\S]*?)\n:::$/.exec(
+          block
+        );
+        if (fenceMatch) {
+          const kind = fenceMatch[1] as 'story' | 'counterpoint' | 'experiment';
+          const defaultLabels: Record<'story' | 'counterpoint' | 'experiment', string> = {
+            story: 'Tình huống đời thực',
+            counterpoint: 'Góc nhìn phản biện công tâm',
+            experiment: 'Thử nghiệm nhỏ 3–7 ngày',
+          };
+          const label = fenceMatch[2].trim() || defaultLabels[kind];
+          const bodyParagraphs = fenceMatch[3]
+            .trim()
+            .split(/\n{2,}/)
+            .map((p) => p.trim())
+            .filter(Boolean);
+
+          return (
+            <aside
+              key={index}
+              data-block={kind}
+              data-testid={`editorial-block-${kind}`}
+              className={`cl-${kind}`}
+            >
+              <p className="cl-block-label">{label}</p>
+              <div className="space-y-3 text-[#1C1B18]">
+                {bodyParagraphs.map((para, pi) => (
+                  <p key={pi}>{renderInlineBold(para)}</p>
+                ))}
+              </div>
+            </aside>
+          );
+        }
         if (block.startsWith('## ')) {
           const text = block.slice(3).trim();
           const id = slugifyHeading(text, h2Counter);
@@ -652,6 +716,13 @@ export function ArticleDetailPage({
             </div>
           )}
         </header>
+
+        {/* Dual Top YMYL Disclaimer Banner for health_sensitive Pillar 4 & 5 articles */}
+        {article.health_sensitive && (
+          <div data-testid="top-ymyl-banner">
+            <YmylDisclaimerBanner />
+          </div>
+        )}
 
         {/* GEO Answer-First Summary Block */}
         <section

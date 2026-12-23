@@ -37,6 +37,7 @@ import {
 import {
   buildR2ObjectKey,
   buildR2PublicUrl,
+  computeSha256Hex,
   isValidR2ObjectKey,
   R2_IMMUTABLE_CACHE_CONTROL,
   validateR2Upload,
@@ -1256,9 +1257,22 @@ async function bootstrap(): Promise<void> {
     res.json({ indexed });
   });
 
-  // Admin R2 Media Library & Upload
+  // Admin R2 Media Library & Upload (with Layer-1 SHA-256 dedup & Layer-2 usage counts)
   app.get('/api/admin/media', requireAdmin, (_req, res) => {
-    res.json({ items: db.mediaAssets });
+    const items = db.mediaAssets.map((asset) => {
+      const coverArticles = db.articles
+        .filter((a) => a.cover_image_url === asset.public_url)
+        .map((a) => a.slug);
+      const logCount = db.mediaUsageLogs.filter(
+        (u) => u.asset_id === asset.id || u.r2_key === asset.object_key
+      ).length;
+      return {
+        ...asset,
+        usage_count: Math.max(coverArticles.length, logCount),
+        used_as_cover_by: coverArticles,
+      };
+    });
+    res.json({ items });
   });
 
   app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
@@ -1269,11 +1283,14 @@ async function bootstrap(): Promise<void> {
     }
     const [removed] = db.mediaAssets.splice(idx, 1);
     r2Blobs.delete(removed.object_key);
+    db.mediaUsageLogs = db.mediaUsageLogs.filter(
+      (u) => u.asset_id !== removed.id && u.r2_key !== removed.object_key
+    );
     logAudit('MEDIA_DELETE', 'r2_media', removed.id, `Xóa ảnh khỏi chualanh-r2 (${removed.object_key})`);
     res.json({ deleted: true, id: removed.id, object_key: removed.object_key });
   });
 
-  app.post('/api/upload', requireAdmin, (req, res) => {
+  app.post('/api/upload', requireAdmin, async (req, res) => {
     const { fileName, mimeType, base64Data, entityType, altText, caption } = req.body as {
       fileName?: string;
       mimeType?: string;
@@ -1290,9 +1307,24 @@ async function bootstrap(): Promise<void> {
 
     const cleanBase64 = base64Data.replace(/^data:image\/[a-z+]+;base64,/i, '');
     const buffer = Buffer.from(cleanBase64, 'base64');
-    const validation = validateR2Upload(mimeType, buffer.byteLength, new Uint8Array(buffer));
+    const fileBytes = new Uint8Array(buffer);
+    const validation = validateR2Upload(mimeType, buffer.byteLength, fileBytes);
     if (!validation.ok || !validation.extension) {
       res.status(400).json({ error: validation.error || 'Tệp ảnh không hợp lệ.' });
+      return;
+    }
+
+    // Layer-1 SHA-256 Zero-Duplicate Check
+    const contentHash = await computeSha256Hex(fileBytes);
+    const existing = db.mediaAssets.find((m) => m.content_hash === contentHash);
+    if (existing) {
+      logAudit(
+        'MEDIA_DEDUP_HIT',
+        'r2_media',
+        existing.id,
+        `Tái sử dụng ảnh trùng SHA-256 (${existing.object_key})`
+      );
+      res.status(200).json({ item: existing, deduplicated: true });
       return;
     }
 
@@ -1312,11 +1344,14 @@ async function bootstrap(): Promise<void> {
       size_bytes: buffer.byteLength,
       alt_text: altText?.trim() || fileName || 'Ảnh tải lên R2',
       caption: caption?.trim() || undefined,
+      content_hash: contentHash,
+      usage_count: 0,
+      used_as_cover_by: [],
       uploaded_at: new Date().toISOString(),
     };
     db.mediaAssets.unshift(asset);
     logAudit('MEDIA_UPLOAD', 'r2_media', asset.id, `Tải lên ảnh R2 (${key}, ${Math.round(buffer.byteLength / 1024)}KB)`);
-    res.status(201).json({ item: asset });
+    res.status(201).json({ item: asset, deduplicated: false });
   });
 
   // Admin AI Content Factory Studio

@@ -346,7 +346,7 @@ export const apiClient = {
       caption?: string;
     }
   ) =>
-    requestJson<{ item: R2MediaAsset }>(
+    requestJson<{ item: R2MediaAsset; deduplicated?: boolean }>(
       '/api/upload',
       { method: 'POST', body: JSON.stringify(payload) },
       token

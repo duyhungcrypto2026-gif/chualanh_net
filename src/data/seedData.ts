@@ -14,10 +14,18 @@ import type {
   HealingProtocol,
   HealthCondition,
   KnowledgeUnit,
+  MediaUsageLog,
   R2MediaAsset,
   SeoGeoMetadata,
 } from '../shared/types';
 import { getMasterCatalogAdditions } from './seedCatalogMapper';
+import { CANONICAL_DIAGRAMS_18 } from '../web/shared/diagrams/canonicalDiagrams';
+import {
+  EDITORIAL_PILLARS_5,
+  EDITORIAL_TEMPLATES_V2,
+  EDITORIAL_TOPICS_36_JOBS,
+  EXPANDED_GLOSSARY_V2,
+} from './editorialTopics36';
 
 export const EDITORIAL_IMAGES = {
   hero: '/src/assets/images/hero_macrobiotic_table_1797954987266.jpg',
@@ -41,6 +49,7 @@ export interface SeedDatabaseState {
   aiTemplates: AiPromptTemplate[];
   aiJobs: AiEditorialJob[];
   mediaAssets: R2MediaAsset[];
+  mediaUsageLogs: MediaUsageLog[];
   auditLogs: CmsAuditLog[];
   glossaryTerms: GlossaryTerm[];
   diagrams: DiagramItem[];
@@ -476,17 +485,27 @@ export function createInitialSeedState(): SeedDatabaseState {
           'Hướng dẫn chuyển đổi bữa cơm gia đình sang gạo lứt đỏ, rau củ theo mùa và gia vị lên men tự nhiên một cách êm ái, đủ chất và dễ duy trì.',
         geo_direct_answer:
           'Thực dưỡng hiện đại không phải là ăn kiêng khắc nghiệt chỉ có gạo lứt muối mè. Trong 7 ngày đầu, bạn chỉ cần thay 1 bữa cơm trắng bằng gạo lứt nấu mềm, tăng rau củ hầm ấm nhóm Câu 5, giảm đường tinh luyện nhóm Câu 3 và nhai kỹ mỗi miếng 40 lần.',
-        content_markdown: `## 1. Hiểu đúng về quân bình Âm – Dương trong bữa ăn hiện đại
+        content_markdown: `:::story Tình huống đời thực
+Chị Minh (41 tuổi, kế toán tại TP.HCM) từng thử ăn thuần gạo lứt muối mè suốt 12 ngày theo lời truyền miệng trên mạng. Kết quả là chị tụt gần 3kg, người lạnh run, chóng mặt buổi sáng và bỏ cuộc hoàn toàn. Khi chuyển sang nhịp Thực dưỡng hiện đại — chỉ thay 1 bữa trưa bằng gạo lứt nấu mềm kèm canh củ sen, đậu đỏ và giữ bữa sáng ấm — sau 7 ngày chị ngủ sâu hơn và không còn buồn ngủ lúc 14h.
+:::
 
-Nhiều người mới tìm hiểu thực dưỡng thường e ngại vì tưởng phải cắt bỏ mọi món quen thuộc ngay lập tức. Thực tế, cốt lõi của lối sống thuận tự nhiên là **lắng nghe phản hồi của hệ tiêu hóa** và điều chỉnh từng bước nhỏ.
+## 1. Hiểu đúng về quân bình Âm – Dương trong bữa ăn hiện đại
+
+Nhiều người mới tìm hiểu Thực dưỡng hiện đại thường e ngại vì tưởng phải cắt bỏ mọi món quen thuộc ngay lập tức. Thực tế, cốt lõi của lối sống thuận tự nhiên theo Hệ quy chiếu 4 góc nhìn là **lắng nghe phản hồi thực tế của hệ tiêu hóa (Vấn lộ)** và điều chỉnh từng bước nhỏ.
+
+[diagram slug="dia-4-goc-nhin" caption="Hệ quy chiếu 4 góc nhìn thống nhất tại chualanh.net: Tây y & Cờ đỏ — Đông y — Thực dưỡng hiện đại — Kinh nghiệm bếp Việt"]
 
 ## 2. Nguyên tắc 50 – 30 – 20 dễ áp dụng cho gia đình
 
 - **50% Ngũ cốc nguyên hạt**: Gạo lứt đỏ, gạo lứt đen hoặc kê nếp nấu mềm, nhai kỹ để tuyến nước bọt tiết men amylase hỗ trợ tiêu hóa tinh bột.
 - **30% Rau củ theo mùa**: Ưu tiên củ sen, bí đỏ, cà rốt, cải xanh luộc hoặc hấp ấm.
-- **20% Đạm thực vật & Gia vị lên men**: Đậu đỏ, đậu gà, tương Miso, muối mè rang nhạt; có thể bổ sung cá cơm nhỏ 2–3 bữa/tuần nếu thể trạng cần thêm đạm.
+- **20% Đạm thực vật & Gia vị lên men**: Đậu đỏ, đậu gà, tương Miso, muối mè rang nhạt; có thể bổ sung cá cơm nhỏ 2–3 bữa/tuần nếu thể trạng cần thêm đạm và Vitamin B12.
 
 [diagram slug="thap-thuc-pham-cau-5" caption="Cấu trúc bữa cơm thực dưỡng hiện đại nhóm Câu số 5 (50% ngũ cốc – 30% rau củ – 15% đậu đạm – 5% gia vị lên men)"]
+
+:::counterpoint Góc nhìn phản biện công tâm
+Nhiều bác sĩ dinh dưỡng cảnh báo rằng người đau dạ dày cấp, người lớn tuổi gầy yếu hoặc phụ nữ mang thai không nên chuyển sang ăn 100% gạo lứt khô cứng đột ngột vì lớp cám thô dễ gây đầy trướng và giảm hấp thu kẽm, sắt. Cảnh báo này hoàn toàn có cơ sở. Vì vậy, Thực dưỡng hiện đại khuyến nghị ngâm gạo 6–8 tiếng, bắt đầu từ tỷ lệ 25% hoặc nấu Cháo Nano mềm nhừ, luôn đảm bảo đủ đạm và theo dõi xét nghiệm định kỳ.
+:::
 
 | Bữa ăn trong ngày | Nhóm Câu số 5 nên ưu tiên | Nhóm Câu số 3 nên tạm giảm | Thói quen nhai & Nhịp sinh học |
 | --- | --- | --- | --- |
@@ -494,19 +513,24 @@ Nhiều người mới tìm hiểu thực dưỡng thường e ngại vì tưở
 | Bữa trưa (11h30–12h30) | Cơm gạo lứt, canh củ sen nêm tương Miso, rau luộc | Đồ chiên rán ngập dầu cũ, nước ngọt có gas lạnh | Nhai kỹ 40 lần, thở cơ hoành 4 thì 5 phút |
 | Bữa chiều (17h30–18h30) | Súp bí đỏ đậu đỏ, rau củ hấp nêm nước tương Tamari | Ăn no sau 20h00, trái cây quá ngọt buổi tối | Ngắt màn hình lúc 21h để đón Giấc ngủ Giờ Vàng |
 
+:::experiment Thử nghiệm nhỏ 7 ngày cho chính bạn
+Trong 7 ngày tới, bạn không cần đổi cả mâm cơm gia đình. Hãy chỉ chọn **1 bữa trưa** để trộn 30% gạo lứt đỏ đã ngâm mềm cùng gạo trắng, đặt đũa xuống sau mỗi miếng để nhai 35–40 lần và ghi lại 3 dấu hiệu mỗi tối: độ êm bụng sau ăn, mức tỉnh táo lúc 15h và giờ đi vào giấc ngủ.
+:::
+
 ## 3. Lắng nghe cơ thể sau 7 ngày đầu
 
-Khi giảm đường tinh luyện và ăn tối sớm hơn, dấu hiệu tích cực dễ nhận thấy nhất là bụng nhẹ vào buổi sáng, giấc ngủ sâu hơn và giảm cảm giác buồn ngủ sau bữa trưa.`,
+Khi giảm đường tinh luyện và ăn tối sớm hơn, dấu hiệu tích cực dễ nhận thấy nhất là bụng nhẹ vào buổi sáng, giấc ngủ sâu hơn và giảm cảm giác buồn ngủ sau bữa trưa. Nếu gặp Dấu hiệu cờ đỏ như đau thượng vị dữ dội, sụt cân nhanh hoặc mệt lả kéo dài, hãy ngừng điều chỉnh và thăm khám bác sĩ chuyên khoa.`,
         micro_habit_swap: {
           before: 'Ăn nhanh cơm trắng trong 10 phút kèm đồ uống có đường',
           after: 'Thay 1 bữa bằng gạo lứt đỏ nấu mềm, đặt đũa xuống và nhai 40 lần mỗi miếng',
           impact: 'Giảm gánh nặng dạ dày và ổn định năng lượng suốt buổi chiều',
           timeNeeded: 'Thêm 8 phút mỗi bữa',
         },
-        reading_time_min: 6,
+        reading_time_min: 7,
         cover_image_url: EDITORIAL_IMAGES.hero,
         cta_slug: 'mua-thuc-pham-cau-5',
         ymyl_verified: true,
+        health_sensitive: false,
         published_at: '2026-12-10T08:00:00Z',
       },
       {
@@ -570,10 +594,12 @@ Mỗi thảo mộc đều chứa hoạt chất sinh học mạnh. Tại Úc, cá
 
 Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải phóng Cyanide. Cơ quan Tiêu chuẩn Thực phẩm Úc – New Zealand (FSANZ) khuyến cáo không sử dụng hạt mơ đắng thô làm thực phẩm. Trên chualanh.net, mọi hồ sơ thuộc nhóm độc tính cao đều được gắn cảnh báo đỏ và **tuyệt đối không gắn nút mua hàng**.
 
+[diagram slug="dia-canh-bao-tuong-tac-doc-tinh" caption="4 nhóm thuốc nhạy cảm tương tác dược thảo và cảnh báo độc tính cao với Amygdalin trong hạt mơ đắng"]
+
 ## 3. Quy tắc 3 bước trước khi dùng thảo mộc bổ trợ
 
 1. Xây dựng nền tảng ăn uống Câu 5 và giấc ngủ trước.
-2. Đọc kỹ thành phần, chống chỉ định và liều lượng khuyến nghị.
+2. Đọc kỹ thành phần theo Chuẩn TGA, chống chỉ định và liều lượng khuyến nghị.
 3. Trao đổi với bác sĩ nếu đang mang thai hoặc đang dùng thuốc kê đơn dài ngày.`,
         micro_habit_swap: {
           before: 'Tin theo lời truyền miệng mua thảo mộc thô không rõ liều lượng',
@@ -585,6 +611,7 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         cover_image_url: EDITORIAL_IMAGES.herbs,
         cta_slug: 'mua-cardio-zest',
         ymyl_verified: true,
+        health_sensitive: true,
         published_at: '2026-12-18T08:00:00Z',
       },
     ],
@@ -867,118 +894,13 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         updated_at: '2026-12-20T08:00:00Z',
       },
     ],
-    aiPillars: [
-      {
-        id: 'pillar-thuc-duong',
-        slug: 'thuc-duong-hien-dai',
-        name: 'Thực dưỡng hiện đại & Thói quen ăn nhai',
-        objective:
-          'Giáo dục chuyển đổi bữa cơm sang gạo lứt, rau củ Câu 5 và giảm đường tinh luyện một cách bền vững.',
-        target_cta_slug: 'mua-thuc-pham-cau-5',
-        forbidden_claims: [
-          'chữa khỏi 100%',
-          'bỏ ngay thuốc tây',
-          'thần dược',
-          'trị dứt điểm ung thư',
-          'thay thế hóa trị',
-          'khỏi hoàn toàn không cần bác sĩ',
-        ],
-        is_active: true,
-      },
-      {
-        id: 'pillar-nhip-sinh-hoc',
-        slug: 'nhip-sinh-hoc',
-        name: 'Nhịp sinh học & Giấc ngủ giờ vàng',
-        objective: 'Xây dựng thói quen ngủ trước 22h30, ăn tối trước 18h30 và thở cơ hoành mỗi ngày.',
-        target_cta_slug: 'mua-immune-reviver',
-        forbidden_claims: [
-          'chữa khỏi 100%',
-          'bỏ ngay thuốc tây',
-          'thần dược',
-          'chữa dứt điểm mất ngủ vĩnh viễn',
-        ],
-        is_active: true,
-      },
-      {
-        id: 'pillar-duoc-thao',
-        slug: 'duoc-thao-an-toan',
-        name: 'Dược thảo Úc tham khảo & Ranh giới YMYL',
-        objective: 'Cung cấp thông tin khách quan, minh bạch tương tác thuốc và cảnh báo độc tính cao.',
-        target_cta_slug: 'mua-cardio-zest',
-        forbidden_claims: [
-          'chữa khỏi 100%',
-          'bỏ ngay thuốc tây',
-          'thần dược',
-          'trị bách bệnh',
-          'dùng hạt mơ đắng trị bệnh',
-        ],
-        is_active: true,
-      },
-    ],
-    aiTemplates: [
-      {
-        id: 'tpl-1',
-        step_name: 'outline_brief',
-        system_prompt:
-          'Bạn là biên tập viên trưởng của Ban Biên Tập chualanh.net. Chỉ sử dụng tri thức nội bộ được cung cấp, giọng văn điềm đạm, khoa học, tôn trọng ranh giới YMYL.',
-        user_prompt_template:
-          'Lập dàn ý 3 mục rõ ràng hướng tới thay đổi thói quen thực tế cho chủ đề: {{topic_title}} dựa trên kho tri thức: {{knowledge_context}}',
-      },
-      {
-        id: 'tpl-2',
-        step_name: 'draft_writer',
-        system_prompt:
-          'Bạn viết bài chuẩn biên tập cho chualanh.net. Tuyệt đối không dùng lời hứa chữa khỏi 100%, không khuyên bỏ thuốc tây. Luôn đứng tên Ban Biên Tập chualanh.net và kèm 1 thẻ Micro-Habit Swap thực tế.',
-        user_prompt_template:
-          'Viết bài Markdown đầy đủ + khối geo_direct_answer (40-60 từ) + micro_habit_swap cho chủ đề: {{topic_title}} từ dữ liệu nền: {{knowledge_context}}',
-      },
-      {
-        id: 'tpl-3',
-        step_name: 'ymyl_fact_checker',
-        system_prompt:
-          'Bạn là chuyên viên kiểm duyệt YMYL độc lập của Ban Biên Tập chualanh.net. Rà soát tuyệt đối không để lọt cam kết chữa khỏi 100%, lời khuyên bỏ thuốc bác sĩ, tên cá nhân ngoài hệ thống hoặc nút mua hàng cho nhóm độc tính cao.',
-        user_prompt_template:
-          'Kiểm duyệt bản thảo {{topic_title}} theo danh sách từ cấm YMYL và ranh giới an toàn kho tri thức.',
-      },
-      {
-        id: 'tpl-4',
-        step_name: 'seo_geo_optimizer',
-        system_prompt:
-          'Bạn là chuyên gia SEO & GEO tối ưu trích dẫn cho AI Search (ChatGPT, Perplexity, Google AI Overview). Viết đoạn tóm tắt Answer-First cô đọng 40–60 từ và 2–3 câu hỏi FAQ khách quan.',
-        user_prompt_template:
-          'Tạo meta_title (<=65 ký tự), meta_description (<=155 ký tự), geo_direct_answer (40-60 từ) và faq_json cho bài {{topic_title}}.',
-      },
-    ],
-    aiJobs: [
-      {
-        id: 'job-0001-thoi-quen-gao-lut-7-ngay',
-        pillar_id: 'pillar-thuc-duong',
-        topic_title: 'Thói quen ăn cơm gạo lứt nhai kỹ trong 7 ngày giúp bụng nhẹ và tỉnh táo buổi chiều',
-        target_slug: 'thoi-quen-an-com-gao-lut-nhai-ky-7-ngay',
-        status: 'queued',
-        ymyl_check_passed: false,
-        ymyl_report: { flaggedTerms: [], notes: 'Đang chờ chạy pipeline 6 bước.' },
-        generated_article_id: null,
-        error_message: null,
-        created_at: '2026-12-21T08:00:00Z',
-        updated_at: '2026-12-21T08:00:00Z',
-        step_logs: [],
-      },
-      {
-        id: 'job-0002-tho-co-hoanh-buoi-toi',
-        pillar_id: 'pillar-nhip-sinh-hoc',
-        topic_title: 'Thực hành thở cơ hoành 10 phút lúc 21h30 để vào giấc ngủ giờ vàng tự nhiên',
-        target_slug: 'thuc-hanh-tho-co-hoanh-10-phut-gio-vang',
-        status: 'queued',
-        ymyl_check_passed: false,
-        ymyl_report: { flaggedTerms: [], notes: 'Đang chờ chạy pipeline 6 bước.' },
-        generated_article_id: null,
-        error_message: null,
-        created_at: '2026-12-22T01:00:00Z',
-        updated_at: '2026-12-22T01:00:00Z',
-        step_logs: [],
-      },
-    ],
+    aiPillars: EDITORIAL_PILLARS_5.map((p) => ({ ...p, forbidden_claims: [...p.forbidden_claims] })),
+    aiTemplates: EDITORIAL_TEMPLATES_V2.map((t) => ({ ...t })),
+    aiJobs: EDITORIAL_TOPICS_36_JOBS.map((j) => ({
+      ...j,
+      ymyl_report: { ...j.ymyl_report, flaggedTerms: [...j.ymyl_report.flaggedTerms] },
+      step_logs: [],
+    })),
     mediaAssets: [
       {
         id: 'media-001',
@@ -988,6 +910,9 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         mime_type: 'image/jpeg',
         size_bytes: 245800,
         alt_text: 'Mâm cơm thực dưỡng gạo lứt đỏ muối mè và canh củ sen',
+        content_hash: 'seed-sha256-hero-macrobiotic-table',
+        width: 1200,
+        height: 675,
         uploaded_at: '2026-12-18T08:00:00Z',
       },
       {
@@ -998,6 +923,9 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         mime_type: 'image/jpeg',
         size_bytes: 198400,
         alt_text: 'Gạo lứt đỏ nguyên cám, tương Miso và củ sen tươi',
+        content_hash: 'seed-sha256-foods-whole-grains',
+        width: 1200,
+        height: 675,
         uploaded_at: '2026-12-18T08:05:00Z',
       },
       {
@@ -1008,6 +936,9 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         mime_type: 'image/jpeg',
         size_bytes: 212300,
         alt_text: 'Dược thảo Úc tham khảo trên nền đá tự nhiên',
+        content_hash: 'seed-sha256-herbs-australian-botanical',
+        width: 1200,
+        height: 675,
         uploaded_at: '2026-12-18T08:10:00Z',
       },
       {
@@ -1018,7 +949,39 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         mime_type: 'image/jpeg',
         size_bytes: 184900,
         alt_text: 'Trà ấm và nhật ký thực hành thói quen buổi sáng',
+        content_hash: 'seed-sha256-protocol-morning-breath',
+        width: 1200,
+        height: 675,
         uploaded_at: '2026-12-18T08:15:00Z',
+      },
+    ],
+    mediaUsageLogs: [
+      {
+        id: 'usage-001',
+        asset_id: 'media-001',
+        r2_key: 'editorial/hero-macrobiotic-table.jpg',
+        entity_type: 'article',
+        entity_id: 'art-gao-lut-7-ngay',
+        role: 'cover',
+        created_at: '2026-12-18T08:00:00Z',
+      },
+      {
+        id: 'usage-002',
+        asset_id: 'media-004',
+        r2_key: 'editorial/protocol-morning-breath.jpg',
+        entity_type: 'article',
+        entity_id: 'art-ngu-gio-vang',
+        role: 'cover',
+        created_at: '2026-12-18T08:15:00Z',
+      },
+      {
+        id: 'usage-003',
+        asset_id: 'media-003',
+        r2_key: 'editorial/herbs-australian-botanical.jpg',
+        entity_type: 'article',
+        entity_id: 'art-duoc-thao-an-toan',
+        role: 'cover',
+        created_at: '2026-12-18T08:20:00Z',
       },
     ],
     auditLogs: [
@@ -1027,9 +990,9 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         action: 'SEED_INIT',
         entity_type: 'system',
         entity_id: 'chualanh-db',
-        summary: 'Khởi tạo dữ liệu tri thức nền tảng độc lập của Ban Biên Tập chualanh.net',
+        summary: 'Khởi tạo dữ liệu tri thức nền tảng độc lập v2.0 (36 chủ đề, 18 sơ đồ chuẩn, 23 thuật ngữ)',
         actor: 'system',
-        created_at: '2026-12-20T08:00:00Z',
+        created_at: '2026-12-22T08:00:00Z',
       },
     ],
     glossaryTerms: [
@@ -1191,7 +1154,7 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         title: 'Sơ đồ Lộ trình 3 Cột Quân Bình chualanh.net',
         caption: '3 trụ cột phối hợp: Ăn uống Câu 5 – Nhịp sinh học & Thở 4 thì – Trợ phương thảo mộc an toàn.',
         svg_content:
-          '<svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ 3 cột quân bình"><rect width="720" height="260" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">Lộ Trình 3 Cột Quân Bình — chualanh.net</text><rect x="28" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="130" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">1. Ăn uống Câu 5</text><text x="130" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Gạo lứt đỏ, củ sen,</text><text x="130" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Miso sống, muối mè</text><text x="130" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9F2B2B">Giảm Câu 3 &amp; đường lạnh</text><rect x="258" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="360" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">2. Nhịp sinh học</text><text x="360" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ăn tối trước 18h30</text><text x="360" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ngủ giờ vàng 22h–02h</text><text x="360" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4A6B58">Thở cơ hoành 4 thì</text><rect x="488" y="64" width="204" height="164" rx="12" fill="#FFFFFF" stroke="#C8D8CE"/><text x="590" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1A4731">3. Trợ phương an toàn</text><text x="590" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Dược thảo Úc minh bạch</text><text x="590" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Tham khảo theo cơ quan</text><text x="590" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9F2B2B">Chặn nhóm độc tính cao</text></svg>',
+          '<svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ 3 cột quân bình"><rect width="720" height="260" rx="16" fill="var(--cl-cream,#FAF8F5)" stroke="var(--cl-border,#E2DDD2)"/><text x="360" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="var(--cl-leaf,#1A4731)">Lộ Trình 3 Cột Quân Bình — chualanh.net</text><rect x="28" y="64" width="204" height="164" rx="12" fill="var(--cl-surface,#FFFFFF)" stroke="var(--cl-border,#C8D8CE)"/><text x="130" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="var(--cl-leaf,#1A4731)">1. Ăn uống Câu 5</text><text x="130" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Gạo lứt đỏ, củ sen,</text><text x="130" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Miso sống, muối mè</text><text x="130" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="var(--cl-danger,#9F2B2B)">Giảm Câu 3 &amp; đường lạnh</text><rect x="258" y="64" width="204" height="164" rx="12" fill="var(--cl-surface,#FFFFFF)" stroke="var(--cl-border,#C8D8CE)"/><text x="360" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="var(--cl-leaf,#1A4731)">2. Nhịp sinh học</text><text x="360" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Ăn tối trước 18h30</text><text x="360" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Ngủ giờ vàng 22h–02h</text><text x="360" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="var(--cl-leaf,#4A6B58)">Thở cơ hoành 4 thì</text><rect x="488" y="64" width="204" height="164" rx="12" fill="var(--cl-surface,#FFFFFF)" stroke="var(--cl-border,#C8D8CE)"/><text x="590" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="var(--cl-leaf,#1A4731)">3. Trợ phương an toàn</text><text x="590" y="124" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Dược thảo Úc minh bạch</text><text x="590" y="144" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Tham khảo theo cơ quan</text><text x="590" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="var(--cl-danger,#9F2B2B)">Chặn nhóm độc tính cao</text></svg>',
         pillar_slug: 'thuc-duong-hien-dai',
         updated_at: '2026-12-20T08:00:00Z',
       },
@@ -1201,7 +1164,7 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         title: 'Biểu đồ 4 Khung Giờ Vàng Nhịp Sinh Học',
         caption: 'Chu kỳ 24 giờ thuận tự nhiên từ đón nắng sáng đến giấc ngủ tái tạo 22h00–02h00.',
         svg_content:
-          '<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4 khung giờ vàng nhịp sinh học"><rect width="720" height="240" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">4 Khung Giờ Vàng Trong Ngày</text><line x1="60" y1="120" x2="660" y2="120" stroke="#C8D8CE" stroke-width="3"/><circle cx="110" cy="120" r="14" fill="#1A4731"/><text x="110" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">05:30 – 08:30</text><text x="110" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Nước ấm &amp; Nắng sớm</text><circle cx="275" cy="120" r="14" fill="#4A6B58"/><text x="275" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">11:00 – 13:30</text><text x="275" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Nhai kỹ &amp; Thở 5 phút</text><circle cx="445" cy="120" r="14" fill="#8C5A2B"/><text x="445" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">16:30 – 18:30</text><text x="445" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Ăn tối nhẹ sớm</text><circle cx="610" cy="120" r="14" fill="#133524"/><text x="610" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1C1B18">21:00 – 22:30</text><text x="610" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534A">Tắt màn hình &amp; Ngủ sâu</text></svg>',
+          '<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4 khung giờ vàng nhịp sinh học"><rect width="720" height="240" rx="16" fill="var(--cl-cream,#FAF8F5)" stroke="var(--cl-border,#E2DDD2)"/><text x="360" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="var(--cl-leaf,#1A4731)">4 Khung Giờ Vàng Trong Ngày</text><line x1="60" y1="120" x2="660" y2="120" stroke="var(--cl-border,#C8D8CE)" stroke-width="3"/><circle cx="110" cy="120" r="14" fill="var(--cl-badge-bg,#1A4731)"/><text x="110" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="var(--cl-ink,#1C1B18)">05:30 – 08:30</text><text x="110" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Nước ấm &amp; Nắng sớm</text><circle cx="275" cy="120" r="14" fill="var(--cl-leaf-soft,#4A6B58)"/><text x="275" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="var(--cl-ink,#1C1B18)">11:00 – 13:30</text><text x="275" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Nhai kỹ &amp; Thở 5 phút</text><circle cx="445" cy="120" r="14" fill="var(--cl-warn,#8C5A2B)"/><text x="445" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="var(--cl-ink,#1C1B18)">16:30 – 18:30</text><text x="445" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Ăn tối nhẹ sớm</text><circle cx="610" cy="120" r="14" fill="var(--cl-badge-bg,#133524)"/><text x="610" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="var(--cl-ink,#1C1B18)">21:00 – 22:30</text><text x="610" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="var(--cl-ink-muted,#57534A)">Tắt màn hình &amp; Ngủ sâu</text></svg>',
         pillar_slug: 'nhip-sinh-hoc',
         updated_at: '2026-12-20T08:00:00Z',
       },
@@ -1211,7 +1174,7 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         title: 'Tỷ Lệ Bữa Cơm Thực Dưỡng Hiện Đại',
         caption: 'Phân bổ tham khảo: 50% ngũ cốc nguyên hạt, 30% rau củ theo mùa, 15% đậu đạm lành & 5% gia vị lên men.',
         svg_content:
-          '<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tỷ lệ bữa cơm thực dưỡng"><rect width="720" height="250" rx="16" fill="#FAF8F5" stroke="#E2DDD2"/><text x="360" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#1A4731">Cấu Trúc Bữa Cơm Quân Bình Câu Số 5</text><rect x="60" y="68" width="600" height="36" rx="8" fill="#1A4731"/><text x="360" y="91" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">50% Ngũ cốc nguyên hạt (Gạo lứt đỏ, kê, yến mạch nguyên cám)</text><rect x="110" y="114" width="500" height="34" rx="8" fill="#4A6B58"/><text x="360" y="136" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">30% Rau củ rễ theo mùa (Củ sen, bí đỏ, cải xanh, cà rốt)</text><rect x="170" y="158" width="380" height="32" rx="8" fill="#7D9684"/><text x="360" y="179" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">15% Đậu hạt &amp; Đạm dễ tiêu (Đậu đỏ, rong biển, cá nhỏ)</text><rect x="230" y="200" width="260" height="30" rx="8" fill="#EFECE4" stroke="#C8D8CE"/><text x="360" y="220" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1C1B18">5% Gia vị lên men (Miso, Tamari, muối mè)</text></svg>',
+          '<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tỷ lệ bữa cơm thực dưỡng"><rect width="720" height="250" rx="16" fill="var(--cl-cream,#FAF8F5)" stroke="var(--cl-border,#E2DDD2)"/><text x="360" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="var(--cl-leaf,#1A4731)">Cấu Trúc Bữa Cơm Quân Bình Câu Số 5</text><rect x="60" y="68" width="600" height="36" rx="8" fill="var(--cl-badge-bg,#1A4731)"/><text x="360" y="91" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">50% Ngũ cốc nguyên hạt (Gạo lứt đỏ, kê, yến mạch nguyên cám)</text><rect x="110" y="114" width="500" height="34" rx="8" fill="var(--cl-leaf-soft,#4A6B58)"/><text x="360" y="136" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">30% Rau củ rễ theo mùa (Củ sen, bí đỏ, cải xanh, cà rốt)</text><rect x="170" y="158" width="380" height="32" rx="8" fill="#5F7E6B"/><text x="360" y="179" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">15% Đậu hạt &amp; Đạm dễ tiêu (Đậu đỏ, rong biển, cá nhỏ)</text><rect x="230" y="200" width="260" height="30" rx="8" fill="var(--cl-surface,#EFECE4)" stroke="var(--cl-border,#C8D8CE)"/><text x="360" y="220" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="var(--cl-ink,#1C1B18)">5% Gia vị lên men (Miso, Tamari, muối mè)</text></svg>',
         pillar_slug: 'thuc-duong-hien-dai',
         updated_at: '2026-12-20T08:00:00Z',
       },
@@ -1221,6 +1184,8 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
   state.foods = dedupeBySlug(state.foods, extraFoods);
   state.herbs = dedupeBySlug(state.herbs, extraHerbs);
   state.conditions = dedupeBySlug(state.conditions, extraConditions);
+  state.glossaryTerms = dedupeBySlug(state.glossaryTerms, EXPANDED_GLOSSARY_V2);
+  state.diagrams = dedupeBySlug(state.diagrams, CANONICAL_DIAGRAMS_18);
 
   return state;
 }

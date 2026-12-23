@@ -53,6 +53,9 @@ export interface ArticleAuditInput {
   cover_image_url?: string | null;
   micro_habit_swap?: Partial<MicroHabitSwap> | null;
   extraForbiddenClaims?: string[];
+  currentArticleId?: string | null;
+  existingCoverUrls?: Array<{ articleId: string; title: string; url: string }>;
+  healthSensitive?: boolean;
 }
 
 export function stripSafeDisclaimers(text: string): string {
@@ -169,8 +172,9 @@ export function auditArticleDraft(input: ArticleAuditInput): ArticleAuditReport 
     });
   }
 
-  // 5. Cover Image
-  if (!input.cover_image_url || !input.cover_image_url.trim()) {
+  // 5. Cover Image + Layer-2 Editorial Cover Lock (1-1 deduplication per Spec 10)
+  const normalizedCover = (input.cover_image_url || '').trim();
+  if (!normalizedCover) {
     warnings.push({
       code: 'COVER_MISSING',
       label: 'Chưa gắn ảnh bìa chuẩn R2',
@@ -178,11 +182,25 @@ export function auditArticleDraft(input: ArticleAuditInput): ArticleAuditReport 
     });
     score -= 7;
   } else {
-    passes.push({
-      code: 'COVER_OK',
-      label: 'Đã gắn ảnh bìa',
-      detail: 'Sẵn sàng hiển thị trên thẻ bài viết và chia sẻ mạng xã hội.',
-    });
+    const duplicateCover = (input.existingCoverUrls || []).find(
+      (entry) =>
+        entry.url.trim() === normalizedCover &&
+        (!input.currentArticleId || entry.articleId !== input.currentArticleId)
+    );
+    if (duplicateCover) {
+      blockers.push({
+        code: 'DUPLICATE_COVER_IMAGE',
+        label: 'Ảnh bìa bị trùng với bài viết khác (Khóa ảnh bìa 1–1)',
+        detail: `URL ảnh bìa này đang được dùng cho bài "${duplicateCover.title}". Mỗi bài cần 1 ảnh bìa độc nhất.`,
+      });
+      score -= 20;
+    } else {
+      passes.push({
+        code: 'COVER_OK',
+        label: 'Đã gắn ảnh bìa độc nhất (1–1)',
+        detail: 'Sẵn sàng hiển thị trên thẻ bài viết và chia sẻ mạng xã hội.',
+      });
+    }
   }
 
   // 6. Micro-Habit Swap Card
@@ -268,6 +286,58 @@ export function auditArticleDraft(input: ArticleAuditInput): ArticleAuditReport 
       detail: 'Cần bổ sung nguồn tham khảo xác thực (references_json hoặc liên kết tổ chức y khoa) để chống bịa nguồn.',
     });
     score -= 10;
+  }
+
+  // 10. Health-sensitive Pillar 4 & 5 strict disclaimer enforcement
+  if (input.healthSensitive) {
+    const hasDisclaimerMarker = DISCLAIMER_PRESENCE_MARKERS.some((m) =>
+      normRaw.includes(normalizeForYmylMatch(m))
+    );
+    if (!hasDisclaimerMarker) {
+      blockers.push({
+        code: 'HEALTH_SENSITIVE_NO_DISCLAIMER',
+        label: 'Bài thuộc nhóm sức khỏe nhạy cảm (Trụ cột 4–5) thiếu lưu ý y khoa',
+        detail: 'Bắt buộc nhắc rõ vai trò tham vấn bác sĩ và dấu hiệu cờ đỏ trước khi xuất bản.',
+      });
+      score -= 20;
+    }
+  }
+
+  // 11. Spec 13 Magazine Depth Check (Counterpoint & Story/Experiment blocks)
+  const hasCounterpoint =
+    /:::counterpoint|cl-counterpoint|phản biện|tuy nhiên|cảnh báo|chưa phù hợp/i.test(markdown);
+  const hasStoryOrExperiment =
+    /:::story|:::experiment|cl-story|cl-experiment|thử nghiệm|tình huống/i.test(markdown);
+  if (countVietnameseWords(markdown) >= 120) {
+    if (!hasCounterpoint) {
+      warnings.push({
+        code: 'MISSING_COUNTERPOINT',
+        label: 'Chưa có góc nhìn phản biện công tâm (:::counterpoint)',
+        detail: 'Nên bổ sung 1 khối phản biện công tâm nêu rõ ai chưa phù hợp hoặc giới hạn của phương pháp.',
+      });
+      score -= 6;
+    } else {
+      passes.push({
+        code: 'COUNTERPOINT_OK',
+        label: 'Có góc nhìn phản biện công tâm',
+        detail: 'Tăng độ tin cậy biên tập và tránh giọng điệu thiên lệch.',
+      });
+    }
+
+    if (!hasStoryOrExperiment) {
+      warnings.push({
+        code: 'MISSING_STORY_OR_EXPERIMENT',
+        label: 'Nên bổ sung tình huống đời thực (:::story) hoặc thử nghiệm 3–7 ngày (:::experiment)',
+        detail: 'Giúp độc giả kết nối trực tiếp với đời sống và tự kiểm chứng an toàn.',
+      });
+      score -= 5;
+    } else {
+      passes.push({
+        code: 'STORY_EXPERIMENT_OK',
+        label: 'Có tình huống đời thực / thử nghiệm 3–7 ngày',
+        detail: 'Đạt chuẩn cấu trúc tạp chí thuyết phục 10 khối của chualanh.net.',
+      });
+    }
   }
 
   return {

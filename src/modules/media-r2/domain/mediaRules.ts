@@ -139,3 +139,17 @@ export function isValidR2ObjectKey(objectKey: string): boolean {
 export function buildR2PublicUrl(objectKey: string): string {
   return `/api/files/${objectKey}`;
 }
+
+/**
+ * Computes lowercase SHA-256 hex digest using standard Web Crypto API
+ * (works identically in Cloudflare Workers and Node.js 20+).
+ */
+export async function computeSha256Hex(bytes: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const digest = await crypto.subtle.digest('SHA-256', copy.buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+

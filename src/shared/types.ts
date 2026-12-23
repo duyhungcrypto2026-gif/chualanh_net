@@ -100,6 +100,7 @@ export interface Article {
   cover_image_url?: string | null;
   cta_slug?: string | null;
   ymyl_verified: boolean;
+  health_sensitive?: boolean;
   published_at: string;
   updated_at?: string;
   reviewed_by_note?: string | null;
@@ -214,9 +215,27 @@ export interface AiEditorialJob {
   };
   generated_article_id?: string | null;
   error_message?: string | null;
+  wave?: number;
+  batch?: number;
+  health_sensitive?: boolean;
+  high_toxicity_locked?: boolean;
+  primary_diagram_slug?: string | null;
+  target_cta_slug?: string | null;
+  planned_cover_key?: string | null;
+  planned_inline_key?: string | null;
   created_at: string;
   updated_at: string;
   step_logs: AiJobStepLog[];
+}
+
+export interface MediaUsageLog {
+  id: string;
+  asset_id: string;
+  r2_key: string;
+  entity_type: string;
+  entity_id: string;
+  role: 'cover' | 'inline' | 'diagram';
+  created_at: string;
 }
 
 export interface R2MediaAsset {
@@ -228,6 +247,11 @@ export interface R2MediaAsset {
   size_bytes: number;
   alt_text: string;
   caption?: string;
+  content_hash?: string | null;
+  width?: number | null;
+  height?: number | null;
+  usage_count?: number;
+  used_as_cover_by?: string[];
   uploaded_at: string;
 }
 
