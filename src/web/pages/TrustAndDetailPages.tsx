@@ -107,6 +107,13 @@ export function TrustPageView({
             'Khi người đọc chủ động bấm vào liên kết gợi ý /go/..., hệ thống chỉ ghi nhận mã CTA, nhóm thiết bị (di động/máy tính) và đường dẫn trang giới thiệu (không lưu truy vấn cá nhân hay địa chỉ IP). Bản ghi cũ hơn 180 ngày được dọn dẹp tự động.',
           ],
         },
+        {
+          heading: 'Quảng cáo Google AdSense & quản lý cookie bên thứ ba',
+          paragraphs: [
+            'Để duy trì chi phí vận hành thư viện miễn phí, chualanh.net có thể hiển thị quảng cáo tự động thông qua Google AdSense trên các trang nội dung công khai. Google và các đối tác quảng cáo có thể sử dụng cookie để phân phối quảng cáo phù hợp dựa trên lịch sử truy cập của bạn.',
+            'Bạn luôn có thể tắt cá nhân hóa quảng cáo tại phần Cài đặt Quảng cáo của Google (adssettings.google.com) hoặc quản lý cookie trực tiếp trong trình duyệt. Quảng cáo không được hiển thị trên trang quản trị (/admin) và các khung nhúng (/embed).',
+          ],
+        },
       ],
     },
     '/mien-tru-trach-nhiem': {

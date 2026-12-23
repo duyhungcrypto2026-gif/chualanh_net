@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   buildSchemaJsonLd,
   buildSeoHeadAppendHtml,
+  generateAdsTxt,
   generateLlmsFullDigest,
   generateLlmsTxt,
   generateRobotsTxt,
   generateSitemapXml,
+  GOOGLE_ADSENSE_CLIENT_ID,
   injectSeoIntoHtml,
   LEGACY_ROUTE_REDIRECTS,
   resolveSeoForRoute,
@@ -126,6 +128,7 @@ describe('SEO & GEO Generators (/llms.txt, JSON-LD, sitemap.xml, robots.txt, 404
     const robots = generateRobotsTxt('https://chualanh.net');
     const sitemap = generateSitemapXml('https://chualanh.net', seed.seoMeta, seed);
 
+    expect(robots).toContain('User-agent: Mediapartners-Google');
     expect(robots).toContain('User-agent: PerplexityBot');
     expect(robots).toContain('User-agent: OAI-SearchBot');
     expect(robots).toContain('Disallow: /admin/');
@@ -134,5 +137,29 @@ describe('SEO & GEO Generators (/llms.txt, JSON-LD, sitemap.xml, robots.txt, 404
     expect(sitemap).toContain('<loc>https://chualanh.net/gioi-thieu</loc>');
     expect(sitemap).toContain('<loc>https://chualanh.net/quy-trinh-bien-tap</loc>');
     expect(sitemap).not.toContain('/admin');
+  });
+
+  it('integrates Google AdSense cleanly: valid ads.txt, active on public SEO routes, stripped on noindex routes', () => {
+    const seed = createInitialSeedState();
+    const adsTxt = generateAdsTxt();
+    expect(adsTxt.trim()).toBe('google.com, pub-3870700037968322, DIRECT, f08c47fec0942fa0');
+
+    const baseHtml = `<!doctype html><html><head><title>Default</title><meta name="description" content="x" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><meta property="og:type" content="website" /><meta name="google-adsense-account" content="${GOOGLE_ADSENSE_CLIENT_ID}" /><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${GOOGLE_ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script></head><body></body></html>`;
+
+    const publicResolved = resolveSeoForRoute('https://chualanh.net', '/thuc-pham', seed);
+    const publicHtml = injectSeoIntoHtml(baseHtml, 'https://chualanh.net', publicResolved);
+    expect(publicHtml).toContain(
+      `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${GOOGLE_ADSENSE_CLIENT_ID}`
+    );
+    expect(publicHtml).toContain(`name="google-adsense-account" content="${GOOGLE_ADSENSE_CLIENT_ID}"`);
+
+    const adminResolved = resolveSeoForRoute('https://chualanh.net', '/admin/articles', seed);
+    const adminHtml = injectSeoIntoHtml(baseHtml, 'https://chualanh.net', adminResolved);
+    expect(adminHtml).not.toContain('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
+    expect(adminHtml).toContain('<meta name="robots" content="noindex, nofollow" />');
+
+    const notFoundResolved = resolveSeoForRoute('https://chualanh.net', '/khong-ton-tai', seed);
+    const notFoundHtml = injectSeoIntoHtml(baseHtml, 'https://chualanh.net', notFoundResolved);
+    expect(notFoundHtml).not.toContain('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
   });
 });

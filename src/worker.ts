@@ -19,6 +19,7 @@ import {
 import {
   buildSeoHeadAppendHtml,
   DEFAULT_STABLE_LASTMOD,
+  generateAdsTxt,
   generateEmbedScriptJs,
   generateLlmsFullDigest,
   generateLlmsTxt,
@@ -775,6 +776,16 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
       generateRobotsTxt(url.origin)
     );
     return textResponse(data, 'text/plain; charset=utf-8');
+  }
+
+  if (pathname === '/ads.txt') {
+    return new Response(generateAdsTxt(), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=86400',
+      },
+    });
   }
 
   if (pathname === '/sitemap.xml') {
@@ -2354,7 +2365,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
     const resolved = resolveSeoForRoute(url.origin, pathname, snapshot);
     const appendHtml = buildSeoHeadAppendHtml(url.origin, resolved);
 
-    const rewritten = new HTMLRewriter()
+    const rewriter = new HTMLRewriter()
       .on('title', {
         element(el) {
           el.setInnerContent(resolved.meta.meta_title);
@@ -2384,8 +2395,17 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         element(el) {
           el.append(appendHtml, { html: true });
         },
-      })
-      .transform(spaResponse);
+      });
+
+    if (resolved.noindex) {
+      rewriter.on('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]', {
+        element(el) {
+          el.remove();
+        },
+      });
+    }
+
+    const rewritten = rewriter.transform(spaResponse);
 
     const headers = new Headers(rewritten.headers);
     if (resolved.noindex) {

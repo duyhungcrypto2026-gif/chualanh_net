@@ -9,6 +9,12 @@ import type {
 import { YMYL_GLOBAL_DISCLAIMER } from '../../../shared/ymyl';
 
 export const DEFAULT_STABLE_LASTMOD = '2026-12-20T00:00:00Z';
+export const GOOGLE_ADSENSE_CLIENT_ID = 'ca-pub-3870700037968322';
+export const GOOGLE_ADSENSE_PUB_ID = 'pub-3870700037968322';
+
+export function generateAdsTxt(): string {
+  return `google.com, ${GOOGLE_ADSENSE_PUB_ID}, DIRECT, f08c47fec0942fa0\n`;
+}
 
 export interface SeoCatalogSnapshot {
   articles: Article[];
@@ -97,6 +103,12 @@ export function generateRobotsTxt(origin: string): string {
     'Disallow: /go/',
     '',
     'User-agent: Googlebot',
+    'Allow: /',
+    'Disallow: /admin',
+    'Disallow: /api/',
+    'Disallow: /go/',
+    '',
+    'User-agent: Mediapartners-Google',
     'Allow: /',
     'Disallow: /admin',
     'Disallow: /api/',
@@ -925,6 +937,15 @@ export function injectSeoIntoHtml(
       /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
       `<meta property="og:type" content="${resolved.ogType}" />`
     );
+
+  // Google AdSense Policy Compliance: never run Auto Ads on noindex/non-content screens
+  // (/admin/*, /embed/*, or HTTP 404), while keeping it intact on every indexable public page.
+  if (resolved.noindex) {
+    out = out.replace(
+      /\s*<script[^>]*src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^"]*"[^>]*><\/script>/gi,
+      ''
+    );
+  }
 
   out = out.replace('</head>', `    ${injectedHeadTags}\n  </head>`);
   return out;

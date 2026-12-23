@@ -17,6 +17,7 @@ import {
   resolveSafeHerbCtaSlug,
 } from './src/shared/ymyl.ts';
 import {
+  generateAdsTxt,
   generateEmbedScriptJs,
   generateLlmsFullDigest,
   generateLlmsTxt,
@@ -312,6 +313,13 @@ async function bootstrap(): Promise<void> {
     const body = cached ?? generateRobotsTxt(getRequestOrigin(req));
     if (!cached) kvSet('seo:robots', body, 43200);
     res.type('text/plain; charset=utf-8').send(body);
+  });
+
+  app.get('/ads.txt', (_req, res) => {
+    res
+      .setHeader('Cache-Control', 'public, max-age=86400')
+      .type('text/plain; charset=utf-8')
+      .send(generateAdsTxt());
   });
 
   app.get('/sitemap.xml', (req, res) => {
