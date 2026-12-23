@@ -27,6 +27,8 @@ import {
   resolveSeoForRoute,
 } from './src/modules/seo-geo/domain/generators.ts';
 import { computeWeakEtag, matchesIfNoneMatch } from './src/shared/edgeCache.ts';
+import { stripSafeDisclaimers } from './src/shared/articleAudit.ts';
+import { isSafeSvgMarkup, sanitizeSvgMarkup } from './src/shared/diagramShortcode.ts';
 import { searchInMemoryCatalog } from './src/modules/search-fts/domain/searchEngine.ts';
 import {
   runGroundedAiEditorialPipeline,
@@ -659,7 +661,9 @@ async function bootstrap(): Promise<void> {
     }
 
     const ymyl = auditYmylContent(
-      `${body.title} ${body.excerpt || ''} ${body.geo_direct_answer || ''} ${body.content_markdown}`
+      stripSafeDisclaimers(
+        `${body.title} ${body.excerpt || ''} ${body.geo_direct_answer || ''} ${body.content_markdown}`
+      )
     );
     if (!ymyl.passed) {
       res.status(422).json({ error: ymyl.notes, flaggedTerms: ymyl.flaggedTerms });
@@ -737,7 +741,9 @@ async function bootstrap(): Promise<void> {
     };
 
     const ymyl = auditYmylContent(
-      `${merged.title} ${merged.excerpt} ${merged.geo_direct_answer} ${merged.content_markdown}`
+      stripSafeDisclaimers(
+        `${merged.title} ${merged.excerpt} ${merged.geo_direct_answer} ${merged.content_markdown}`
+      )
     );
     if (!ymyl.passed) {
       res.status(422).json({ error: ymyl.notes, flaggedTerms: ymyl.flaggedTerms });
@@ -1044,8 +1050,8 @@ async function bootstrap(): Promise<void> {
       res.status(400).json({ error: 'Vui lòng nhập tiêu đề và mã SVG hợp lệ cho sơ đồ.' });
       return;
     }
-    if (!body.svg_content.trim().startsWith('<svg') || /<script|on\w+\s*=/i.test(body.svg_content)) {
-      res.status(400).json({ error: 'Mã SVG không hợp lệ hoặc chứa kịch bản không an toàn.' });
+    if (!isSafeSvgMarkup(body.svg_content)) {
+      res.status(400).json({ error: 'Mã SVG không hợp lệ hoặc chứa thẻ/thuộc tính không an toàn.' });
       return;
     }
     const created: DiagramItem = {
@@ -1053,7 +1059,7 @@ async function bootstrap(): Promise<void> {
       slug: body.slug?.trim() || slugifyVietnamese(body.title),
       title: body.title.trim(),
       caption: body.caption?.trim() || body.title.trim(),
-      svg_content: body.svg_content.trim(),
+      svg_content: sanitizeSvgMarkup(body.svg_content),
       pillar_slug: body.pillar_slug?.trim() || 'thuc-duong-hien-dai',
       updated_at: new Date().toISOString(),
     };
@@ -1071,8 +1077,8 @@ async function bootstrap(): Promise<void> {
     }
     const current = db.diagrams[idx];
     const body = req.body as Partial<DiagramItem>;
-    if (body.svg_content && (!body.svg_content.trim().startsWith('<svg') || /<script|on\w+\s*=/i.test(body.svg_content))) {
-      res.status(400).json({ error: 'Mã SVG không hợp lệ hoặc chứa kịch bản không an toàn.' });
+    if (body.svg_content && !isSafeSvgMarkup(body.svg_content)) {
+      res.status(400).json({ error: 'Mã SVG không hợp lệ hoặc chứa thẻ/thuộc tính không an toàn.' });
       return;
     }
     db.diagrams[idx] = {
@@ -1081,7 +1087,7 @@ async function bootstrap(): Promise<void> {
       title: body.title?.trim() || current.title,
       slug: body.slug?.trim() || current.slug,
       caption: body.caption?.trim() || current.caption,
-      svg_content: body.svg_content?.trim() || current.svg_content,
+      svg_content: body.svg_content ? sanitizeSvgMarkup(body.svg_content) : current.svg_content,
       updated_at: new Date().toISOString(),
     };
     kvPurge(['diagrams:']);

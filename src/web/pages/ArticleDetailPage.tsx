@@ -19,7 +19,7 @@ import type {
   GlossaryTerm,
   SeoGeoMetadata,
 } from '../../shared/types';
-import { parseDiagramShortcodes } from '../../shared/diagramShortcode';
+import { parseDiagramShortcodes, sanitizeSvgMarkup } from '../../shared/diagramShortcode';
 import { apiClient } from '../services/api';
 import { useReaderPrefs, useReadingProgress } from '../hooks/useReaderPrefs';
 import {
@@ -189,7 +189,7 @@ function SafeMarkdownContent({
                   onClick={() =>
                     onOpenLightbox({
                       type: 'svg',
-                      svgHtml: found.svg_content || '',
+                      svgHtml: sanitizeSvgMarkup(found.svg_content),
                       title: found.title,
                       caption,
                     })
@@ -202,7 +202,7 @@ function SafeMarkdownContent({
               </div>
               <div
                 className="w-full overflow-hidden rounded-xl [&_svg]:w-full [&_svg]:h-auto"
-                dangerouslySetInnerHTML={{ __html: found.svg_content || '' }}
+                dangerouslySetInnerHTML={{ __html: sanitizeSvgMarkup(found.svg_content) }}
               />
               {caption && (
                 <figcaption className="text-xs leading-relaxed text-[#57534A] text-center">

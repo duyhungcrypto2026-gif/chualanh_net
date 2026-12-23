@@ -14,8 +14,16 @@ export const DEFAULT_FORBIDDEN_CLAIMS: readonly string[] = [
   'ngưng thuốc bác sĩ kê đơn',
   'lương trùng hưng',
   'trần ngọc tài',
+  'nguyễn công hầu',
   'công hầu',
+  'duy vo',
+  'duy võ',
+  'võ quốc duy',
   'clb100',
+  '@clb100',
+  '@quocduy2401',
+  'tiến khang',
+  'phúc thọ',
 ];
 
 export const YMYL_GLOBAL_DISCLAIMER =

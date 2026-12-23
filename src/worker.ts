@@ -29,6 +29,8 @@ import {
   type SeoCatalogSnapshot,
 } from './modules/seo-geo/domain/generators';
 import { computeWeakEtag, matchesIfNoneMatch } from './shared/edgeCache';
+import { stripSafeDisclaimers } from './shared/articleAudit';
+import { isSafeSvgMarkup, sanitizeSvgMarkup } from './shared/diagramShortcode';
 import { createInitialSeedState } from './data/seedData';
 import {
   callGeminiRestForDraft,
@@ -1385,7 +1387,9 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         return jsonResponse({ error: 'Vui lòng nhập đầy đủ tiêu đề và nội dung bài viết.' }, 400, cors);
       }
       const ymyl = auditYmylContent(
-        `${body.title} ${body.excerpt || ''} ${body.geo_direct_answer || ''} ${body.content_markdown}`
+        stripSafeDisclaimers(
+          `${body.title} ${body.excerpt || ''} ${body.geo_direct_answer || ''} ${body.content_markdown}`
+        )
       );
       if (!ymyl.passed) {
         return jsonResponse({ error: ymyl.notes, flaggedTerms: ymyl.flaggedTerms }, 422, cors);
@@ -1448,7 +1452,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         ? JSON.stringify(body.micro_habit_swap)
         : String(existing.micro_habit_swap_json || '{}');
 
-      const ymyl = auditYmylContent(`${title} ${excerpt} ${geo} ${md}`);
+      const ymyl = auditYmylContent(stripSafeDisclaimers(`${title} ${excerpt} ${geo} ${md}`));
       if (!ymyl.passed) {
         return jsonResponse({ error: ymyl.notes, flaggedTerms: ymyl.flaggedTerms }, 422, cors);
       }
@@ -2191,11 +2195,12 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
       if (!body.title?.trim() || !body.svg_content?.trim()) {
         return jsonResponse({ error: 'Vui lòng nhập tiêu đề và mã SVG.' }, 400, cors);
       }
-      if (!body.svg_content.trim().startsWith('<svg') || /<script|on\w+\s*=/i.test(body.svg_content)) {
-        return jsonResponse({ error: 'Mã SVG không hợp lệ hoặc chứa kịch bản không an toàn.' }, 400, cors);
+      if (!isSafeSvgMarkup(body.svg_content)) {
+        return jsonResponse({ error: 'Mã SVG không hợp lệ hoặc chứa thẻ/thuộc tính không an toàn.' }, 400, cors);
       }
       const id = `diag-${crypto.randomUUID().slice(0, 8)}`;
       const slug = body.slug?.trim() || slugifyVietnamese(body.title);
+      const safeSvg = sanitizeSvgMarkup(body.svg_content);
       await env.DB.prepare(
         `INSERT INTO diagrams (id, slug, title, caption, svg_content, pillar_slug, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
@@ -2205,7 +2210,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
           slug,
           body.title.trim(),
           body.caption?.trim() || body.title.trim(),
-          body.svg_content.trim(),
+          safeSvg,
           body.pillar_slug?.trim() || 'thuc-duong-hien-dai'
         )
         .run();
@@ -2218,7 +2223,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
             slug,
             title: body.title.trim(),
             caption: body.caption?.trim() || body.title.trim(),
-            svg_content: body.svg_content.trim(),
+            svg_content: safeSvg,
             pillar_slug: body.pillar_slug?.trim() || 'thuc-duong-hien-dai',
             updated_at: new Date().toISOString(),
           },
@@ -2231,8 +2236,8 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
     if (pathname.startsWith('/api/admin/diagrams/') && request.method === 'PUT') {
       const id = decodeURIComponent(pathname.slice('/api/admin/diagrams/'.length));
       const body = (await request.json()) as Partial<DiagramItem>;
-      if (body.svg_content && (!body.svg_content.trim().startsWith('<svg') || /<script|on\w+\s*=/i.test(body.svg_content))) {
-        return jsonResponse({ error: 'Mã SVG không hợp lệ hoặc chứa kịch bản không an toàn.' }, 400, cors);
+      if (body.svg_content && !isSafeSvgMarkup(body.svg_content)) {
+        return jsonResponse({ error: 'Mã SVG không hợp lệ hoặc chứa thẻ/thuộc tính không an toàn.' }, 400, cors);
       }
       await env.DB.prepare(
         `UPDATE diagrams SET title = COALESCE(?, title), slug = COALESCE(?, slug), caption = COALESCE(?, caption), svg_content = COALESCE(?, svg_content), pillar_slug = COALESCE(?, pillar_slug), updated_at = datetime('now') WHERE id = ?`
@@ -2241,7 +2246,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
           body.title?.trim() || null,
           body.slug?.trim() || null,
           body.caption?.trim() || null,
-          body.svg_content?.trim() || null,
+          body.svg_content ? sanitizeSvgMarkup(body.svg_content) : null,
           body.pillar_slug?.trim() || null,
           id
         )

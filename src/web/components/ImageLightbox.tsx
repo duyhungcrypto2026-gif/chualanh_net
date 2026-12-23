@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { sanitizeSvgMarkup } from '../../shared/diagramShortcode';
 
 export type LightboxContent =
   | { type: 'image'; src: string; alt: string; caption?: string }
@@ -59,7 +60,7 @@ export function ImageLightbox({
           ) : (
             <div
               className="w-full max-w-3xl [&_svg]:w-full [&_svg]:h-auto"
-              dangerouslySetInnerHTML={{ __html: content.svgHtml }}
+              dangerouslySetInnerHTML={{ __html: sanitizeSvgMarkup(content.svgHtml) }}
             />
           )}
           {content.caption && (

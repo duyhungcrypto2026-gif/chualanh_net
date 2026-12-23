@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BookMarked, Check, Copy, Layers, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import type { DiagramItem, GlossaryTerm } from '../../../shared/types';
+import { sanitizeSvgMarkup } from '../../../shared/diagramShortcode';
 import { apiClient, ApiUnauthorizedError } from '../../services/api';
 
 const SAMPLE_SVG = `<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ minh họa">
@@ -434,7 +435,7 @@ export function AdminGlossaryDiagramsPanel({
                   </div>
                   <div
                     className="w-full rounded-lg overflow-hidden border border-[#E2DDD2] [&_svg]:w-full [&_svg]:h-auto"
-                    dangerouslySetInnerHTML={{ __html: diag.svg_content || '' }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeSvgMarkup(diag.svg_content) }}
                   />
                   <p className="text-xs text-[#57534A]">{diag.caption}</p>
                 </div>

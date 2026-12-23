@@ -227,6 +227,49 @@ export function auditArticleDraft(input: ArticleAuditInput): ArticleAuditReport 
     }
   }
 
+  // 8. AI Cliché overuse check (sync with worker/domain/articleAudit.ts)
+  const aiClichePatterns = [
+    /trong cuộc sống hiện đại ngày nay/gi,
+    /sức khỏe là vốn quý nhất của con người/gi,
+    /không thể phủ nhận rằng/gi,
+    /hy vọng bài viết trên đã mang lại/gi,
+    /tóm lại,\s*việc/gi,
+  ];
+  let clicheCount = 0;
+  for (const pattern of aiClichePatterns) {
+    const matches = combinedRaw.match(pattern);
+    if (matches) clicheCount += matches.length;
+  }
+  if (clicheCount >= 2) {
+    blockers.push({
+      code: 'AI_CLICHE_OVERUSE',
+      label: `Phát hiện ${clicheCount} cụm từ sáo rỗng kiểu văn mẫu AI`,
+      detail: 'Hãy viết lại bằng tình huống đời thực và trải nghiệm bếp ăn tự nhiên.',
+    });
+    score -= 15;
+  } else if (clicheCount === 1) {
+    warnings.push({
+      code: 'AI_CLICHE_SINGLE',
+      label: 'Phát hiện 1 cụm từ mang sắc thái văn mẫu AI',
+      detail: 'Nên diễn đạt tự nhiên và cụ thể hơn để giữ giọng văn biên tập độc lập.',
+    });
+    score -= 4;
+  }
+
+  // 9. Unverified citation risk check
+  const mentionsStudy = /nghiên cứu\s+(năm\s+\d{4}|của\s+đại học|lâm sàng)/i.test(combinedRaw);
+  const hasInlineCitation = /https?:\/\/|doi\.org|pubmed|tga\.gov\.au|who\.int|nguồn tham khảo/i.test(
+    combinedRaw
+  );
+  if (mentionsStudy && !hasInlineCitation) {
+    warnings.push({
+      code: 'UNVERIFIED_CITATION_RISK',
+      label: 'Nhắc tới nghiên cứu học thuật nhưng chưa gắn nguồn đối chiếu',
+      detail: 'Cần bổ sung nguồn tham khảo xác thực (references_json hoặc liên kết tổ chức y khoa) để chống bịa nguồn.',
+    });
+    score -= 10;
+  }
+
   return {
     score: Math.max(0, Math.min(100, score)),
     ymylPassed: ymylRes.passed,

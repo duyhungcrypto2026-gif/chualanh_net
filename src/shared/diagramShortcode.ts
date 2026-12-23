@@ -43,6 +43,44 @@ export function parseDiagramShortcodes(content: string): ParsedDiagramShortcode[
   return matches;
 }
 
+const DANGEROUS_SVG_TAG_BLOCK =
+  /<\/?(?:script|foreignobject|iframe|object|embed|meta|link|base|applet|audio|video|form|input|button)\b[^>]*>/gi;
+const DANGEROUS_SVG_PAIRED_TAG =
+  /<(script|foreignobject|iframe|object|embed|style)\b[\s\S]*?<\/\1>/gi;
+const DANGEROUS_SVG_CHECK =
+  /<\s*(?:script|foreignobject|iframe|object|embed|meta|link|base|applet)\b|\bon[a-z]+\s*=|(?:javascript|vbscript)\s*:|data\s*:\s*text\/html/i;
+
+/**
+ * Validates that user/admin-provided SVG starts with <svg, ends with </svg>,
+ * and contains no active scripting, foreignObject HTML injection, or unsafe URI schemes.
+ */
+export function isSafeSvgMarkup(raw: string): boolean {
+  const trimmed = (raw || '').trim();
+  if (!trimmed.startsWith('<svg') || !trimmed.endsWith('</svg>')) return false;
+  if (DANGEROUS_SVG_CHECK.test(trimmed)) return false;
+  // Disallow external/data URIs in href/xlink:href (allow only local #fragment refs)
+  const hrefMatches = trimmed.matchAll(/(?:xlink:)?href\s*=\s*["']([^"']*)["']/gi);
+  for (const m of hrefMatches) {
+    const val = (m[1] || '').trim();
+    if (val && !val.startsWith('#')) return false;
+  }
+  return true;
+}
+
+/**
+ * Defense-in-depth sanitizer for rendering inline SVG diagrams safely.
+ */
+export function sanitizeSvgMarkup(raw: string | null | undefined): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed.startsWith('<svg')) return '';
+  return trimmed
+    .replace(DANGEROUS_SVG_PAIRED_TAG, '')
+    .replace(DANGEROUS_SVG_TAG_BLOCK, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s(?:xlink:)?href\s*=\s*(?:"(?!#)[^"]*"|'(?!#)[^']*')/gi, '')
+    .replace(/(?:javascript|vbscript)\s*:/gi, '');
+}
+
 /**
  * Expands `[diagram slug="..." caption="..." format="svg|png"]` into clean semantic HTML `<figure>`
  * usable both in SSR HTMLRewriter and client-side rendering.
@@ -65,11 +103,12 @@ export function expandDiagramShortcodesToHtml(content: string, diagrams: Diagram
     const caption = attrs.caption || diagram.caption || diagram.title;
     const safeTitle = escapeAttr(diagram.title);
     const safeCaption = escapeAttr(caption);
+    const safeSvg = diagram.svg_content ? sanitizeSvgMarkup(diagram.svg_content) : '';
     const bodyHtml =
       attrs.format === 'png' && diagram.image_url
         ? `<img src="${escapeAttr(diagram.image_url)}" alt="${safeTitle}" loading="lazy" />`
-        : diagram.svg_content
-          ? `<div class="chualanh-diagram-svg">${diagram.svg_content}</div>`
+        : safeSvg
+          ? `<div class="chualanh-diagram-svg">${safeSvg}</div>`
           : diagram.image_url
             ? `<img src="${escapeAttr(diagram.image_url)}" alt="${safeTitle}" loading="lazy" />`
             : '';
