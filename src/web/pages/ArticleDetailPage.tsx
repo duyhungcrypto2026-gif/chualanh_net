@@ -106,14 +106,59 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function renderInlineBold(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+function renderInlineMarkdown(
+  text: string,
+  onNavigate?: (path: string) => void
+): React.ReactNode {
+  const tokenRegex = /(\[[^\]]+\]\((?:\/[^)\s]*|https:\/\/[^)\s]+)\)|\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
+  const parts = text.split(tokenRegex);
   return parts.map((part, idx) => {
+    const linkMatch = /^\[([^\]]+)\]\(((?:\/[^)\s]*|https:\/\/[^)\s]+))\)$/.exec(part);
+    if (linkMatch) {
+      const label = linkMatch[1];
+      const href = linkMatch[2];
+      const isInternal = href.startsWith('/');
+      if (isInternal) {
+        return (
+          <a
+            key={idx}
+            href={href}
+            onClick={(e) => {
+              if (onNavigate && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                e.preventDefault();
+                onNavigate(href);
+              }
+            }}
+            className="font-medium text-[#1A4731] underline decoration-[#1A4731]/40 underline-offset-2 hover:decoration-[#1A4731]"
+          >
+            {label}
+          </a>
+        );
+      }
+      return (
+        <a
+          key={idx}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[#1A4731] underline decoration-[#1A4731]/40 underline-offset-2 hover:decoration-[#1A4731]"
+        >
+          {label}
+        </a>
+      );
+    }
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
         <strong key={idx} className="font-semibold text-[#1C1B18]">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return (
+        <em key={idx} className="italic">
+          {part.slice(1, -1)}
+        </em>
       );
     }
     return <React.Fragment key={idx}>{part}</React.Fragment>;
@@ -124,10 +169,12 @@ function SafeMarkdownContent({
   markdown,
   diagrams,
   onOpenLightbox,
+  onNavigate,
 }: {
   markdown: string;
   diagrams: DiagramItem[];
   onOpenLightbox: (item: LightboxContent) => void;
+  onNavigate?: (path: string) => void;
 }) {
   const diagramMap = useMemo(() => {
     const map = new Map<string, DiagramItem>();
@@ -187,7 +234,7 @@ function SafeMarkdownContent({
             experiment: 'Thử nghiệm nhỏ 3–7 ngày',
           };
           const label = fenceMatch[2].trim() || defaultLabels[kind];
-          const bodyParagraphs = fenceMatch[3]
+          const bodyParts = fenceMatch[3]
             .trim()
             .split(/\n{2,}/)
             .map((p) => p.trim())
@@ -202,9 +249,42 @@ function SafeMarkdownContent({
             >
               <p className="cl-block-label">{label}</p>
               <div className="space-y-3 text-[#1C1B18]">
-                {bodyParagraphs.map((para, pi) => (
-                  <p key={pi}>{renderInlineBold(para)}</p>
-                ))}
+                {bodyParts.map((part, pi) => {
+                  const subLines = part.split('\n').map((l) => l.trim()).filter(Boolean);
+                  const isBulletList =
+                    subLines.length > 0 && subLines.every((l) => l.startsWith('- '));
+                  if (isBulletList) {
+                    return (
+                      <ul key={pi} className="list-disc pl-5 space-y-2">
+                        {subLines.map((item, ii) => (
+                          <li key={ii}>
+                            {renderInlineMarkdown(item.replace(/^- /, ''), onNavigate)}
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  }
+                  // Handle mixed intro line followed by bullet lines inside a single block
+                  if (subLines.some((l) => l.startsWith('- '))) {
+                    const introLines = subLines.filter((l) => !l.startsWith('- '));
+                    const bulletLines = subLines.filter((l) => l.startsWith('- '));
+                    return (
+                      <div key={pi} className="space-y-2">
+                        {introLines.map((line, li) => (
+                          <p key={`i-${li}`}>{renderInlineMarkdown(line, onNavigate)}</p>
+                        ))}
+                        <ul className="list-disc pl-5 space-y-2">
+                          {bulletLines.map((item, ii) => (
+                            <li key={`b-${ii}`}>
+                              {renderInlineMarkdown(item.replace(/^- /, ''), onNavigate)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  }
+                  return <p key={pi}>{renderInlineMarkdown(part, onNavigate)}</p>;
+                })}
               </div>
             </aside>
           );
@@ -322,7 +402,7 @@ function SafeMarkdownContent({
                           data-label={header}
                           className="px-4 py-3 text-sm text-[#1C1B18] align-top"
                         >
-                          {renderInlineBold(row[ci] || '—')}
+                          {renderInlineMarkdown(row[ci] || '—', onNavigate)}
                         </td>
                       ))}
                     </tr>
@@ -334,6 +414,43 @@ function SafeMarkdownContent({
         }
 
         const lines = block.split('\n');
+        // Blockquotes (including Red Flags / YMYL alert callouts starting with "> ")
+        if (lines.every((l) => l.trim().startsWith('>'))) {
+          const stripped = lines.map((l) => l.trim().replace(/^>\s?/, '')).filter(Boolean);
+          const isRedFlag = /cờ đỏ|red flag|cấp cứu/i.test(stripped.join(' '));
+          const bulletItems = stripped.filter((l) => l.startsWith('- '));
+          const headerLines = stripped.filter((l) => !l.startsWith('- '));
+          return (
+            <blockquote
+              key={index}
+              data-testid={isRedFlag ? 'red-flags-callout' : undefined}
+              className={
+                isRedFlag
+                  ? 'cl-redflag space-y-2.5'
+                  : 'my-6 rounded-xl border border-[#E2DDD2] border-l-4 border-l-[#1A4731] bg-[#F8F6F1] p-5 space-y-2.5'
+              }
+            >
+              {headerLines.map((line, hi) => (
+                <p
+                  key={`h-${hi}`}
+                  className={isRedFlag ? 'text-sm sm:text-[15px] text-[#7A2020]' : 'text-sm sm:text-[15px] text-[#1C1B18]'}
+                >
+                  {renderInlineMarkdown(line, onNavigate)}
+                </p>
+              ))}
+              {bulletItems.length > 0 && (
+                <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-[#1C1B18]">
+                  {bulletItems.map((item, bi) => (
+                    <li key={`b-${bi}`}>
+                      {renderInlineMarkdown(item.replace(/^- /, ''), onNavigate)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </blockquote>
+          );
+        }
+
         if (lines.every((l) => l.trim().startsWith('- ') || /^\d+\.\s/.test(l.trim()))) {
           const ordered = /^\d+\.\s/.test(lines[0].trim());
           const ListTag = ordered ? 'ol' : 'ul';
@@ -344,14 +461,14 @@ function SafeMarkdownContent({
             >
               {lines.map((line, li) => (
                 <li key={li} className="text-[#1C1B18]">
-                  {renderInlineBold(line.trim().replace(/^(- |\d+\.\s)/, ''))}
+                  {renderInlineMarkdown(line.trim().replace(/^(- |\d+\.\s)/, ''), onNavigate)}
                 </li>
               ))}
             </ListTag>
           );
         }
 
-        return <p key={index}>{renderInlineBold(block)}</p>;
+        return <p key={index}>{renderInlineMarkdown(block, onNavigate)}</p>;
       })}
     </div>
   );
@@ -796,6 +913,7 @@ export function ArticleDetailPage({
             markdown={article.content_markdown}
             diagrams={diagrams}
             onOpenLightbox={setLightbox}
+            onNavigate={onNavigate}
           />
         </div>
 

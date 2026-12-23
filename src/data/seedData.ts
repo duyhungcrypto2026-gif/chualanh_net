@@ -26,6 +26,12 @@ import {
   EDITORIAL_TOPICS_36_JOBS,
   EXPANDED_GLOSSARY_V2,
 } from './editorialTopics36';
+import {
+  BATCH1_ARTICLES_01_03,
+  BATCH1_MEDIA_ASSETS_01_03,
+  BATCH1_MEDIA_USAGE_01_03,
+  BATCH1_SEO_META_01_03,
+} from './batch1Articles01to03';
 
 export const EDITORIAL_IMAGES = {
   hero: '/src/assets/images/hero_macrobiotic_table_1797954987266.jpg',
@@ -472,6 +478,11 @@ export function createInitialSeedState(): SeedDatabaseState {
       },
     ],
     articles: [
+      ...BATCH1_ARTICLES_01_03.map((a) => ({
+        ...a,
+        micro_habit_swap: { ...a.micro_habit_swap },
+        source_ku_codes: a.source_ku_codes ? [...a.source_ku_codes] : [],
+      })),
       {
         id: 'art-gao-lut-7-ngay',
         slug: 'bat-dau-thuc-duong-hien-dai-7-ngay-khong-cuc-doan',
@@ -893,6 +904,10 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         is_indexable: true,
         updated_at: '2026-12-20T08:00:00Z',
       },
+      ...BATCH1_SEO_META_01_03.map((s) => ({
+        ...s,
+        faq: s.faq.map((qa) => ({ ...qa })),
+      })),
     ],
     aiPillars: EDITORIAL_PILLARS_5.map((p) => ({ ...p, forbidden_claims: [...p.forbidden_claims] })),
     aiTemplates: EDITORIAL_TEMPLATES_V2.map((t) => ({ ...t })),
@@ -954,8 +969,10 @@ Hạt mơ đắng chứa Amygdalin — khi vào đường tiêu hóa sẽ giải
         height: 675,
         uploaded_at: '2026-12-18T08:15:00Z',
       },
+      ...BATCH1_MEDIA_ASSETS_01_03.map((m) => ({ ...m })),
     ],
     mediaUsageLogs: [
+      ...BATCH1_MEDIA_USAGE_01_03.map((u) => ({ ...u })),
       {
         id: 'usage-001',
         asset_id: 'media-001',

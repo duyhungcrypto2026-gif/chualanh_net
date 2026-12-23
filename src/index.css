@@ -292,6 +292,16 @@ html[data-theme="sepia-night"] abbr.gl:focus-visible {
   color: var(--cl-leaf);
 }
 
+.cl-redflag {
+  background-color: var(--cl-danger-bg);
+  border: 1px solid color-mix(in srgb, var(--cl-danger) 28%, var(--cl-border));
+  border-left: 4px solid var(--cl-danger);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin: 24px 0;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }

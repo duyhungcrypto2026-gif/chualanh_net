@@ -140,9 +140,9 @@ const STRATEGIC_TOPICS_36: StrategicTopicSeed[] = [
     pillar_id: 'pillar-triet-ly',
     wave: 1,
     batch: 1,
-    title: 'Hệ quy chiếu 4 góc nhìn tại chualanh.net: Kết nối Tây y, Đông y, Thực dưỡng và Bếp Việt',
-    slug: 'he-quy-chieu-4-goc-nhin-chualanh',
-    diagram: 'dia-4-goc-nhin',
+    title: 'Thực dưỡng hiện đại khác gì gạo lứt muối mè cực đoan?',
+    slug: 'thuc-duong-hien-dai-khac-gi-gao-lut-muoi-me-cuc-doan',
+    diagram: 'dia-hieu-lam-thuc-duong',
     cta: 'mua-thuc-pham-cau-5',
     healthSensitive: false,
   },
@@ -151,9 +151,9 @@ const STRATEGIC_TOPICS_36: StrategicTopicSeed[] = [
     pillar_id: 'pillar-triet-ly',
     wave: 1,
     batch: 1,
-    title: 'Tháp 4 tầng tự phục hồi: Vì sao giấc ngủ và bữa ăn luôn đứng trước thảo mộc',
-    slug: 'thap-4-tang-tu-phuc-hoi-co-the',
-    diagram: 'dia-thap-tu-phuc-hoi',
+    title: 'Đông y, Tây y và Thực dưỡng: Khi nào cấp cứu, khi nào dưỡng?',
+    slug: 'dong-y-tay-y-va-thuc-duong-khi-nao-cap-cuu-khi-nao-duong',
+    diagram: 'dia-ranh-gioi-co-do',
     cta: 'mua-thuc-pham-cau-5',
     healthSensitive: false,
   },
@@ -162,9 +162,9 @@ const STRATEGIC_TOPICS_36: StrategicTopicSeed[] = [
     pillar_id: 'pillar-triet-ly',
     wave: 1,
     batch: 1,
-    title: 'Đèn giao thông an toàn YMYL: Khi nào tự điều chỉnh lối sống, khi nào đi khám ngay',
-    slug: 'den-giao-thong-an-toan-ymyl-co-do',
-    diagram: 'dia-ranh-gioi-co-do',
+    title: 'Hiểu đúng Âm–Dương trong căn bếp Việt dưới góc nhìn dinh dưỡng',
+    slug: 'hieu-dung-am-duong-trong-can-bep-viet-duoi-goc-nhin-dinh-duong',
+    diagram: 'dia-quang-pho-am-duong',
     cta: 'mua-thuc-pham-cau-5',
     healthSensitive: false,
   },
@@ -542,22 +542,32 @@ const STRATEGIC_TOPICS_36: StrategicTopicSeed[] = [
   },
 ];
 
+const PUBLISHED_BATCH1_ARTICLE_IDS: Record<number, string> = {
+  1: 'art-01-thuc-duong-hien-dai',
+  2: 'art-02-dong-tay-y-cap-cuu',
+  3: 'art-03-am-duong-can-bep-viet',
+};
+
 export const EDITORIAL_TOPICS_36_JOBS: AiEditorialJob[] = STRATEGIC_TOPICS_36.map((topic) => {
   const pad = String(topic.num).padStart(2, '0');
+  const publishedArticleId = PUBLISHED_BATCH1_ARTICLE_IDS[topic.num] || null;
+  const isPublished = Boolean(publishedArticleId);
   return {
     id: `job-v2-${pad}-${topic.slug.slice(0, 28)}`,
     pillar_id: topic.pillar_id,
     topic_title: topic.title,
     target_slug: topic.slug,
-    status: 'queued',
-    ymyl_check_passed: false,
+    status: isPublished ? 'published' : 'queued',
+    ymyl_check_passed: isPublished,
     ymyl_report: {
       flaggedTerms: [],
-      notes: topic.highToxicityLocked
-        ? `Đợt ${topic.batch} (Wave ${topic.wave}) · ĐỘC TÍNH CAO: Khóa tuyệt đối CTA thương mại, chỉ xuất bản cảnh báo an toàn.`
-        : `Đợt ${topic.batch} (Wave ${topic.wave}) · Chuẩn 10 khối (1.800–2.500 từ) · Sơ đồ: ${topic.diagram}.`,
+      notes: isPublished
+        ? `Đã xuất bản chuẩn 10 khối v2.0 (≥ 1.800 từ, 0 Blocker YMYL, ảnh bìa 1–1 độc nhất) · Sơ đồ: ${topic.diagram}.`
+        : topic.highToxicityLocked
+          ? `Đợt ${topic.batch} (Wave ${topic.wave}) · ĐỘC TÍNH CAO: Khóa tuyệt đối CTA thương mại, chỉ xuất bản cảnh báo an toàn.`
+          : `Đợt ${topic.batch} (Wave ${topic.wave}) · Chuẩn 10 khối (1.800–2.500 từ) · Sơ đồ: ${topic.diagram}.`,
     },
-    generated_article_id: null,
+    generated_article_id: publishedArticleId,
     error_message: null,
     wave: topic.wave,
     batch: topic.batch,
