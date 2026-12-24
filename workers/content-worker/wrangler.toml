@@ -9,7 +9,7 @@ crons = ["0 1 * * *", "0 5 * * *", "0 9 * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "chualanh-db"
-database_id = "37341aeb-1f95-4c6c-93f8-2a710e685619"
+database_id = "77100ca9-8616-423e-9272-84287a7fe0da"
 
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
