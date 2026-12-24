@@ -8,6 +8,7 @@ import {
   ToxicityAlertCard,
   YmylDisclaimerBanner,
 } from '../components/CoreEditorialBlocks';
+import { EvidenceBadge } from '../components/TrustSignals';
 
 type RiskFilter = 'all' | HerbRiskLevel;
 
@@ -147,6 +148,9 @@ export function HerbsPage({
                     </a>
                   </h2>
                   <p className="text-xs font-mono text-[#536058]">{herb.english_name}</p>
+                  <div className="pt-1">
+                    <EvidenceBadge kind="herb" riskLevel={herb.risk_level} />
+                  </div>
                 </div>
 
                 {!isHighRisk && herb.reference_price_vnd > 0 && (

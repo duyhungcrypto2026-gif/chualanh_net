@@ -1186,7 +1186,7 @@ export function AdminMediaR2Panel({
             key={asset.id}
             className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden flex flex-col"
           >
-            <EditorialImage src={asset.public_url} alt={asset.alt_text} aspectClass="aspect-video" />
+            <EditorialImage src={asset.public_url} alt={asset.alt_text} aspectClass="aspect-video" watermarked={false} />
             <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
               <div className="space-y-1">
                 <p className="text-sm font-semibold text-[#1C1B18] line-clamp-1">{asset.alt_text}</p>

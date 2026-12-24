@@ -13,6 +13,7 @@ import {
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import { useScrollDirection } from '../hooks/useReaderPrefs';
 import { PWAInstallButton } from './PwaControls';
+import { TrustPromiseBlock } from './TrustSignals';
 
 export type AppRoute =
   | '/'
@@ -298,6 +299,8 @@ export function SiteFooter({ onNavigate }: { onNavigate: (path: string) => void 
           </div>
         </div>
       </div>
+
+      <TrustPromiseBlock variant="footer" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 border-t border-[#DCE2D7] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#536058]">
         <span>© 2026 Ban Biên Tập chualanh.net. Xuất bản độc lập theo chuẩn minh bạch YMYL.</span>

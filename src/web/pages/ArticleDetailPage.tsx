@@ -29,6 +29,7 @@ import {
   YmylDisclaimerBanner,
 } from '../components/CoreEditorialBlocks';
 import { ImageLightbox, type LightboxContent } from '../components/ImageLightbox';
+import { ArticleNextStepsStrip, EditorialReviewProfile } from '../components/TrustSignals';
 
 interface TocHeading {
   id: string;
@@ -822,19 +823,16 @@ export function ArticleDetailPage({
           </h1>
           <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{article.excerpt}</p>
 
-          {(article.reviewed_by_note ||
-            (article.source_ku_codes && article.source_ku_codes.length > 0)) && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#536058] pt-1">
-              {article.reviewed_by_note && <span>{article.reviewed_by_note}</span>}
-              {article.source_ku_codes && article.source_ku_codes.length > 0 && (
-                <span>
-                  Nguồn nội bộ:{' '}
-                  <strong className="font-medium text-[#1D241F]">
-                    {article.source_ku_codes.join(', ')}
-                  </strong>
-                </span>
-              )}
-            </div>
+          <EditorialReviewProfile
+            title={article.title}
+            slug={article.slug}
+            authorName={article.author_name}
+            reviewedDate={(article.reviewed_at || article.updated_at || article.published_at).slice(0, 10)}
+            sourceKuCodes={article.source_ku_codes}
+            onNavigate={onNavigate}
+          />
+          {article.reviewed_by_note && (
+            <p className="text-xs text-[#536058]">{article.reviewed_by_note}</p>
           )}
         </header>
 
@@ -907,8 +905,8 @@ export function ArticleDetailPage({
               aspectClass="aspect-[16/9]"
               hoverZoom
             />
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1D241F]/75 text-white text-xs font-medium opacity-90 group-hover:opacity-100">
-              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1D241F]/72 text-white text-xs font-medium opacity-90 group-hover:opacity-100 transition-opacity">
+              <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
               <span>Phóng to ảnh</span>
             </span>
           </button>
@@ -951,6 +949,7 @@ export function ArticleDetailPage({
           </section>
         )}
 
+        <ArticleNextStepsStrip onNavigate={onNavigate} />
         <FunnelCtaBox cta={matchedCta} fallbackSlug={article.cta_slug} />
         <YmylDisclaimerBanner />
       </article>

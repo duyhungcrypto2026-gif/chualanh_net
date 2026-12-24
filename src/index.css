@@ -230,6 +230,11 @@ html[data-theme="night"] .sanctuary-card-interactive:hover {
 }
 
 :is(html[data-theme="sepia-night"], html[data-theme="night"])
+  :is(.bg-\[\#F9F4EB\], .bg-\[\#FEF7EA\]) {
+  background-color: var(--cl-warn-bg);
+}
+
+:is(html[data-theme="sepia-night"], html[data-theme="night"])
   :is(.text-\[\#1D241F\], .text-\[\#1C1B18\]) {
   color: var(--ink-primary);
 }
@@ -247,6 +252,11 @@ html[data-theme="night"] .sanctuary-card-interactive:hover {
 :is(html[data-theme="sepia-night"], html[data-theme="night"])
   :is(.text-\[\#9A3434\], .text-\[\#9F2B2B\]) {
   color: var(--accent-danger);
+}
+
+:is(html[data-theme="sepia-night"], html[data-theme="night"])
+  :is(.text-\[\#8A5A2B\], .text-\[\#8C5A2B\]) {
+  color: var(--cl-warn);
 }
 
 :is(html[data-theme="sepia-night"], html[data-theme="night"])
@@ -506,4 +516,10 @@ abbr.gl:focus-visible {
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media print {
+  .botanical-watermark {
+    display: none !important;
+  }
 }

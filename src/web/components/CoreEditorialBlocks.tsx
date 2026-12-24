@@ -18,6 +18,7 @@ export function EditorialImage({
   className = '',
   eager = false,
   hoverZoom = false,
+  watermarked = true,
   sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 640px',
 }: {
   src?: string | null;
@@ -26,6 +27,7 @@ export function EditorialImage({
   className?: string;
   eager?: boolean;
   hoverZoom?: boolean;
+  watermarked?: boolean;
   sizes?: string;
 }) {
   const [failed, setFailed] = useState(false);
@@ -45,7 +47,7 @@ export function EditorialImage({
   const srcSet = buildResponsiveWebpSrcSet(src);
 
   return (
-    <div className={`${aspectClass} ${className} overflow-hidden bg-[#ECEFE9]`}>
+    <div className={`relative ${aspectClass} ${className} overflow-hidden bg-[#ECEFE9]`}>
       <img
         src={src}
         srcSet={srcSet}
@@ -60,6 +62,36 @@ export function EditorialImage({
           hoverZoom ? 'transition-transform duration-500 ease-out group-hover:scale-[1.02]' : ''
         }`}
       />
+      {watermarked && (
+        <span
+          aria-hidden="true"
+          data-testid="botanical-watermark"
+          className="botanical-watermark pointer-events-none select-none print:hidden absolute bottom-3 right-3 sm:bottom-4 sm:right-4 inline-flex items-center gap-1.5 text-[#FCFDFB]/72 drop-shadow-[0_1px_4px_rgba(21,26,23,0.45)]"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="w-3.5 h-3.5 shrink-0"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 18.5C5 11.8 9.6 6.8 17.5 6.5C17.2 14.4 12.2 18.5 5 18.5Z"
+              fill="currentColor"
+              fillOpacity="0.88"
+            />
+            <path
+              d="M5.5 18C9 14.8 12.2 11.6 15.8 8.2"
+              stroke="rgba(21,26,23,0.42)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+            <circle cx="17.8" cy="17.4" r="1.6" fill="#E5C47B" fillOpacity="0.92" />
+          </svg>
+          <span className="font-serif italic text-[10.5px] sm:text-[11.5px] tracking-[0.14em] leading-none">
+            chualanh.net
+          </span>
+        </span>
+      )}
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
   YmylDisclaimerBanner,
 } from '../components/CoreEditorialBlocks';
 import { ThreePillarPathway } from '../components/ThreePillarPathway';
+import { EvidenceBadge, TrustPromiseBlock } from '../components/TrustSignals';
 
 export type TrustRoutePath =
   | '/gioi-thieu'
@@ -202,6 +203,8 @@ export function TrustPageView({
         ))}
       </div>
 
+      {routePath === '/gioi-thieu' && <TrustPromiseBlock variant="editorial" />}
+
       <YmylDisclaimerBanner />
     </article>
   );
@@ -300,6 +303,9 @@ export function FoodDetailPage({
           <span>Rà soát lần cuối: {(food.updated_at || '2026-12-20').slice(0, 10)}</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F]">{food.name}</h1>
+        <div>
+          <EvidenceBadge kind="food" classification={food.classification} />
+        </div>
         <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{food.summary}</p>
       </header>
 
@@ -365,6 +371,9 @@ export function HerbDetailPage({
           <span>Rà soát lần cuối: {(herb.updated_at || '2026-12-20').slice(0, 10)}</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F]">{herb.name}</h1>
+        <div>
+          <EvidenceBadge kind="herb" riskLevel={herb.risk_level} />
+        </div>
         <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{herb.summary}</p>
       </header>
 

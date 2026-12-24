@@ -239,7 +239,7 @@ export function MediaPickerModal({
                       isSelected ? 'border-[#1E4D3B] ring-2 ring-[#1E4D3B]/20' : 'border-[#DCE2D7]'
                     }`}
                   >
-                    <EditorialImage src={asset.public_url} alt={asset.alt_text} aspectClass="aspect-video" />
+                    <EditorialImage src={asset.public_url} alt={asset.alt_text} aspectClass="aspect-video" watermarked={false} />
                     <div className="p-3.5 flex-1 flex flex-col justify-between space-y-3">
                       <div className="space-y-0.5">
                         <p className="text-xs font-semibold text-[#1D241F] line-clamp-1">

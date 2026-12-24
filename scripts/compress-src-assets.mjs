@@ -26,10 +26,31 @@ const MOBILE_WIDTH = Number(getArg('--mobile-width', '640'));
 const QUALITY = Number(getArg('--quality', '78'));
 const MOBILE_QUALITY = Number(getArg('--mobile-quality', '74'));
 const GEN_MOBILE = args.includes('--mobile');
+const APPLY_WATERMARK = args.includes('--watermark');
 const DELETE_ORIGINALS = args.includes('--delete-originals');
 const DRY_RUN = args.includes('--dry-run');
 
 const SOURCE_EXTS = new Set(['.jpg', '.jpeg', '.png']);
+
+function buildBotanicalSealSvg(width) {
+  const fontSize = Math.max(12, Math.round(width * 0.013));
+  const svgW = Math.round(fontSize * 11.5);
+  const svgH = Math.round(fontSize * 2.2);
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">
+      <defs>
+        <filter id="ds" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#151A17" flood-opacity="0.45"/>
+        </filter>
+      </defs>
+      <g filter="url(#ds)" opacity="0.72">
+        <path d="M8 ${svgH - 7} C8 ${svgH - 16} 14 ${svgH - 22} 22 ${svgH - 22} C22 ${svgH - 13} 16 ${svgH - 7} 8 ${svgH - 7} Z" fill="#FCFDFB"/>
+        <circle cx="23" cy="${svgH - 8}" r="1.8" fill="#E5C47B"/>
+        <text x="30" y="${svgH - 8}" font-family="Georgia, serif" font-style="italic" font-size="${fontSize}" letter-spacing="2" fill="#FCFDFB">chualanh.net</text>
+      </g>
+    </svg>`
+  );
+}
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
@@ -76,11 +97,15 @@ async function main() {
     const rawBuf = fs.readFileSync(srcPath);
     totalBefore += rawBuf.byteLength;
 
-    const desktopBuf = await sharp(rawBuf)
+    let desktopPipeline = sharp(rawBuf)
       .rotate()
-      .resize({ width: DESKTOP_WIDTH, withoutEnlargement: true })
-      .webp({ quality: QUALITY, effort: 6 })
-      .toBuffer();
+      .resize({ width: DESKTOP_WIDTH, withoutEnlargement: true });
+    if (APPLY_WATERMARK) {
+      desktopPipeline = desktopPipeline.composite([
+        { input: buildBotanicalSealSvg(DESKTOP_WIDTH), gravity: 'southeast' },
+      ]);
+    }
+    const desktopBuf = await desktopPipeline.webp({ quality: QUALITY, effort: 6 }).toBuffer();
 
     const meta = await sharp(desktopBuf).metadata();
     totalAfter += desktopBuf.byteLength;

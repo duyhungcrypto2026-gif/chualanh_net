@@ -7,6 +7,7 @@ import {
   FunnelCtaBox,
   YmylDisclaimerBanner,
 } from '../components/CoreEditorialBlocks';
+import { EvidenceBadge } from '../components/TrustSignals';
 
 type FilterTab = 'all' | FoodClassification;
 
@@ -155,6 +156,9 @@ export function FoodsPage({
                     {item.name}
                   </a>
                 </h2>
+                <div>
+                  <EvidenceBadge kind="food" classification={item.classification} />
+                </div>
                 <p className="text-[15px] leading-relaxed text-[#536058]">{item.summary}</p>
               </div>
 
