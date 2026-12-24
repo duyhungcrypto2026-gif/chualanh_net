@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import type { FoodClassification, FoodItem, FunnelCtaMapping } from '../../shared/types';
 import { EDITORIAL_IMAGES } from '../../data/seedData';
 import {
@@ -26,11 +27,20 @@ const YIN_YANG_LABELS: Record<FoodItem['yin_yang_score'], string> = {
 export function FoodsPage({
   foods,
   ctas,
+  onNavigate,
 }: {
   foods: FoodItem[];
   ctas: FunnelCtaMapping[];
+  onNavigate?: (path: string) => void;
 }) {
   const [filter, setFilter] = useState<FilterTab>('all');
+
+  const handleDetailNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (onNavigate && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
 
   const filtered = useMemo(() => {
     if (filter === 'all') return foods;
@@ -137,7 +147,13 @@ export function FoodsPage({
                 </div>
 
                 <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1D241F]">
-                  {item.name}
+                  <a
+                    href={`/thuc-pham/${item.slug}`}
+                    onClick={(e) => handleDetailNav(e, `/thuc-pham/${item.slug}`)}
+                    className="hover:text-[#1E4D3B] transition-colors"
+                  >
+                    {item.name}
+                  </a>
                 </h2>
                 <p className="text-[15px] leading-relaxed text-[#536058]">{item.summary}</p>
               </div>
@@ -153,6 +169,17 @@ export function FoodsPage({
                     {item.caution_note}
                   </p>
                 )}
+                <div className="pt-2">
+                  <a
+                    href={`/thuc-pham/${item.slug}`}
+                    onClick={(e) => handleDetailNav(e, `/thuc-pham/${item.slug}`)}
+                    data-testid={`food-detail-link-${item.slug}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4D3B] hover:underline"
+                  >
+                    <span>Xem hồ sơ chi tiết</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </article>
           );

@@ -187,14 +187,14 @@ function AppShell() {
       return <HomePage articles={articles} ctas={ctas} onNavigate={navigate} />;
     }
     if (normalizedPath === '/thuc-pham') {
-      return <FoodsPage foods={foods} ctas={ctas} />;
+      return <FoodsPage foods={foods} ctas={ctas} onNavigate={navigate} />;
     }
     if (normalizedPath.startsWith('/thuc-pham/')) {
       const slug = decodeURIComponent(normalizedPath.slice('/thuc-pham/'.length));
       return <FoodDetailPage slug={slug} foods={foods} ctas={ctas} onNavigate={navigate} />;
     }
     if (normalizedPath === '/duoc-thao-uc') {
-      return <HerbsPage herbs={herbs} ctas={ctas} />;
+      return <HerbsPage herbs={herbs} ctas={ctas} onNavigate={navigate} />;
     }
     if (normalizedPath.startsWith('/duoc-thao-uc/')) {
       const slug = decodeURIComponent(normalizedPath.slice('/duoc-thao-uc/'.length));
@@ -203,7 +203,12 @@ function AppShell() {
     if (normalizedPath === '/phac-do') {
       return (
         <Suspense fallback={<PageFallback />}>
-          <ProtocolsPage protocols={protocols} conditions={conditions} ctas={ctas} />
+          <ProtocolsPage
+            protocols={protocols}
+            conditions={conditions}
+            ctas={ctas}
+            onNavigate={navigate}
+          />
         </Suspense>
       );
     }

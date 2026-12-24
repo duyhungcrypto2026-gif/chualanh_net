@@ -128,16 +128,16 @@ export function MediaPickerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="media-picker-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1B18]/55 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1D241F]/55 backdrop-blur-sm"
     >
-      <div className="w-full max-w-4xl max-h-[88vh] flex flex-col bg-[#F8F6F1] border border-[#E2DDD2] rounded-2xl shadow-2xl overflow-hidden">
+      <div className="w-full max-w-4xl max-h-[88vh] flex flex-col bg-[#F6F7F4] border border-[#DCE2D7] rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-5 sm:px-6 py-4 bg-white border-b border-[#E2DDD2] flex items-center justify-between gap-4">
+        <div className="px-5 sm:px-6 py-4 bg-[#FCFDFB] border-b border-[#DCE2D7] flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <h3 id="media-picker-title" className="font-serif text-xl font-semibold text-[#1C1B18]">
+            <h3 id="media-picker-title" className="font-serif text-xl font-semibold text-[#1D241F]">
               Thư viện Ảnh Cloudflare R2 (chualanh-r2)
             </h3>
-            <p className="text-xs text-[#57534A]">
+            <p className="text-xs text-[#536058]">
               Chọn ảnh có sẵn hoặc tải ảnh mới (WEBP, JPG, PNG, AVIF ≤ 5MB) để chèn vào nội dung.
             </p>
           </div>
@@ -145,28 +145,28 @@ export function MediaPickerModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng thư viện chọn ảnh"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#57534A] hover:bg-[#EFECE4]"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#536058] hover:bg-[#ECEFE9] transition-colors"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
         {/* Upload & Search Bar */}
-        <div className="px-5 sm:px-6 py-4 bg-white/80 border-b border-[#E2DDD2] space-y-3">
+        <div className="px-5 sm:px-6 py-4 bg-[#FCFDFB]/90 border-b border-[#DCE2D7] space-y-3">
           {notice && (
-            <p className="text-xs text-[#1A4731] bg-[#EDF5F0] border border-[#C6DFD0] rounded-lg px-3.5 py-2">
+            <p className="text-xs text-[#1E4D3B] bg-[#E6EFE9] border border-[#BDD6C6] rounded-xl px-3.5 py-2">
               {notice}
             </p>
           )}
           {error && (
-            <p role="alert" className="text-xs text-[#9F2B2B] bg-[#FDF4F4] border border-[#E5B8B8] rounded-lg px-3.5 py-2">
+            <p role="alert" className="text-xs text-[#9A3434] bg-[#FBF2F2] border border-[#E6CACA] rounded-xl px-3.5 py-2">
               {error}
             </p>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div className="md:col-span-5 space-y-1">
-              <label htmlFor="picker-alt" className="block text-xs font-semibold text-[#57534A]">
+              <label htmlFor="picker-alt" className="block text-xs font-semibold text-[#536058]">
                 Alt text chuẩn SEO cho ảnh tải mới
               </label>
               <input
@@ -175,11 +175,11 @@ export function MediaPickerModal({
                 value={altText}
                 onChange={(e) => setAltText(e.target.value)}
                 placeholder="Mô tả nội dung ảnh..."
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-[#D8D1C2] bg-[#F8F6F1] text-sm"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C8D2C2] bg-[#F6F7F4] text-sm text-[#1D241F]"
               />
             </div>
             <div className="md:col-span-4 space-y-1">
-              <label htmlFor="picker-caption" className="block text-xs font-semibold text-[#57534A]">
+              <label htmlFor="picker-caption" className="block text-xs font-semibold text-[#536058]">
                 Chú thích ảnh (tùy chọn)
               </label>
               <input
@@ -188,12 +188,12 @@ export function MediaPickerModal({
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="Nguồn hoặc ghi chú minh họa..."
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-[#D8D1C2] bg-[#F8F6F1] text-sm"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C8D2C2] bg-[#F6F7F4] text-sm text-[#1D241F]"
               />
             </div>
             <div className="md:col-span-3">
-              <label className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#1A4731] text-white text-xs sm:text-sm font-semibold hover:bg-[#133524] cursor-pointer whitespace-nowrap">
-                <Upload className="w-4 h-4" aria-hidden="true" />
+              <label className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#1E4D3B] text-white text-xs sm:text-sm font-semibold hover:bg-[#163B2D] cursor-pointer whitespace-nowrap transition-colors">
+                <Upload className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>{uploading ? 'Đang tải lên...' : 'Tải ảnh mới & Chọn'}</span>
                 <input
                   type="file"
@@ -207,14 +207,14 @@ export function MediaPickerModal({
           </div>
 
           <div className="relative">
-            <Search className="w-4 h-4 text-[#57534A] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <Search className="w-4 h-4 text-[#536058] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} aria-hidden="true" />
             <input
               type="search"
               aria-label="Tìm ảnh trong thư viện R2"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm theo alt text, nhóm hoặc đường dẫn R2..."
-              className="w-full min-h-[40px] pl-10 pr-3.5 rounded-lg border border-[#D8D1C2] bg-white text-sm"
+              className="w-full min-h-[40px] pl-10 pr-3.5 rounded-xl border border-[#C8D2C2] bg-[#FCFDFB] text-sm text-[#1D241F]"
             />
           </div>
         </div>
@@ -222,10 +222,10 @@ export function MediaPickerModal({
         {/* Media Grid */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {loading ? (
-            <p className="text-sm text-[#57534A] text-center py-10">Đang tải danh sách ảnh trên R2...</p>
+            <p className="text-sm text-[#536058] text-center py-10">Đang tải danh sách ảnh trên R2...</p>
           ) : filtered.length === 0 ? (
-            <div className="text-center py-12 space-y-2 text-[#57534A]">
-              <ImageIcon className="w-8 h-8 mx-auto text-[#1A4731]/50" aria-hidden="true" />
+            <div className="text-center py-12 space-y-2 text-[#536058]">
+              <ImageIcon className="w-8 h-8 mx-auto text-[#1E4D3B]/50" strokeWidth={1.5} aria-hidden="true" />
               <p className="text-sm">Chưa có ảnh khớp trong thư viện R2. Hãy tải ảnh mới ở thanh phía trên.</p>
             </div>
           ) : (
@@ -235,20 +235,20 @@ export function MediaPickerModal({
                 return (
                   <div
                     key={asset.id}
-                    className={`bg-white border rounded-xl overflow-hidden flex flex-col transition-colors ${
-                      isSelected ? 'border-[#1A4731] ring-2 ring-[#1A4731]/20' : 'border-[#E2DDD2]'
+                    className={`bg-[#FCFDFB] border rounded-2xl overflow-hidden flex flex-col transition-colors ${
+                      isSelected ? 'border-[#1E4D3B] ring-2 ring-[#1E4D3B]/20' : 'border-[#DCE2D7]'
                     }`}
                   >
                     <EditorialImage src={asset.public_url} alt={asset.alt_text} aspectClass="aspect-video" />
                     <div className="p-3.5 flex-1 flex flex-col justify-between space-y-3">
                       <div className="space-y-0.5">
-                        <p className="text-xs font-semibold text-[#1C1B18] line-clamp-1">
+                        <p className="text-xs font-semibold text-[#1D241F] line-clamp-1">
                           {asset.alt_text}
                         </p>
-                        <p className="font-mono text-[11px] text-[#57534A] truncate">
+                        <p className="font-mono text-[11px] text-[#536058] truncate">
                           {asset.public_url}
                         </p>
-                        <p className="text-[11px] text-[#57534A] tabular-nums">
+                        <p className="text-[11px] text-[#536058] tabular-nums">
                           {asset.entity_type} · {Math.round(asset.size_bytes / 1024)} KB
                         </p>
                       </div>
@@ -259,10 +259,10 @@ export function MediaPickerModal({
                             onSelect(asset);
                             onClose();
                           }}
-                          className={`flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                          className={`flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                             isSelected
-                              ? 'bg-[#1A4731] text-white'
-                              : 'border border-[#1A4731] text-[#1A4731] hover:bg-[#1A4731]/5'
+                              ? 'bg-[#1E4D3B] text-white'
+                              : 'border border-[#1E4D3B] text-[#1E4D3B] hover:bg-[#1E4D3B]/5'
                           }`}
                         >
                           {isSelected && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -272,9 +272,9 @@ export function MediaPickerModal({
                           type="button"
                           aria-label={`Xóa ảnh ${asset.alt_text}`}
                           onClick={(e) => handleDelete(e, asset)}
-                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-[#E5B8B8] text-[#9F2B2B] hover:bg-[#FDF4F4]"
+                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-[#E6CACA] text-[#9A3434] hover:bg-[#FBF2F2] transition-colors"
                         >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
                         </button>
                       </div>
                     </div>

@@ -25,11 +25,20 @@ function formatVnd(amount: number): string {
 export function HerbsPage({
   herbs,
   ctas,
+  onNavigate,
 }: {
   herbs: AustralianHerb[];
   ctas: FunnelCtaMapping[];
+  onNavigate?: (path: string) => void;
 }) {
   const [riskFilter, setRiskFilter] = useState<RiskFilter>('all');
+
+  const handleDetailNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (onNavigate && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
 
   const filtered = useMemo(() => {
     if (riskFilter === 'all') return herbs;
@@ -128,22 +137,26 @@ export function HerbsPage({
                     </span>
                     <span className="text-[#536058]">{herb.organ_system}</span>
                   </div>
-                  <h2 className="font-serif text-2xl font-semibold text-[#1D241F]">{herb.name}</h2>
+                  <h2 className="font-serif text-2xl font-semibold text-[#1D241F]">
+                    <a
+                      href={`/duoc-thao-uc/${herb.slug}`}
+                      onClick={(e) => handleDetailNav(e, `/duoc-thao-uc/${herb.slug}`)}
+                      className="hover:text-[#1E4D3B] transition-colors"
+                    >
+                      {herb.name}
+                    </a>
+                  </h2>
                   <p className="text-xs font-mono text-[#536058]">{herb.english_name}</p>
                 </div>
 
-                <div className="sm:text-right shrink-0">
-                  <p className="text-xs text-[#536058]">Giá tham khảo</p>
-                  <p
-                    className={
-                      isHighRisk
-                        ? 'font-sans text-sm font-semibold text-[#9A3434] mt-0.5'
-                        : 'font-mono tabular-nums text-lg font-semibold text-[#1D241F]'
-                    }
-                  >
-                    {formatVnd(herb.reference_price_vnd)}
-                  </p>
-                </div>
+                {!isHighRisk && herb.reference_price_vnd > 0 && (
+                  <div className="sm:text-right shrink-0">
+                    <p className="text-xs text-[#536058]">Giá tham khảo</p>
+                    <p className="font-mono tabular-nums text-lg font-semibold text-[#1D241F]">
+                      {formatVnd(herb.reference_price_vnd)}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <p className="text-[15px] sm:text-base leading-relaxed text-[#1D241F]">
@@ -167,6 +180,18 @@ export function HerbsPage({
                 </div>
               </div>
 
+              <div>
+                <a
+                  href={`/duoc-thao-uc/${herb.slug}`}
+                  onClick={(e) => handleDetailNav(e, `/duoc-thao-uc/${herb.slug}`)}
+                  data-testid={`herb-detail-link-${herb.slug}`}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4D3B] hover:underline"
+                >
+                  <span>Xem hồ sơ chi tiết</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </div>
+
               {isHighRisk ? (
                 <ToxicityAlertCard herbName={herb.name} warningText={herb.safety_warning} />
               ) : (
@@ -181,7 +206,7 @@ export function HerbsPage({
                       className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4D3B] text-white text-sm font-semibold hover:bg-[#163B2D] transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>{matchedCta?.button_label || 'Xem thông tin sản phẩm'}</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                     </a>
                   </div>
                 )

@@ -108,7 +108,7 @@ export function expandDiagramShortcodesToHtml(content: string, diagrams: Diagram
       attrs.format === 'png' && diagram.image_url
         ? `<img src="${escapeAttr(diagram.image_url)}" alt="${safeTitle}" loading="lazy" />`
         : safeSvg
-          ? `<div class="chualanh-diagram-svg">${safeSvg}</div>`
+          ? `<div class="chualanh-diagram-svg cl-diagram">${safeSvg}</div>`
           : diagram.image_url
             ? `<img src="${escapeAttr(diagram.image_url)}" alt="${safeTitle}" loading="lazy" />`
             : '';

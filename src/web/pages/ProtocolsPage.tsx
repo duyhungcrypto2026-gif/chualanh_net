@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarPlus, Check, Download, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { ArrowRight, CalendarPlus, Check, Download, RotateCcw, Trash2, Upload } from 'lucide-react';
 import type { FunnelCtaMapping, HealingProtocol, HealthCondition } from '../../shared/types';
 import { useHabitChecklist } from '../hooks/useHabitChecklist';
 import { EDITORIAL_IMAGES } from '../../data/seedData';
@@ -48,15 +48,24 @@ export function ProtocolsPage({
   protocols,
   conditions,
   ctas,
+  onNavigate,
 }: {
   protocols: HealingProtocol[];
   conditions: HealthCondition[];
   ctas: FunnelCtaMapping[];
+  onNavigate?: (path: string) => void;
 }) {
   const [activeProtocolId, setActiveProtocolId] = useState<string>(
     protocols[0]?.id || 'proto-7-buoc'
   );
   const [backupNotice, setBackupNotice] = useState<string | null>(null);
+
+  const handleDetailNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (onNavigate && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
   const {
     selectedDay,
     setSelectedDay,
@@ -182,11 +191,28 @@ export function ProtocolsPage({
                 {currentProtocol.category} · Lộ trình {currentProtocol.duration_days} ngày
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1D241F]">
-                {currentProtocol.title}
+                <a
+                  href={`/phac-do/${currentProtocol.slug}`}
+                  onClick={(e) => handleDetailNav(e, `/phac-do/${currentProtocol.slug}`)}
+                  className="hover:text-[#1E4D3B] transition-colors"
+                >
+                  {currentProtocol.title}
+                </a>
               </h2>
               <p className="text-sm leading-relaxed text-[#536058]">
                 {currentProtocol.geo_direct_answer}
               </p>
+              <div className="pt-1">
+                <a
+                  href={`/phac-do/${currentProtocol.slug}`}
+                  onClick={(e) => handleDetailNav(e, `/phac-do/${currentProtocol.slug}`)}
+                  data-testid={`protocol-detail-link-${currentProtocol.slug}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4D3B] hover:underline"
+                >
+                  <span>Xem chi tiết phác đồ</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <div className="flex items-center gap-5 shrink-0">
@@ -424,19 +450,43 @@ export function ProtocolsPage({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {conditions.map((cond) => (
-            <article key={cond.id} className="sanctuary-card rounded-2xl p-6 space-y-4">
-              <div className="space-y-1.5">
-                <p className="text-xs font-semibold text-[#1E4D3B]">{cond.organ_system}</p>
-                <h3 className="font-serif text-xl font-semibold text-[#1D241F]">{cond.name}</h3>
+            <article
+              key={cond.id}
+              className="sanctuary-card sanctuary-card-interactive rounded-2xl p-6 flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold text-[#1E4D3B]">{cond.organ_system}</p>
+                  <h3 className="font-serif text-xl font-semibold text-[#1D241F]">
+                    <a
+                      href={`/benh-ly/${cond.slug}`}
+                      onClick={(e) => handleDetailNav(e, `/benh-ly/${cond.slug}`)}
+                      className="hover:text-[#1E4D3B] transition-colors"
+                    >
+                      {cond.name}
+                    </a>
+                  </h3>
+                </div>
+                <p className="text-sm leading-relaxed text-[#536058]">{cond.geo_direct_answer}</p>
+                <p className="text-sm leading-relaxed text-[#1D241F]">
+                  <strong className="font-semibold">Trọng tâm thói quen: </strong>
+                  {cond.lifestyle_focus}
+                </p>
               </div>
-              <p className="text-sm leading-relaxed text-[#536058]">{cond.geo_direct_answer}</p>
-              <p className="text-sm leading-relaxed text-[#1D241F]">
-                <strong className="font-semibold">Trọng tâm thói quen: </strong>
-                {cond.lifestyle_focus}
-              </p>
-              <p className="text-xs leading-relaxed text-[#536058] pt-3 border-t border-[#DCE2D7]">
-                {cond.medical_disclaimer}
-              </p>
+              <div className="pt-3 border-t border-[#DCE2D7] space-y-3">
+                <p className="text-xs leading-relaxed text-[#536058]">
+                  {cond.medical_disclaimer}
+                </p>
+                <a
+                  href={`/benh-ly/${cond.slug}`}
+                  onClick={(e) => handleDetailNav(e, `/benh-ly/${cond.slug}`)}
+                  data-testid={`condition-detail-link-${cond.slug}`}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4D3B] hover:underline"
+                >
+                  <span>Xem hồ sơ lối sống</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </div>
             </article>
           ))}
         </div>

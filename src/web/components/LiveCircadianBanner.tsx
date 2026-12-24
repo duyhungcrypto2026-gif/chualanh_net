@@ -146,7 +146,7 @@ export function LiveCircadianBanner({ onNavigate }: { onNavigate: (path: string)
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2.5 text-xs">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Icon className="w-4 h-4 text-[#1E4D3B] shrink-0" aria-hidden="true" />
+          <Icon className="w-4 h-4 text-[#1E4D3B] shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <span className="font-mono tabular-nums font-semibold text-[#1E4D3B] shrink-0">
             {hh}:{mm}
           </span>
@@ -170,12 +170,12 @@ export function LiveCircadianBanner({ onNavigate }: { onNavigate: (path: string)
           >
             {warmNight ? (
               <>
-                <Sun className="w-3.5 h-3.5 text-[#DFB169]" aria-hidden="true" />
+                <Sun className="w-3.5 h-3.5 text-[#DFB169]" strokeWidth={1.5} aria-hidden="true" />
                 <span>Ban ngày</span>
               </>
             ) : (
               <>
-                <Moon className="w-3.5 h-3.5 text-[#1E4D3B]" aria-hidden="true" />
+                <Moon className="w-3.5 h-3.5 text-[#1E4D3B]" strokeWidth={1.5} aria-hidden="true" />
                 <span>Đêm ấm</span>
               </>
             )}
@@ -186,7 +186,7 @@ export function LiveCircadianBanner({ onNavigate }: { onNavigate: (path: string)
             className="hidden sm:inline-flex items-center gap-1 font-semibold text-[#1E4D3B] hover:underline whitespace-nowrap"
           >
             <span>{slot.actionLabel}</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </div>

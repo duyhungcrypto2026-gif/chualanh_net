@@ -172,7 +172,7 @@ export const CANONICAL_DIAGRAMS_18: DiagramItem[] = [
   <circle cx="176" cy="154" r="88" fill="var(--cl-surface,#FFFFFF)" stroke="var(--cl-border,#D8D1C2)" stroke-width="2"/>
   <path d="M176 66 A88 88 0 0 0 176 242 Z" fill="var(--cl-badge-bg,#1A4731)"/>
   <path d="M176 66 A88 88 0 0 1 259 182 L176 154 Z" fill="var(--cl-leaf-soft,#4A6B58)"/>
-  <path d="M259 182 A88 88 0 0 1 204 237 L176 154 Z" fill="#8EA897"/>
+  <path d="M259 182 A88 88 0 0 1 204 237 L176 154 Z" fill="var(--cl-sage-mid,#6A8B76)"/>
   <path d="M204 237 A88 88 0 0 1 176 242 L176 154 Z" fill="var(--cl-warn,#8C5A2B)"/>
   <text x="132" y="159" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">50%</text>
   <text x="220" y="128" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">30%</text>
@@ -184,7 +184,7 @@ export const CANONICAL_DIAGRAMS_18: DiagramItem[] = [
   <circle cx="328" cy="132" r="6" fill="var(--cl-leaf-soft,#4A6B58)"/>
   <text x="344" y="136" font-family="sans-serif" font-size="12.5" font-weight="700" fill="var(--cl-ink,#1C1B18)">30% Rau củ rễ theo mùa: <tspan font-weight="400" fill="var(--cl-ink-muted,#57534A)">Củ sen, bí đỏ, cải xanh</tspan></text>
   <rect x="308" y="160" width="376" height="40" rx="8" fill="var(--cl-surface,#FFFFFF)" stroke="var(--cl-border,#D8D1C2)"/>
-  <circle cx="328" cy="180" r="6" fill="#8EA897"/>
+  <circle cx="328" cy="180" r="6" fill="var(--cl-sage-mid,#6A8B76)"/>
   <text x="344" y="184" font-family="sans-serif" font-size="12.5" font-weight="700" fill="var(--cl-ink,#1C1B18)">15% Đạm thực vật/cá nhỏ: <tspan font-weight="400" fill="var(--cl-ink-muted,#57534A)">Đậu đỏ, tàu hũ, cá cơm</tspan></text>
   <rect x="308" y="208" width="376" height="40" rx="8" fill="var(--cl-surface,#FFFFFF)" stroke="var(--cl-border,#D8D1C2)"/>
   <circle cx="328" cy="228" r="6" fill="var(--cl-warn,#8C5A2B)"/>

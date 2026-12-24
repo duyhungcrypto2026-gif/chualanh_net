@@ -94,7 +94,7 @@ export function HomePage({
                 onClick={() => onNavigate('/trac-nghiem')}
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#1E4D3B] text-white text-sm font-semibold hover:bg-[#163B2D] transition-colors whitespace-nowrap"
               >
-                <Compass className="w-4 h-4" aria-hidden="true" />
+                <Compass className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>Trắc nghiệm Âm – Dương 30 giây</span>
               </button>
               <button
@@ -103,7 +103,7 @@ export function HomePage({
                 className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 sm:px-4 py-3 text-sm font-semibold text-[#1E4D3B] hover:underline whitespace-nowrap"
               >
                 <span>Tra cứu thực phẩm Câu 5</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
 
@@ -127,6 +127,7 @@ export function HomePage({
                   src={EDITORIAL_IMAGES.hero}
                   alt="Mâm cơm thực dưỡng hiện đại với gạo lứt đỏ muối mè, canh củ sen và trà ấm"
                   aspectClass="aspect-[16/10] lg:aspect-auto lg:h-full"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   eager
                 />
               </div>
@@ -248,7 +249,7 @@ export function HomePage({
             >
               <div className="space-y-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#E6EFE9] flex items-center justify-center text-[#1E4D3B]">
-                  <Utensils className="w-5 h-5" aria-hidden="true" />
+                  <Utensils className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div className="space-y-2">
                   <p className="font-mono text-xs text-[#536058]">01 · Ăn lành</p>
@@ -262,7 +263,7 @@ export function HomePage({
                 </div>
               </div>
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4D3B]">
-                Mở bảng tra cứu <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                Mở bảng tra cứu <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </span>
             </button>
 
@@ -273,7 +274,7 @@ export function HomePage({
             >
               <div className="space-y-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#E6EFE9] flex items-center justify-center text-[#1E4D3B]">
-                  <Leaf className="w-5 h-5" aria-hidden="true" />
+                  <Leaf className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div className="space-y-2">
                   <p className="font-mono text-xs text-[#536058]">02 · An toàn thảo mộc</p>
@@ -287,7 +288,7 @@ export function HomePage({
                 </div>
               </div>
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4D3B]">
-                Xem hồ sơ thảo mộc <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                Xem hồ sơ thảo mộc <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </span>
             </button>
 
@@ -298,7 +299,7 @@ export function HomePage({
             >
               <div className="space-y-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#E6EFE9] flex items-center justify-center text-[#1E4D3B]">
-                  <CheckSquare className="w-5 h-5" aria-hidden="true" />
+                  <CheckSquare className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div className="space-y-2">
                   <p className="font-mono text-xs text-[#536058]">03 · Nhịp sinh học</p>
@@ -312,7 +313,7 @@ export function HomePage({
                 </div>
               </div>
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4D3B]">
-                Bắt đầu checklist <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                Bắt đầu checklist <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </span>
             </button>
           </div>

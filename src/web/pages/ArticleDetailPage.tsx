@@ -345,7 +345,7 @@ function SafeMarkdownContent({
                 </button>
               </div>
               <div
-                className="w-full overflow-hidden rounded-xl [&_svg]:w-full [&_svg]:h-auto"
+                className="cl-diagram w-full overflow-hidden rounded-xl [&_svg]:w-full [&_svg]:h-auto"
                 dangerouslySetInnerHTML={{ __html: sanitizeSvgMarkup(found.svg_content) }}
               />
               {caption && (
@@ -717,13 +717,13 @@ export function ArticleDetailPage({
 
   return (
     <>
-      {/* Reading Progress Bar */}
+      {/* Reading Progress Bar (2px calm hairline synced with --accent-pine) */}
       <div
         aria-hidden="true"
-        className="fixed top-14 md:top-16 left-0 right-0 z-30 h-0.5 bg-transparent pointer-events-none"
+        className="fixed top-14 md:top-16 left-0 right-0 z-30 h-[2px] bg-transparent pointer-events-none"
       >
         <div
-          className="h-full bg-[#1E4D3B] transition-[width] duration-150"
+          className="h-full bg-[var(--accent-pine)] transition-[width] duration-150"
           style={{ width: `${readingProgress}%` }}
         />
       </div>

@@ -90,11 +90,11 @@ export function PWAInstallButton({ variant = 'footer' }: { variant?: 'header' | 
         onClick={install}
         className={
           variant === 'header'
-            ? 'inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg border border-[#1B4332] text-[#1B4332] text-xs font-semibold hover:bg-[#1B4332]/5 whitespace-nowrap shrink-0'
-            : 'inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-[#1B4332] text-white text-xs sm:text-sm font-semibold hover:bg-[#133524] transition-colors whitespace-nowrap'
+            ? 'inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-[#1E4D3B] text-[#1E4D3B] text-xs font-semibold hover:bg-[#1E4D3B]/5 whitespace-nowrap shrink-0 transition-colors'
+            : 'inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#1E4D3B] text-white text-xs sm:text-sm font-semibold hover:bg-[#163B2D] transition-colors whitespace-nowrap'
         }
       >
-        <Download className="w-4 h-4" aria-hidden="true" />
+        <Download className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
         <span>Cài ứng dụng Chữa Lành</span>
       </button>
     );
@@ -108,11 +108,11 @@ export function PWAInstallButton({ variant = 'footer' }: { variant?: 'header' | 
           onClick={() => setShowIOSGuide(true)}
           className={
             variant === 'header'
-              ? 'inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg border border-[#1B4332] text-[#1B4332] text-xs font-semibold hover:bg-[#1B4332]/5 whitespace-nowrap shrink-0'
-              : 'inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-lg border border-[#1B4332] text-[#1B4332] text-xs sm:text-sm font-semibold hover:bg-[#1B4332]/5 transition-colors whitespace-nowrap'
+              ? 'inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-[#1E4D3B] text-[#1E4D3B] text-xs font-semibold hover:bg-[#1E4D3B]/5 whitespace-nowrap shrink-0 transition-colors'
+              : 'inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl border border-[#1E4D3B] text-[#1E4D3B] text-xs sm:text-sm font-semibold hover:bg-[#1E4D3B]/5 transition-colors whitespace-nowrap'
           }
         >
-          <Smartphone className="w-4 h-4" aria-hidden="true" />
+          <Smartphone className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
           <span>Thêm vào màn hình chính (iOS)</span>
         </button>
 
@@ -121,37 +121,37 @@ export function PWAInstallButton({ variant = 'footer' }: { variant?: 'header' | 
             role="dialog"
             aria-modal="true"
             aria-labelledby="ios-pwa-title"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1B18]/50 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1D241F]/50 backdrop-blur-sm"
           >
-            <div className="w-full max-w-sm bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xl space-y-4">
+            <div className="w-full max-w-sm bg-[#FCFDFB] border border-[#DCE2D7] rounded-2xl p-6 shadow-xl space-y-4">
               <div className="flex items-start justify-between gap-3">
-                <h3 id="ios-pwa-title" className="font-serif text-lg font-semibold text-[#1C1B18]">
+                <h3 id="ios-pwa-title" className="font-serif text-lg font-semibold text-[#1D241F]">
                   Cài Chữa Lành Tự Nhiên trên iPhone
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label="Đóng hướng dẫn"
-                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#57534A] hover:bg-[#EFECE4]"
+                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-[#536058] hover:bg-[#ECEFE9] transition-colors"
                 >
-                  <X className="w-4 h-4" aria-hidden="true" />
+                  <X className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
-              <ol className="text-sm text-[#57534A] space-y-2 list-decimal list-inside leading-relaxed">
+              <ol className="text-sm text-[#536058] space-y-2 list-decimal list-inside leading-relaxed">
                 <li>
-                  Chạm biểu tượng <strong className="text-[#1C1B18]">Chia sẻ (Share)</strong> ở thanh dưới của Safari.
+                  Chạm biểu tượng <strong className="text-[#1D241F]">Chia sẻ (Share)</strong> ở thanh dưới của Safari.
                 </li>
                 <li>
-                  Cuộn xuống và chọn <strong className="text-[#1C1B18]">Thêm vào MH chính (Add to Home Screen)</strong>.
+                  Cuộn xuống và chọn <strong className="text-[#1D241F]">Thêm vào MH chính (Add to Home Screen)</strong>.
                 </li>
                 <li>
-                  Bấm <strong className="text-[#1C1B18]">Thêm</strong> để mở đọc nhanh như ứng dụng độc lập.
+                  Bấm <strong className="text-[#1D241F]">Thêm</strong> để mở đọc nhanh như ứng dụng độc lập.
                 </li>
               </ol>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="w-full min-h-[42px] rounded-lg bg-[#1B4332] text-white text-sm font-semibold hover:bg-[#133524]"
+                className="w-full min-h-[42px] rounded-xl bg-[#1E4D3B] text-white text-sm font-semibold hover:bg-[#163B2D] transition-colors"
               >
                 Đã hiểu
               </button>
@@ -173,9 +173,9 @@ export function OfflineIndicator() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-16 md:bottom-4 left-4 z-50 inline-flex items-center gap-2 rounded-lg bg-[#78350F] px-3.5 py-2 text-xs font-medium text-white shadow-lg"
+      className="fixed bottom-16 md:bottom-4 left-4 z-50 inline-flex items-center gap-2 rounded-xl bg-[#8A5A2B] px-3.5 py-2 text-xs font-medium text-white shadow-lg"
     >
-      <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
+      <WifiOff className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
       <span>Đang ngoại tuyến — Hiển thị dữ liệu đã lưu trên máy.</span>
     </div>
   );

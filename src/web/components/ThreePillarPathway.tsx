@@ -49,10 +49,10 @@ export function ThreePillarPathway({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Pillar 1: Q5 Nutrition */}
-        <div className="bg-[#F6F7F4] border border-[#DCE2D7] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div className="bg-[#F6F7F4] border border-[#DCE2D7] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-transform duration-300 ease-out hover:scale-[1.015]">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-[#1E4D3B]">
-              <Utensils className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Utensils className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span className="text-xs font-semibold">01 · Ăn uống Câu 5</span>
             </div>
             <p className="text-xs leading-relaxed text-[#536058]">
@@ -84,10 +84,10 @@ export function ThreePillarPathway({
         </div>
 
         {/* Pillar 2: Circadian Rhythm & Breathing */}
-        <div className="bg-[#F6F7F4] border border-[#DCE2D7] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div className="bg-[#F6F7F4] border border-[#DCE2D7] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-transform duration-300 ease-out hover:scale-[1.015]">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-[#1E4D3B]">
-              <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span className="text-xs font-semibold">02 · Nhịp sinh học &amp; Thở</span>
             </div>
             <p className="text-sm font-semibold text-[#1D241F] leading-snug">{circadianHabit}</p>
@@ -121,10 +121,10 @@ export function ThreePillarPathway({
         </div>
 
         {/* Pillar 3: Safe Australian Herbal Support */}
-        <div className="bg-[#F6F7F4] border border-[#DCE2D7] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div className="bg-[#F6F7F4] border border-[#DCE2D7] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-transform duration-300 ease-out hover:scale-[1.015]">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-[#1E4D3B]">
-              <Leaf className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Leaf className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span className="text-xs font-semibold">03 · Trợ phương Úc an toàn</span>
             </div>
             <p className="text-xs leading-relaxed text-[#536058]">

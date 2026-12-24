@@ -40,10 +40,17 @@ function applyDomPrefs(prefs: ReaderPrefsState): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.dataset.fontScale = prefs.fontScale;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (prefs.warmNight) {
     root.dataset.theme = 'sepia-night';
+    root.style.backgroundColor = '#151A17';
+    root.style.colorScheme = 'dark';
+    themeMeta?.setAttribute('content', '#151A17');
   } else {
     delete root.dataset.theme;
+    root.style.removeProperty('background-color');
+    root.style.removeProperty('color-scheme');
+    themeMeta?.setAttribute('content', '#1E4D3B');
   }
 }
 

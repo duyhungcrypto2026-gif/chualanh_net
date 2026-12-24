@@ -27,7 +27,7 @@ const NAV_ITEMS: Array<{
   path: AppRoute;
   label: string;
   shortLabel: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }> = [
   { path: '/', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: BookOpen },
   { path: '/thuc-pham', label: 'Thực phẩm', shortLabel: 'Thực phẩm', icon: Utensils },
@@ -59,7 +59,7 @@ export function TopHeader({
           }}
           className="inline-flex items-center gap-2 font-serif text-xl font-bold tracking-tight text-[#1E4D3B] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E4D3B]"
         >
-          <Leaf className="w-4 h-4 text-[#52735F] shrink-0" aria-hidden="true" />
+          <Leaf className="w-4 h-4 text-[#52735F] shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <span>chualanh.net</span>
         </a>
 
@@ -106,7 +106,7 @@ export function TopHeader({
               data-testid="header-search-btn"
               className="min-h-[40px] px-3.5 sm:px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#DCE2D7] bg-[#FCFDFB] text-xs sm:text-sm font-medium text-[#1D241F] hover:border-[#1E4D3B]/45 hover:text-[#1E4D3B] transition-colors whitespace-nowrap shrink-0"
             >
-              <Search className="w-4 h-4 text-[#1E4D3B]" aria-hidden="true" />
+              <Search className="w-4 h-4 text-[#1E4D3B]" strokeWidth={1.5} aria-hidden="true" />
               <span>Tìm kiếm</span>
               <span className="hidden lg:inline font-mono text-[11px] text-[#536058]">⌘K</span>
             </button>
@@ -159,7 +159,7 @@ export function MobileBottomNav({
                 active ? 'text-[#1E4D3B] font-semibold' : 'text-[#536058]'
               }`}
             >
-              <Icon className="w-5 h-5" aria-hidden="true" />
+              <Icon className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
               <span className="text-[10px] leading-tight whitespace-nowrap">{item.shortLabel}</span>
             </button>
           );
@@ -185,7 +185,7 @@ export function SiteFooter({ onNavigate }: { onNavigate: (path: string) => void 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
         <div className="space-y-3.5">
           <div className="inline-flex items-center gap-2 font-serif text-lg font-bold text-[#1E4D3B]">
-            <Leaf className="w-4 h-4 text-[#52735F]" aria-hidden="true" />
+            <Leaf className="w-4 h-4 text-[#52735F]" strokeWidth={1.5} aria-hidden="true" />
             <span>chualanh.net</span>
           </div>
           <p className="text-sm leading-relaxed text-[#536058]">

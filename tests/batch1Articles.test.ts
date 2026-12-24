@@ -94,7 +94,7 @@ describe('Batch 1 Articles 01–03 (Spec 09, 10, 12 & 13 Compliance)', () => {
     }
   });
 
-  it('exposes Articles 01–03 in sitemap.xml, llms.txt, and D1 migration 0005', () => {
+  it('exposes Articles 01–03 in sitemap.xml, llms.txt, and D1 migrations 0005 & 0006', () => {
     const seed = createInitialSeedState();
     const sitemap = generateSitemapXml('https://chualanh.net', seed.seoMeta, {
       articles: seed.articles,
@@ -105,23 +105,35 @@ describe('Batch 1 Articles 01–03 (Spec 09, 10, 12 & 13 Compliance)', () => {
     });
     const llms = generateLlmsTxt('https://chualanh.net', seed.seoMeta);
 
-    const migrationPath = path.resolve(process.cwd(), 'migrations/0005_batch1_articles_01_03.sql');
-    expect(fs.existsSync(migrationPath)).toBe(true);
-    const migrationSql = fs.readFileSync(migrationPath, 'utf8');
+    const migration05Path = path.resolve(process.cwd(), 'migrations/0005_batch1_articles_01_03.sql');
+    const migration06Path = path.resolve(process.cwd(), 'migrations/0006_webp_editorial_images.sql');
+    expect(fs.existsSync(migration05Path)).toBe(true);
+    expect(fs.existsSync(migration06Path)).toBe(true);
+    const migration05Sql = fs.readFileSync(migration05Path, 'utf8');
+    const migration06Sql = fs.readFileSync(migration06Path, 'utf8');
+
+    // Enforce Cloudflare D1 SQL rules on migration 0006
+    expect(migration06Sql).not.toContain('--');
+    expect(migration06Sql).not.toMatch(/\bWITH\b/i);
 
     for (const bundle of BATCH1_ARTICLES_01_03_BUNDLES) {
       const route = `/bai-viet/${bundle.article.slug}`;
       expect(sitemap).toContain(`https://chualanh.net${route}`);
       expect(llms).toContain(bundle.article.slug);
-      expect(migrationSql).toContain(bundle.article.id);
-      expect(migrationSql).toContain(bundle.article.slug);
-      expect(migrationSql).toContain(bundle.mediaAsset.content_hash!);
+      expect(migration05Sql).toContain(bundle.article.id);
+      expect(migration05Sql).toContain(bundle.article.slug);
+      expect(migration06Sql).toContain(bundle.article.id);
+      expect(migration06Sql).toContain(bundle.article.cover_image_url!);
+      expect(migration06Sql).toContain(bundle.mediaAsset.content_hash!);
     }
 
-    expect(migrationSql).toContain('INSERT OR REPLACE INTO articles');
-    expect(migrationSql).toContain('INSERT OR REPLACE INTO seo_geo_metadata');
-    expect(migrationSql).toContain('INSERT OR IGNORE INTO r2_media_assets');
-    expect(migrationSql).toContain('INSERT OR IGNORE INTO media_usage_log');
-    expect(migrationSql).toContain('INSERT INTO search_index_fts');
+    expect(migration05Sql).toContain('INSERT OR REPLACE INTO articles');
+    expect(migration05Sql).toContain('INSERT OR REPLACE INTO seo_geo_metadata');
+    expect(migration05Sql).toContain('INSERT OR IGNORE INTO r2_media_assets');
+    expect(migration05Sql).toContain('INSERT OR IGNORE INTO media_usage_log');
+    expect(migration05Sql).toContain('INSERT INTO search_index_fts');
+    expect(migration06Sql).toContain('UPDATE articles SET cover_image_url');
+    expect(migration06Sql).toContain('UPDATE r2_media_assets SET');
+    expect(migration06Sql).toContain('UPDATE media_usage_log SET');
   });
 });

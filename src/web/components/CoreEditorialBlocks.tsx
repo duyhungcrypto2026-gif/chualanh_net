@@ -4,6 +4,13 @@ import type { FunnelCtaMapping, MicroHabitSwap } from '../../shared/types';
 import { YMYL_GLOBAL_DISCLAIMER } from '../../shared/ymyl';
 import { useHabitChecklist } from '../hooks/useHabitChecklist';
 
+function buildResponsiveWebpSrcSet(src: string): string | undefined {
+  const match = /^\/src\/assets\/images\/([a-zA-Z0-9_-]+)\.webp$/.exec(src);
+  if (!match) return undefined;
+  const mobileSrc = `/src/assets/images/mobile-640w/${match[1]}-640w.webp`;
+  return `${mobileSrc} 640w, ${src} 1200w`;
+}
+
 export function EditorialImage({
   src,
   alt,
@@ -11,6 +18,7 @@ export function EditorialImage({
   className = '',
   eager = false,
   hoverZoom = false,
+  sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 640px',
 }: {
   src?: string | null;
   alt: string;
@@ -18,6 +26,7 @@ export function EditorialImage({
   className?: string;
   eager?: boolean;
   hoverZoom?: boolean;
+  sizes?: string;
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -27,23 +36,28 @@ export function EditorialImage({
         className={`${aspectClass} ${className} flex flex-col items-center justify-center bg-[#ECEFE9] border border-[#DCE2D7] text-[#536058] px-6 text-center`}
         aria-label={alt}
       >
-        <Leaf className="w-6 h-6 text-[#1E4D3B]/60 mb-2" aria-hidden="true" />
+        <Leaf className="w-6 h-6 text-[#1E4D3B]/60 mb-2" strokeWidth={1.5} aria-hidden="true" />
         <span className="font-serif text-sm text-[#1D241F]/80">{alt}</span>
       </div>
     );
   }
 
+  const srcSet = buildResponsiveWebpSrcSet(src);
+
   return (
     <div className={`${aspectClass} ${className} overflow-hidden bg-[#ECEFE9]`}>
       <img
         src={src}
+        srcSet={srcSet}
+        sizes={srcSet ? sizes : undefined}
         alt={alt}
         referrerPolicy="no-referrer"
         loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : undefined}
         decoding="async"
         onError={() => setFailed(true)}
         className={`w-full h-full object-cover ${
-          hoverZoom ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03]' : ''
+          hoverZoom ? 'transition-transform duration-500 ease-out group-hover:scale-[1.02]' : ''
         }`}
       />
     </div>

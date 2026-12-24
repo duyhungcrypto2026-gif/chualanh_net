@@ -391,10 +391,10 @@ export async function runGroundedAiEditorialPipeline(params: {
     reading_time_min: Math.max(3, Math.round(draft.content_markdown.split(/\s+/).length / 180)),
     cover_image_url:
       pillar.slug === 'nhip-sinh-hoc'
-        ? '/src/assets/images/protocol_morning_breath_1797954990975.jpg'
+        ? '/src/assets/images/protocol_morning_breath_1797954990975.webp'
         : pillar.slug === 'duoc-thao-an-toan'
-        ? '/src/assets/images/herbs_australian_botanical_1797954988830.jpg'
-        : '/src/assets/images/foods_whole_grains_1797954989895.jpg',
+        ? '/src/assets/images/herbs_australian_botanical_1797954988830.webp'
+        : '/src/assets/images/foods_whole_grains_1797954989895.webp',
     cta_slug: safeCtaSlug,
     ymyl_verified: ymylAudit.passed,
     published_at: nowIso,

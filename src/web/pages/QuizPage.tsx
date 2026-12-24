@@ -176,7 +176,18 @@ export function QuizPage({
                 <ul className="divide-y divide-[#DCE2D7] border-t border-[#DCE2D7]">
                   {recommendedFoods.map((food) => (
                     <li key={food.id} className="py-3.5 space-y-1">
-                      <p className="font-semibold text-[#1D241F]">{food.name}</p>
+                      <a
+                        href={`/thuc-pham/${food.slug}`}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                            e.preventDefault();
+                            onNavigate(`/thuc-pham/${food.slug}`);
+                          }
+                        }}
+                        className="font-semibold text-[#1D241F] hover:text-[#1E4D3B] hover:underline transition-colors"
+                      >
+                        {food.name}
+                      </a>
                       <p className="text-sm text-[#536058]">{food.cooking_tip}</p>
                     </li>
                   ))}
@@ -191,7 +202,7 @@ export function QuizPage({
                 className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl border border-[#1E4D3B] text-[#1E4D3B] text-sm font-semibold hover:bg-[#E6EFE9]/60 transition-colors"
               >
                 <span>Mở Checklist Phác đồ 7 ngày</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
           </div>

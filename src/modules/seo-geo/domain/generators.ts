@@ -542,7 +542,7 @@ export function resolveSeoForRoute(
 ): ResolvedRouteSeo {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-  const defaultImage = `${cleanOrigin}/src/assets/images/hero_macrobiotic_table_1797954987266.jpg`;
+  const defaultImage = `${cleanOrigin}/src/assets/images/hero_macrobiotic_table_1797954987266.webp`;
 
   // Admin routes: 200 SPA shell with strict noindex
   if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) {

@@ -706,7 +706,7 @@ async function bootstrap(): Promise<void> {
         timeNeeded: '5 phút mỗi bữa',
       },
       reading_time_min: Math.max(3, Math.round(body.content_markdown.split(/\s+/).length / 180)),
-      cover_image_url: body.cover_image_url || '/src/assets/images/foods_whole_grains_1797954989895.jpg',
+      cover_image_url: body.cover_image_url || '/src/assets/images/foods_whole_grains_1797954989895.webp',
       cta_slug: body.cta_slug ?? 'mua-thuc-pham-cau-5',
       ymyl_verified: true,
       published_at: new Date().toISOString(),
