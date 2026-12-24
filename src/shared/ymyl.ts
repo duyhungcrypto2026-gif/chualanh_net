@@ -93,6 +93,27 @@ export function resolveSafeHerbCtaSlug(
   return herb.cta_slug ?? null;
 }
 
+export const HIGH_TOXICITY_ARTICLE_SLUGS: readonly string[] = [
+  'canh-bao-an-toan-hat-mo-dang-uc-apricot-kernel-va-amygdalin',
+  'canh-bao-doc-tinh-gan-than-aristolochic-acid-va-pyrrolizidine',
+];
+
+/**
+ * Strictly locks commercial purchase CTAs on high-toxicity articles
+ * (e.g., Article 35 Bitter Apricot Kernel / Amygdalin and Article 67 Aristolochic Acid / Pyrrolizidine).
+ */
+export function isArticleCtaLocked(article: {
+  slug?: string | null;
+  content_markdown?: string | null;
+}): boolean {
+  const slug = String(article.slug || '').trim().toLowerCase();
+  if (HIGH_TOXICITY_ARTICLE_SLUGS.includes(slug)) {
+    return true;
+  }
+  const body = String(article.content_markdown || '');
+  return /data-cta-locked\s*=\s*["']true["']/i.test(body) || /\bcl-toxicity-alert\b/i.test(body);
+}
+
 export function isBotUserAgent(userAgent: string): boolean {
   return /bot|crawl|spider|slurp|headless|lighthouse|bingpreview|facebookexternalhit|curl|wget|python-requests/i.test(
     userAgent

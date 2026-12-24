@@ -30,6 +30,12 @@ import {
 } from '../components/CoreEditorialBlocks';
 import { ImageLightbox, type LightboxContent } from '../components/ImageLightbox';
 import { ArticleNextStepsStrip, EditorialReviewProfile } from '../components/TrustSignals';
+import {
+  extractHtmlTocHeadings,
+  isHtmlEditorialContent,
+  SafeEditorialHtmlContent,
+} from '../components/SafeEditorialHtml';
+import { isArticleCtaLocked } from '../../shared/ymyl';
 
 interface TocHeading {
   id: string;
@@ -532,9 +538,12 @@ export function ArticleDetailPage({
     };
   }, [slug, fallbackArticles]);
 
-  // Auto-TOC extracted from ## headings
+  // Auto-TOC extracted from ## Markdown headings or <h2> HTML headings
   const tocHeadings = useMemo<TocHeading[]>(() => {
     if (!article) return [];
+    if (isHtmlEditorialContent(article.content_markdown)) {
+      return extractHtmlTocHeadings(article.content_markdown);
+    }
     const blocks = article.content_markdown
       .split(/\n{2,}/)
       .map((b) => b.trim())
@@ -576,6 +585,7 @@ export function ArticleDetailPage({
       'PRE',
       'SCRIPT',
       'STYLE',
+      'SVG',
     ]);
 
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -711,10 +721,13 @@ export function ArticleDetailPage({
     );
   }
 
-  const matchedCta = article.cta_slug
-    ? ctas.find((c) => c.cta_slug === article.cta_slug) || null
-    : null;
+  const ctaLocked = isArticleCtaLocked(article);
+  const matchedCta =
+    !ctaLocked && article.cta_slug
+      ? ctas.find((c) => c.cta_slug === article.cta_slug) || null
+      : null;
   const saved = isSaved(article.slug);
+  const isHtmlArticle = isHtmlEditorialContent(article.content_markdown);
 
   return (
     <>
@@ -920,17 +933,26 @@ export function ArticleDetailPage({
         )}
 
         <div ref={proseContainerRef}>
-          <SafeMarkdownContent
-            markdown={article.content_markdown}
-            diagrams={diagrams}
-            onOpenLightbox={setLightbox}
-            onNavigate={onNavigate}
-          />
+          {isHtmlArticle ? (
+            <SafeEditorialHtmlContent
+              html={article.content_markdown}
+              ctaLocked={ctaLocked}
+              onOpenLightbox={setLightbox}
+              onNavigate={onNavigate}
+            />
+          ) : (
+            <SafeMarkdownContent
+              markdown={article.content_markdown}
+              diagrams={diagrams}
+              onOpenLightbox={setLightbox}
+              onNavigate={onNavigate}
+            />
+          )}
         </div>
 
         <MicroHabitSwapCard swap={article.micro_habit_swap} onNavigate={onNavigate} />
 
-        {seo && seo.faq.length > 0 && (
+        {seo && seo.faq.length > 0 && !isHtmlArticle && (
           <section
             aria-label="Câu hỏi thường gặp"
             className="space-y-4 pt-6 border-t border-[#DCE2D7]"
@@ -950,7 +972,7 @@ export function ArticleDetailPage({
         )}
 
         <ArticleNextStepsStrip onNavigate={onNavigate} />
-        <FunnelCtaBox cta={matchedCta} fallbackSlug={article.cta_slug} />
+        {!ctaLocked && <FunnelCtaBox cta={matchedCta} fallbackSlug={article.cta_slug} />}
         <YmylDisclaimerBanner />
       </article>
 

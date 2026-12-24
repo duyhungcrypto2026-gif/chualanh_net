@@ -1,0 +1,18 @@
+{
+  "name": "chualanh-content-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy",
+    "migrate:local": "wrangler d1 execute chualanh-db --local --file=./migrations/0017_content_worker_queue.sql",
+    "migrate:remote": "wrangler d1 execute chualanh-db --remote --file=./migrations/0017_content_worker_queue.sql"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260317.1",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.77.0"
+  }
+}

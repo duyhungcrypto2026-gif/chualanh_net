@@ -6,12 +6,14 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import { createInitialSeedState } from './src/data/seedData.ts';
+import { loadWaveArticlesFromMigrations } from './src/server/loadWaveArticlesFromMigrations.ts';
 import { constantTimeEqual, extractBearerToken } from './src/shared/auth.ts';
 import { removeVietnameseAccents, slugifyVietnamese } from './src/shared/http.ts';
 import {
   auditYmylContent,
   buildFunnelRedirectUrl,
   extractSafeRefererPath,
+  isArticleCtaLocked,
   isBotUserAgent,
   isSafeHttpUrl,
   resolveSafeHerbCtaSlug,
@@ -59,6 +61,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 // In-memory state mirroring Cloudflare D1 (22 tables), KV TTL cache, and R2 object store
 const db = createInitialSeedState();
+loadWaveArticlesFromMigrations(db);
 
 interface KvEntry {
   value: unknown;
@@ -553,13 +556,19 @@ async function bootstrap(): Promise<void> {
   });
 
   app.get('/api/articles', (req, res) => {
-    const cached = kvGet<Article[]>('articles:published');
+    const cached = kvGet<Article[]>('articles:published:v2');
     if (cached) {
       sendJsonWithEtag(req, res, { source: 'KV_CACHE', items: cached });
       return;
     }
-    const published = db.articles.filter((a) => a.status === 'published');
-    kvSet('articles:published', published, 600);
+    const published = db.articles
+      .filter((a) => a.status === 'published')
+      .map((a) => ({
+        ...a,
+        content_markdown: '',
+        cta_slug: isArticleCtaLocked(a) ? null : a.cta_slug,
+      }));
+    kvSet('articles:published:v2', published, 600);
     sendJsonWithEtag(req, res, { source: 'D1_DATABASE', items: published });
   });
 
@@ -571,8 +580,10 @@ async function bootstrap(): Promise<void> {
       res.status(404).json({ error: 'Không tìm thấy bài viết.' });
       return;
     }
+    const locked = isArticleCtaLocked(article);
+    const safeItem = locked ? { ...article, cta_slug: null } : article;
     const seo = db.seoMeta.find((s) => s.entity_slug === article.slug) || null;
-    res.json({ item: article, seo });
+    sendJsonWithEtag(req, res, { item: safeItem, seo }, 300);
   });
 
   app.get('/api/funnel/ctas', (_req, res) => {

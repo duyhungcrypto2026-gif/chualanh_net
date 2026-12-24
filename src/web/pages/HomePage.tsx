@@ -41,6 +41,8 @@ export function HomePage({
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [visibleCount, setVisibleCount] = useState<number>(6);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -66,8 +68,21 @@ export function HomePage({
     return () => window.clearTimeout(timer);
   }, [query]);
 
-  const leadArticle = articles[0] || null;
-  const secondaryArticles = articles.slice(1);
+  const categories = Array.from(
+    new Map(
+      articles.map((a) => [a.category_name || 'Thực dưỡng hiện đại', a.category_name || 'Thực dưỡng hiện đại'])
+    ).values()
+  );
+
+  const filteredArticles =
+    activeCategory === 'all'
+      ? articles
+      : articles.filter((a) => (a.category_name || 'Thực dưỡng hiện đại') === activeCategory);
+
+  const leadArticle = filteredArticles[0] || articles[0] || null;
+  const allSecondaryArticles = filteredArticles.slice(1);
+  const secondaryArticles = allSecondaryArticles.slice(0, visibleCount);
+  const remainingCount = Math.max(0, allSecondaryArticles.length - secondaryArticles.length);
   const mainCta = ctas.find((c) => c.cta_slug === 'mua-thuc-pham-cau-5') || null;
 
   return (
@@ -325,13 +340,65 @@ export function HomePage({
         {/* 5. Editorial Front-Page Lead & Secondary Articles */}
         {leadArticle && (
           <section aria-label="Tạp chí tri thức mới nhất" className="space-y-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DCE2D7] pb-4">
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1D241F]">
-                Chuyên đề từ Ban Biên Tập
-              </h2>
-              <span className="text-xs text-[#536058]">
-                {articles.length} bài viết chuẩn minh bạch YMYL
-              </span>
+            <div className="space-y-4 border-b border-[#DCE2D7] pb-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1D241F]">
+                  Chuyên đề từ Ban Biên Tập
+                </h2>
+                <span className="text-xs text-[#536058]">
+                  {filteredArticles.length} / {articles.length} bài viết chuẩn minh bạch YMYL
+                </span>
+              </div>
+
+              {categories.length > 1 && (
+                <div
+                  role="tablist"
+                  aria-label="Lọc chuyên đề theo trụ cột"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeCategory === 'all'}
+                    onClick={() => {
+                      setActiveCategory('all');
+                      setVisibleCount(6);
+                    }}
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                      activeCategory === 'all'
+                        ? 'bg-[#1E4D3B] text-white border-[#1E4D3B]'
+                        : 'bg-[#FCFDFB] text-[#536058] border-[#DCE2D7] hover:border-[#1E4D3B]'
+                    }`}
+                  >
+                    Tất cả ({articles.length})
+                  </button>
+                  {categories.map((cat) => {
+                    const count = articles.filter(
+                      (a) => (a.category_name || 'Thực dưỡng hiện đại') === cat
+                    ).length;
+                    const active = activeCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => {
+                          setActiveCategory(cat);
+                          setVisibleCount(6);
+                        }}
+                        className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                          active
+                            ? 'bg-[#1E4D3B] text-white border-[#1E4D3B]'
+                            : 'bg-[#FCFDFB] text-[#536058] border-[#DCE2D7] hover:border-[#1E4D3B]'
+                        }`}
+                      >
+                        {cat} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Lead Story */}
@@ -428,8 +495,24 @@ export function HomePage({
               </div>
             )}
 
+            {remainingCount > 0 && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  data-testid="load-more-articles"
+                  onClick={() => setVisibleCount((n) => n + 12)}
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-xl border border-[#DCE2D7] bg-[#FCFDFB] text-sm font-semibold text-[#1E4D3B] hover:border-[#1E4D3B] hover:bg-[#ECEFE9] transition-colors"
+                >
+                  <span>Xem thêm chuyên đề ({remainingCount} bài còn lại)</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
             {/* Featured Micro Habit Swap */}
-            <MicroHabitSwapCard swap={leadArticle.micro_habit_swap} onNavigate={onNavigate} />
+            {leadArticle.micro_habit_swap?.after && (
+              <MicroHabitSwapCard swap={leadArticle.micro_habit_swap} onNavigate={onNavigate} />
+            )}
           </section>
         )}
 

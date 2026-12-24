@@ -1,0 +1,31 @@
+name = "chualanh-content-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[triggers]
+crons = ["0 1 * * *", "0 5 * * *", "0 9 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chualanh-db"
+database_id = "37341aeb-1f95-4c6c-93f8-2a710e685619"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "chualanh-r2"
+
+[[kv_namespaces]]
+binding = "CACHE_KV"
+id = "2aea464132bd46d28744aacea801b767"
+
+[ai]
+binding = "AI"
+
+[vars]
+DAILY_ARTICLE_LIMIT = "3"
+PUBLISH_MODE = "pending_review"
+GEMINI_MODEL = "gemini-2.5-flash"
+IMAGE_PROVIDER = "workers_ai"
+R2_PUBLIC_URL = "https://media.chualanh.net"
+SITE_URL = "https://chualanh.net"

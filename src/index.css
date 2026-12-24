@@ -48,6 +48,8 @@
   --cl-border-strong: #C8D2C2;
   --cl-warn: #8A5A2B;
   --cl-warn-bg: #F9F4EB;
+  --cl-earth: #8A5A2B;
+  --cl-earth-soft: #F7EFE6;
   --cl-danger: var(--accent-danger);
   --cl-danger-bg: #FBF2F2;
   --cl-ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
@@ -184,6 +186,8 @@ html[data-theme="night"] {
   --cl-border-strong: #3E4B42;
   --cl-warn: #DFB169;
   --cl-warn-bg: #272219;
+  --cl-earth: #DFB169;
+  --cl-earth-soft: #272219;
   --cl-danger-bg: #2E1D1D;
   color-scheme: dark;
   letter-spacing: 0.008em;
@@ -506,6 +510,258 @@ abbr.gl:focus-visible {
 
 .cl-redflag .cl-block-label {
   color: var(--accent-danger);
+}
+
+/* 10-Block Editorial HTML Articles (Wave 1 & Wave 2 — Morning Dew + Forest Night) */
+.cl-editorial-html h2 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-primary);
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+  scroll-margin-top: 6rem;
+}
+
+.cl-editorial-html h3 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.cl-editorial-html p {
+  margin-bottom: 1rem;
+  color: var(--ink-primary);
+}
+
+.cl-editorial-html ul,
+.cl-editorial-html ol {
+  padding-left: 1.35rem;
+  margin-bottom: 1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.cl-editorial-html ul {
+  list-style-type: disc;
+}
+
+.cl-editorial-html ol {
+  list-style-type: decimal;
+}
+
+.cl-editorial-html a {
+  color: var(--accent-pine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cl-editorial-html .cl-red-flags,
+.cl-editorial-html .cl-toxicity-alert {
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin: 28px 0;
+  background-color: var(--cl-danger-bg);
+  border: 1px solid color-mix(in srgb, var(--accent-danger) 32%, var(--border-hairline));
+}
+
+.cl-editorial-html .cl-red-flags h2,
+.cl-editorial-html .cl-red-flags h3,
+.cl-editorial-html .cl-toxicity-alert h2,
+.cl-editorial-html .cl-toxicity-alert h3 {
+  color: var(--accent-danger);
+  margin-top: 0;
+}
+
+.cl-editorial-html .cl-story {
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin: 26px 0;
+  background-color: var(--cl-cream);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ink-primary);
+}
+
+.cl-editorial-html .cl-geo-answer {
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin: 24px 0;
+  background-color: var(--cl-tint-sage);
+  border: 1px solid color-mix(in srgb, var(--accent-pine) 28%, var(--border-hairline));
+}
+
+.cl-editorial-html .cl-counterpoint {
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin: 28px 0;
+  background-color: var(--cl-warn-bg);
+  border: 1px solid color-mix(in srgb, var(--cl-warn) 32%, var(--border-hairline));
+}
+
+.cl-editorial-html .cl-counterpoint h2,
+.cl-editorial-html .cl-counterpoint h3 {
+  color: var(--cl-warn);
+  margin-top: 0;
+}
+
+.cl-editorial-html .cl-experiment {
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin: 28px 0;
+  background-color: var(--cl-tint-sage);
+  border: 1px solid color-mix(in srgb, var(--accent-pine) 30%, var(--border-hairline));
+}
+
+.cl-editorial-html .cl-experiment h2,
+.cl-editorial-html .cl-experiment h3 {
+  color: var(--accent-pine);
+  margin-top: 0;
+}
+
+.cl-editorial-html .cl-references {
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin: 28px 0;
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.9rem;
+}
+
+.cl-editorial-html .cl-references h2,
+.cl-editorial-html .cl-references h3 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.cl-editorial-html .cl-three-pillars,
+.cl-editorial-html .cl-cta-box,
+.cl-editorial-html .cl-ymyl-banner,
+.cl-editorial-html .cl-faq {
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin: 28px 0;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+}
+
+.cl-editorial-html .cl-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.cl-editorial-html .cl-pillar-card {
+  border-radius: 14px;
+  padding: 16px;
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-hairline);
+}
+
+.cl-editorial-html .cl-pillar-card h3 {
+  margin-top: 0;
+  font-size: 1rem;
+  color: var(--accent-pine);
+}
+
+.cl-editorial-html .cl-inline-figure,
+.cl-editorial-html .cl-diagram-box,
+.cl-editorial-html .cl-svg-diagram {
+  margin: 28px 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-card);
+  padding: 14px;
+}
+
+.cl-editorial-html .cl-inline-figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  cursor: zoom-in;
+}
+
+.cl-editorial-html figcaption {
+  margin-top: 10px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.cl-editorial-html .cl-table-wrap {
+  overflow-x: auto;
+  margin: 24px 0;
+  border-radius: 16px;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-card);
+}
+
+.cl-editorial-html .cl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.cl-editorial-html .cl-table th {
+  text-align: left;
+  padding: 12px 14px;
+  background-color: var(--bg-soft);
+  color: var(--ink-primary);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.cl-editorial-html .cl-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  vertical-align: top;
+}
+
+.cl-editorial-html .cl-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.cl-editorial-html .cl-faq-item {
+  border-radius: 14px;
+  padding: 14px 16px;
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-hairline);
+  margin-top: 10px;
+}
+
+.cl-editorial-html .cl-faq-item summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink-primary);
+}
+
+.cl-editorial-html .cl-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  margin-top: 10px;
+  border-radius: 14px;
+  background-color: var(--accent-pine);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cl-editorial-html .cl-ymyl-banner {
+  background-color: var(--cl-cream);
+  font-size: 0.875rem;
+  color: var(--ink-muted);
 }
 
 /* Compositor-Only Breathing Circle Transitions */

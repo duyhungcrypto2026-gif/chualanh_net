@@ -12,6 +12,7 @@ import {
   auditYmylContent,
   buildFunnelRedirectUrl,
   extractSafeRefererPath,
+  isArticleCtaLocked,
   isBotUserAgent,
   isSafeHttpUrl,
   resolveSafeHerbCtaSlug,
@@ -74,7 +75,9 @@ const ALL_CACHE_KEYS = [
   'seo:llms',
   'seo:llms-full',
   'seo:registry',
+  'seo:registry:v2',
   'articles:published',
+  'articles:published:v2',
   'foods:list:all',
   'foods:list:prefer_q5',
   'foods:list:avoid_q3',
@@ -344,11 +347,15 @@ async function loadSeoEntriesFromD1(env: Env): Promise<SeoGeoMetadata[]> {
 }
 
 async function loadSeoCatalogSnapshotFromD1(env: Env): Promise<SeoCatalogSnapshot> {
-  const { data } = await getOrSetCache<SeoCatalogSnapshot>(env.KV, 'seo:registry', 43200, async () => {
+  const { data } = await getOrSetCache<SeoCatalogSnapshot>(env.KV, 'seo:registry:v2', 43200, async () => {
     const [seoMeta, artRows, foodRows, herbRows, protoRows, stepRows, condRows] = await Promise.all([
       loadSeoEntriesFromD1(env),
       env.DB.prepare(
-        `SELECT a.*, c.name as category_name, au.display_name as author_name
+        `SELECT a.id, a.slug, a.title, a.title_unsigned, a.category_id, a.status, a.excerpt,
+                a.geo_direct_answer, a.reading_time_min, a.cover_image_url, a.cta_slug,
+                a.ymyl_verified, a.health_sensitive, a.published_at, a.updated_at,
+                a.reviewed_by_note, a.reviewed_at, a.source_ku_codes_json,
+                c.name as category_name, au.display_name as author_name
          FROM articles a
          LEFT JOIN article_categories c ON c.id = a.category_id
          LEFT JOIN authors au ON au.id = a.author_id
@@ -375,17 +382,18 @@ async function loadSeoCatalogSnapshotFromD1(env: Env): Promise<SeoCatalogSnapsho
       status: String(r.status || 'published') as Article['status'],
       excerpt: String(r.excerpt || ''),
       geo_direct_answer: String(r.geo_direct_answer || ''),
-      content_markdown: String(r.content_markdown || ''),
-      micro_habit_swap: safeJsonParse(r.micro_habit_swap_json, {
+      content_markdown: '',
+      micro_habit_swap: {
         before: '',
         after: '',
         impact: '',
         timeNeeded: '',
-      }),
+      },
       reading_time_min: Number(r.reading_time_min || 4),
       cover_image_url: r.cover_image_url ? String(r.cover_image_url) : null,
-      cta_slug: r.cta_slug ? String(r.cta_slug) : null,
+      cta_slug: isArticleCtaLocked({ slug: String(r.slug) }) ? null : r.cta_slug ? String(r.cta_slug) : null,
       ymyl_verified: Number(r.ymyl_verified) === 1,
+      health_sensitive: Number(r.health_sensitive) === 1,
       published_at: String(r.published_at || DEFAULT_STABLE_LASTMOD),
       updated_at: String(r.updated_at || r.published_at || DEFAULT_STABLE_LASTMOD),
       reviewed_by_note: r.reviewed_by_note ? String(r.reviewed_by_note) : null,
@@ -1266,9 +1274,13 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
     }
 
     if (pathname === '/api/articles' && request.method === 'GET') {
-      const result = await getOrSetCache(env.KV, 'articles:published', 600, async () => {
+      const result = await getOrSetCache(env.KV, 'articles:published:v2', 600, async () => {
         const { results } = await env.DB.prepare(
-          `SELECT a.*, c.name as category_name, au.display_name as author_name
+          `SELECT a.id, a.slug, a.title, a.title_unsigned, a.category_id, a.author_id,
+                  a.status, a.excerpt, a.geo_direct_answer, a.reading_time_min,
+                  a.cover_image_url, a.cta_slug, a.ymyl_verified, a.health_sensitive,
+                  a.published_at, a.reviewed_by_note, a.reviewed_at, a.source_ku_codes_json,
+                  a.updated_at, c.name as category_name, au.display_name as author_name
            FROM articles a
            LEFT JOIN article_categories c ON c.id = a.category_id
            LEFT JOIN authors au ON au.id = a.author_id
@@ -1277,11 +1289,14 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         ).all<Record<string, unknown>>();
         return results.map((r) => ({
           ...r,
+          content_markdown: '',
           category_name: String(r.category_name || 'Thực dưỡng hiện đại'),
           author_name: String(r.author_name || 'Ban Biên Tập chualanh.net'),
-          micro_habit_swap: safeJsonParse(r.micro_habit_swap_json, {}),
+          micro_habit_swap: { before: '', after: '', impact: '', timeNeeded: '' },
           source_ku_codes: safeJsonParse<string[]>(r.source_ku_codes_json, []),
+          cta_slug: isArticleCtaLocked({ slug: String(r.slug) }) ? null : r.cta_slug ? String(r.cta_slug) : null,
           ymyl_verified: Number(r.ymyl_verified) === 1,
+          health_sensitive: Number(r.health_sensitive) === 1,
         }));
       });
       return jsonWithEtag(request, { source: result.source, items: result.data }, cors);
@@ -1305,13 +1320,17 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
       const seoRow = await env.DB.prepare('SELECT * FROM seo_geo_metadata WHERE entity_slug = ? LIMIT 1')
         .bind(slug)
         .first<Record<string, unknown>>();
+      const bodyStr = String(row.content_markdown || '');
+      const locked = isArticleCtaLocked({ slug, content_markdown: bodyStr });
       const item = {
         ...row,
         category_name: String(row.category_name || 'Thực dưỡng hiện đại'),
         author_name: String(row.author_name || 'Ban Biên Tập chualanh.net'),
         micro_habit_swap: safeJsonParse(row.micro_habit_swap_json, {}),
         source_ku_codes: safeJsonParse<string[]>(row.source_ku_codes_json, []),
+        cta_slug: locked ? null : row.cta_slug ? String(row.cta_slug) : null,
         ymyl_verified: Number(row.ymyl_verified) === 1,
+        health_sensitive: Number(row.health_sensitive) === 1,
       };
       const seo = seoRow
         ? {
@@ -1320,7 +1339,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
             is_indexable: Number(seoRow.is_indexable) === 1,
           }
         : null;
-      return jsonResponse({ item, seo }, 200, cors);
+      return jsonWithEtag(request, { item, seo }, cors, 300);
     }
 
     if (pathname === '/api/funnel/ctas' && request.method === 'GET') {

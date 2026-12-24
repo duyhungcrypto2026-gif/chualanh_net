@@ -64,6 +64,12 @@ interface ScheduledEvent {
   scheduledTime: number;
 }
 
+interface ScheduledController {
+  cron: string;
+  scheduledTime: number;
+  noRetry?: () => void;
+}
+
 interface HTMLRewriterElement {
   setInnerContent(content: string, options?: { html?: boolean }): HTMLRewriterElement;
   setAttribute(name: string, value: string): HTMLRewriterElement;
