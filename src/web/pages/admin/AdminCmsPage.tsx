@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   BookMarked,
   BookOpen,
+  Bot,
   FileText,
   GitBranch,
   Globe,
@@ -19,6 +20,7 @@ import { useAdminAuth } from '../../hooks/useAdminAuth';
 import { apiClient, ApiUnauthorizedError, type AdminDashboardResponse } from '../../services/api';
 import { AdminFunnelPanel } from './AdminFunnelPanel';
 import { AdminAiStudioPanel } from './AdminAiStudioPanel';
+import { AdminContentFactoryPanel } from './AdminContentFactoryPanel';
 import {
   AdminContentPanel,
   AdminMediaR2Panel,
@@ -33,6 +35,7 @@ import { AdminGlossaryDiagramsPanel } from './AdminGlossaryDiagramsPanel';
 
 export type AdminSection =
   | 'dashboard'
+  | 'content-factory'
   | 'articles'
   | 'foods'
   | 'herbs'
@@ -50,6 +53,12 @@ const SIDEBAR_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'dashboard', path: '/admin', label: 'Tổng quan', icon: LayoutDashboard },
+  {
+    id: 'content-factory',
+    path: '/admin/content-factory',
+    label: 'Nhà máy bài tự động',
+    icon: Bot,
+  },
   { id: 'articles', path: '/admin/articles', label: 'Bài viết CMS', icon: FileText },
   { id: 'foods', path: '/admin/foods', label: 'Thực phẩm Câu 3/5', icon: Utensils },
   { id: 'herbs', path: '/admin/herbs', label: 'Dược thảo Úc', icon: Leaf },
@@ -323,6 +332,15 @@ export function AdminCmsPage({
                 </ul>
               </section>
             </div>
+          )}
+
+          {activeSection === 'content-factory' && (
+            <AdminContentFactoryPanel
+              token={adminToken}
+              onUnauthorized={handleUnauthorized}
+              onDataMutated={onDataMutated}
+              onNavigate={onNavigate}
+            />
           )}
 
           {activeSection === 'articles' && (

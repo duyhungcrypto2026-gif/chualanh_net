@@ -106,7 +106,13 @@ describe('Security Hardening, Magic-Byte Validation & API Contract Parity', () =
 
   it('API Contract Parity: every endpoint called by src/web/services/api.ts exists in src/worker.ts', () => {
     const apiClientSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/web/services/api.ts'), 'utf-8');
-    const workerSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/worker.ts'), 'utf-8');
+    const mainWorkerSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/worker.ts'), 'utf-8');
+    const contentFactoryWorkerSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/modules/content-factory/workerRoutes.ts'),
+      'utf-8'
+    );
+    expect(mainWorkerSrc.includes('handleAdminContentFactoryRoute')).toBe(true);
+    const workerSrc = `${mainWorkerSrc}\n${contentFactoryWorkerSrc}`;
 
     // Extract all static/template API paths from api.ts
     const rawMatches = apiClientSrc.match(/['"`]\/api\/[^'"`?]+/g) || [];

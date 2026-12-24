@@ -39,6 +39,11 @@ import {
   runGroundedAiEditorialPipeline,
 } from './modules/ai-content-factory/domain/pipeline';
 import {
+  adaptMainEnvToContentWorker,
+  handleAdminContentFactoryRoute,
+} from './modules/content-factory/workerRoutes';
+import { runContentFactoryCycle } from '../workers/content-worker/src/pipeline';
+import {
   buildR2ObjectKey,
   buildR2PublicUrl,
   computeSha256Hex,
@@ -1455,6 +1460,12 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
       return jsonResponse({ indexed }, 200, cors);
     }
 
+    // Admin Content Factory (Automated Gemini + Workers AI + YMYL 10-block pipeline)
+    const contentFactoryRes = await handleAdminContentFactoryRoute(request, pathname, env, cors);
+    if (contentFactoryRes) {
+      return contentFactoryRes;
+    }
+
     // Admin Articles CRUD (/api/admin/articles)
     if (pathname === '/api/admin/articles' && request.method === 'GET') {
       const { results } = await env.DB.prepare(
@@ -1524,7 +1535,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         excerpt: body.excerpt?.trim() || '',
         bodyText: body.content_markdown.trim(),
       });
-      invalidateCacheKeys(env.KV, ctx, ['articles:published', 'seo:registry', 'seo:sitemap', 'seo:llms', 'seo:llms-full']);
+      invalidateCacheKeys(env.KV, ctx, ['articles:published:v2', 'articles:published', 'seo:registry:v2', 'seo:registry', 'seo:sitemap', 'seo:llms', 'seo:llms-full']);
       writeAuditLog(env, ctx, 'ARTICLE_CREATE', 'article', id, `Tạo bài viết "${body.title.trim()}" (${status})`);
       return jsonResponse({ item: { id, slug, status } }, 201, cors);
     }
@@ -1578,7 +1589,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         excerpt,
         bodyText: md,
       });
-      invalidateCacheKeys(env.KV, ctx, ['articles:published', 'seo:registry', 'seo:sitemap', 'seo:llms', 'seo:llms-full']);
+      invalidateCacheKeys(env.KV, ctx, ['articles:published:v2', 'articles:published', 'seo:registry:v2', 'seo:registry', 'seo:sitemap', 'seo:llms', 'seo:llms-full']);
       writeAuditLog(env, ctx, 'ARTICLE_UPDATE', 'article', id, `Cập nhật bài viết "${title}" -> ${status}`);
       return jsonResponse({ updated: true, id }, 200, cors);
     }
@@ -1590,7 +1601,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
       const id = decodeURIComponent(pathname.split('/').pop() || '');
       await env.DB.prepare('DELETE FROM articles WHERE id = ?').bind(id).run();
       deleteSearchFts(env, ctx, id);
-      invalidateCacheKeys(env.KV, ctx, ['articles:published', 'seo:registry', 'seo:sitemap', 'seo:llms', 'seo:llms-full']);
+      invalidateCacheKeys(env.KV, ctx, ['articles:published:v2', 'articles:published', 'seo:registry:v2', 'seo:registry', 'seo:sitemap', 'seo:llms', 'seo:llms-full']);
       writeAuditLog(env, ctx, 'ARTICLE_DELETE', 'article', id, `Xóa bài viết ${id}`);
       return jsonResponse({ deleted: true, id }, 200, cors);
     }
@@ -2177,7 +2188,7 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
         excerpt: String(artRow.excerpt || ''),
         bodyText: String(artRow.content_markdown || ''),
       });
-      invalidateCacheKeys(env.KV, ctx, ['articles:published', 'seo:registry', 'seo:sitemap', 'seo:llms', 'seo:llms-full']);
+      invalidateCacheKeys(env.KV, ctx, ['articles:published:v2', 'articles:published', 'seo:registry:v2', 'seo:registry', 'seo:sitemap', 'seo:llms', 'seo:llms-full']);
       writeAuditLog(
         env,
         ctx,
@@ -2468,31 +2479,34 @@ export default {
       "DELETE FROM funnel_click_events WHERE clicked_at < datetime('now', '-180 days')"
     ).run();
 
-    // 3. Daily 01:00 UTC Cron: Process max 1 queued AI job (always saves in 'review', never auto-publishes)
+    // 3. Automated Content Factory Cron (08:00, 12:00, 16:00 ICT; capped by DAILY_ARTICLE_LIMIT = 1-3)
     if (!env.GEMINI_API_KEY?.trim()) {
       return;
     }
 
-    const queued = await env.DB.prepare(
-      "SELECT id FROM ai_editorial_jobs WHERE status = 'queued' ORDER BY created_at ASC LIMIT 1"
-    ).first<{ id: string }>();
-
-    if (!queued) {
-      return;
-    }
-
     try {
-      await executeAiJobInD1(env, ctx, queued.id);
-    } catch (err) {
-      const msg =
-        err instanceof Error && err.message.includes('giới hạn')
-          ? err.message
-          : 'Lỗi khi chạy Cron AI Pipeline.';
-      await env.DB.prepare(
-        "UPDATE ai_editorial_jobs SET status = 'failed', error_message = ?, updated_at = datetime('now') WHERE id = ?"
-      )
-        .bind(msg, queued.id)
-        .run();
+      await runContentFactoryCycle(adaptMainEnvToContentWorker(env), 'cron');
+    } catch {
+      // Fallback to legacy ai_editorial_jobs queue if content_queue migration is not yet applied
+      const queued = await env.DB.prepare(
+        "SELECT id FROM ai_editorial_jobs WHERE status = 'queued' ORDER BY created_at ASC LIMIT 1"
+      ).first<{ id: string }>();
+
+      if (queued) {
+        try {
+          await executeAiJobInD1(env, ctx, queued.id);
+        } catch (err) {
+          const msg =
+            err instanceof Error && err.message.includes('giới hạn')
+              ? err.message
+              : 'Lỗi khi chạy Cron AI Pipeline.';
+          await env.DB.prepare(
+            "UPDATE ai_editorial_jobs SET status = 'failed', error_message = ?, updated_at = datetime('now') WHERE id = ?"
+          )
+            .bind(msg, queued.id)
+            .run();
+        }
+      }
     }
   },
 };

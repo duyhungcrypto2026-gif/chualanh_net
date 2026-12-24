@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "cf:preview": "wrangler dev",
     "deploy": "wrangler deploy",
+    "deploy:full": "wrangler d1 migrations apply chualanh-db --remote && wrangler deploy",
+    "deploy:content-worker": "wrangler deploy --config workers/content-worker/wrangler.toml",
     "db:migrate:remote": "wrangler d1 migrations apply chualanh-db --remote",
     "db:migrate:local": "wrangler d1 migrations apply chualanh-db --local",
     "db:seed:bootstrap:remote": "wrangler d1 execute chualanh-db --remote --file=./seed/bootstrap.sql",

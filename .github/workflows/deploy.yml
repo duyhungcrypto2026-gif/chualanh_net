@@ -29,7 +29,9 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: TypeScript typecheck
-        run: npm run typecheck
+        run: |
+          npm run typecheck
+          npx tsc -p workers/content-worker/tsconfig.json --noEmit
 
       - name: Run Vitest unit & contract tests
         run: npm run test
@@ -51,3 +53,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy Automated Content Worker (chualanh-content-worker)
+        run: npx --yes wrangler@4 deploy --config workers/content-worker/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+

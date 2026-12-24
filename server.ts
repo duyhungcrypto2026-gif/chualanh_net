@@ -7,6 +7,7 @@ import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import { createInitialSeedState } from './src/data/seedData.ts';
 import { loadWaveArticlesFromMigrations } from './src/server/loadWaveArticlesFromMigrations.ts';
+import { registerContentFactoryRoutes } from './src/server/contentFactoryRoutes.ts';
 import { constantTimeEqual, extractBearerToken } from './src/shared/auth.ts';
 import { removeVietnameseAccents, slugifyVietnamese } from './src/shared/http.ts';
 import {
@@ -797,6 +798,8 @@ async function bootstrap(): Promise<void> {
   };
   app.delete('/api/articles/:id', requireAdmin, handleDeleteArticle);
   app.delete('/api/admin/articles/:id', requireAdmin, handleDeleteArticle);
+
+  registerContentFactoryRoutes({ app, db, requireAdmin, kvPurge, logAudit });
 
   // Admin Foods CRUD
   app.get('/api/admin/foods', requireAdmin, (_req, res) => {

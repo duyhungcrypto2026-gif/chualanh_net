@@ -45,6 +45,76 @@ export interface AdminDashboardResponse {
   auditLogs: CmsAuditLog[];
 }
 
+export interface ContentFactoryQueueItem {
+  id: string;
+  topic_title: string;
+  category_slug: string;
+  category_id: string;
+  target_keywords?: string;
+  risk_level: 'low' | 'moderate_ymyl' | 'high_toxicity_risk';
+  priority: number;
+  status: 'queued' | 'processing' | 'done' | 'failed' | 'skipped';
+  source?: string;
+  article_slug?: string | null;
+  error_message?: string | null;
+  created_at?: string;
+}
+
+export interface ContentFactoryPendingArticle {
+  id: string;
+  slug: string;
+  title: string;
+  category_id: string;
+  status: string;
+  reading_time_min?: number;
+  cta_slug?: string | null;
+  health_sensitive?: number | boolean;
+  reviewed_by_note?: string;
+  updated_at?: string;
+}
+
+export interface ContentFactoryRunLog {
+  id: string;
+  run_date_ict: string;
+  trigger_source: string;
+  queue_id?: string | null;
+  article_slug?: string | null;
+  status: string;
+  publish_status?: string | null;
+  word_count?: number;
+  blocker_count?: number;
+  warning_count?: number;
+  image_provider?: string | null;
+  duration_ms?: number;
+  error_message?: string | null;
+  created_at?: string;
+}
+
+export interface ContentFactoryStatusResponse {
+  ok: boolean;
+  tablesReady: boolean;
+  geminiConfigured: boolean;
+  workersAiBound: boolean;
+  publishedArticlesCount: number;
+  runDateIct: string;
+  quota: {
+    usedToday: number;
+    dailyLimit: number;
+    remainingToday: number;
+  };
+  config: {
+    publishMode: 'pending_review' | 'auto_publish';
+    geminiModel: string;
+    imageProvider: 'workers_ai' | 'gemini_imagen';
+    cronsIct: string[];
+  };
+  queueSummary: Record<string, number>;
+  queueItems: ContentFactoryQueueItem[];
+  pendingReviewArticles: ContentFactoryPendingArticle[];
+  recentRuns: ContentFactoryRunLog[];
+}
+
+
 export class ApiUnauthorizedError extends Error {
   constructor(message = 'Phiên quản trị không hợp lệ hoặc đã hết hạn.') {
     super(message);
@@ -393,4 +463,44 @@ export const apiClient = {
       },
       token
     ),
+
+  // Admin Automated Content Factory (Worker + Cron + D1 Queue)
+  getContentFactoryStatus: (token: string) =>
+    requestJson<ContentFactoryStatusResponse>('/api/admin/content-factory/status', {}, token),
+  enqueueContentFactoryTopics: (
+    token: string,
+    items: Array<{
+      topic_title: string;
+      category_slug: string;
+      target_keywords?: string;
+      risk_level?: 'low' | 'moderate_ymyl' | 'high_toxicity_risk';
+      priority?: number;
+    }>
+  ) =>
+    requestJson<{
+      ok: boolean;
+      insertedCount: number;
+      inserted: Array<{ id: string; topic_title: string; category_id: string }>;
+      errors?: string[];
+    }>(
+      '/api/admin/content-factory/queue',
+      { method: 'POST', body: JSON.stringify({ items }) },
+      token
+    ),
+  triggerContentFactory: (token: string) =>
+    requestJson<{
+      ok: boolean;
+      status: string;
+      runId?: string;
+      articleSlug?: string;
+      publishStatus?: string;
+      wordCount?: number;
+      reason?: string;
+    }>('/api/admin/content-factory/trigger', { method: 'POST' }, token),
+  approveContentFactoryArticle: (token: string, slug: string) =>
+    requestJson<{
+      ok: boolean;
+      message?: string;
+      article?: { slug: string; title: string; publishedAt: string; url: string };
+    }>(`/api/admin/content-factory/approve/${encodeURIComponent(slug)}`, { method: 'POST' }, token),
 };

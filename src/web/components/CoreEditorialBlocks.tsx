@@ -11,6 +11,24 @@ function buildResponsiveWebpSrcSet(src: string): string | undefined {
   return `${mobileSrc} 640w, ${src} 1200w`;
 }
 
+const BUNDLED_BOTANICAL_FALLBACKS = [
+  '/src/assets/images/hero_macrobiotic_table_1797954987266.webp',
+  '/src/assets/images/foods_whole_grains_1797954989895.webp',
+  '/src/assets/images/herbs_australian_botanical_1797954988830.webp',
+  '/src/assets/images/protocol_morning_breath_1797954990975.webp',
+  '/src/assets/images/cover_01_macrobiotic_comparison_1797999169792.webp',
+  '/src/assets/images/cover_02_integrated_medicine_1797999169820.webp',
+  '/src/assets/images/cover_03_yin_yang_kitchen_1797999170192.webp',
+];
+
+function pickDeterministicFallback(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return BUNDLED_BOTANICAL_FALLBACKS[hash % BUNDLED_BOTANICAL_FALLBACKS.length];
+}
+
 export function EditorialImage({
   src,
   alt,
@@ -30,9 +48,22 @@ export function EditorialImage({
   watermarked?: boolean;
   sizes?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [fallbackStage, setFallbackStage] = useState<0 | 1 | 2>(0);
+  const [prevSrc, setPrevSrc] = useState(src);
 
-  if (!src || failed) {
+  if (prevSrc !== src) {
+    setPrevSrc(src);
+    setFallbackStage(0);
+  }
+
+  const resolvedSrc =
+    fallbackStage === 0 && src
+      ? src
+      : fallbackStage <= 1
+      ? pickDeterministicFallback(`${src || ''}|${alt}`)
+      : null;
+
+  if (!resolvedSrc || fallbackStage === 2) {
     return (
       <div
         className={`${aspectClass} ${className} flex flex-col items-center justify-center bg-[#ECEFE9] border border-[#DCE2D7] text-[#536058] px-6 text-center`}
@@ -44,12 +75,12 @@ export function EditorialImage({
     );
   }
 
-  const srcSet = buildResponsiveWebpSrcSet(src);
+  const srcSet = buildResponsiveWebpSrcSet(resolvedSrc);
 
   return (
     <div className={`relative ${aspectClass} ${className} overflow-hidden bg-[#ECEFE9]`}>
       <img
-        src={src}
+        src={resolvedSrc}
         srcSet={srcSet}
         sizes={srcSet ? sizes : undefined}
         alt={alt}
@@ -57,7 +88,12 @@ export function EditorialImage({
         loading={eager ? 'eager' : 'lazy'}
         fetchPriority={eager ? 'high' : undefined}
         decoding="async"
-        onError={() => setFailed(true)}
+        onError={() =>
+          setFallbackStage((stage) => {
+            if (stage === 0 && src && !src.startsWith('/src/assets/images/')) return 1;
+            return 2;
+          })
+        }
         className={`w-full h-full object-cover ${
           hoverZoom ? 'transition-transform duration-500 ease-out group-hover:scale-[1.02]' : ''
         }`}

@@ -255,7 +255,9 @@ function AppShell() {
     if (isAdminRoute) {
       const sub = normalizedPath.slice('/admin'.length).replace(/^\//, '');
       const initialSection =
-        sub === 'articles' || sub === 'content'
+        sub === 'content-factory'
+          ? 'content-factory'
+          : sub === 'articles' || sub === 'content'
           ? 'articles'
           : sub === 'foods'
           ? 'foods'
