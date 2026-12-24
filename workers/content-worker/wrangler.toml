@@ -1,0 +1,46 @@
+name = "chualanh-content-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Chạy 3 khung giờ/ngày theo giờ Việt Nam (UTC+7):
+# 01:00 UTC = 08:00 ICT | 05:00 UTC = 12:00 ICT | 09:00 UTC = 16:00 ICT
+# Mỗi nhịp Cron chỉ xử lý ĐÚNG 1 bài để an toàn tuyệt đối với giới hạn thời gian Worker.
+# Chỉnh DAILY_ARTICLE_LIMIT ("1", "2", hoặc "3") để kiểm soát số bài/ngày.
+[triggers]
+crons = ["0 1 * * *", "0 5 * * *", "0 9 * * *"]
+
+[vars]
+DAILY_ARTICLE_LIMIT = "3"
+# "pending_review" (khuyến nghị cho YMYL: lưu nháp chờ duyệt) hoặc "auto_publish" (tự đăng khi 0 Blocker)
+# Lưu ý: Bài có risk_level = "high_toxicity_risk" LUÔN khóa CTA và bắt buộc pending_review.
+PUBLISH_MODE = "pending_review"
+GEMINI_MODEL = "gemini-2.5-flash"
+# "workers_ai" (miễn phí trong Cloudflare Workers AI) hoặc "gemini_imagen"
+IMAGE_PROVIDER = "workers_ai"
+R2_PUBLIC_URL = "https://media.chualanh.net"
+SITE_URL = "https://chualanh.net"
+
+# Dùng chung trực tiếp D1, R2 và KV với web chualanh.net (cùng tài khoản Cloudflare)
+[[d1_databases]]
+binding = "DB"
+database_name = "chualanh-db"
+database_id = "37341aeb-1f95-4c6c-93f8-2a710e685619"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "chualanh-r2"
+
+[[kv_namespaces]]
+binding = "CACHE_KV"
+id = "5e80acd6811646889778f885845338e6"
+
+# Cloudflare Workers AI — tạo ảnh minh họa trực tiếp nội mạng Cloudflare
+[ai]
+binding = "AI"
+
+# Khai báo Secrets bằng lệnh CLI (KHÔNG lưu key trong file này):
+# npx wrangler secret put GEMINI_API_KEY
+# npx wrangler secret put ADMIN_API_SECRET
+# (Tùy chọn) npx wrangler secret put TELEGRAM_BOT_TOKEN
+# (Tùy chọn) npx wrangler secret put TELEGRAM_CHAT_ID
