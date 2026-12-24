@@ -73,7 +73,7 @@ export function resolveCircadianSlot(date: Date): CircadianSlot {
       id: 'late_night',
       label: 'Khung giờ Phục hồi Ban Đêm',
       timeWindow: '22:00 – 05:30',
-      suggestion: 'Bật Chế độ Đọc Đêm Ấm (Sepia) dịu mắt & ưu tiên nghỉ ngơi sớm phục hồi cơ thể.',
+      suggestion: 'Bật Chế độ Đọc Đêm Ấm dịu mắt & ưu tiên nghỉ ngơi sớm phục hồi cơ thể.',
       actionLabel: 'Phác đồ Nhịp sinh học',
       route: '/phac-do',
       suggestNightMode: true,
@@ -142,34 +142,48 @@ export function LiveCircadianBanner({ onNavigate }: { onNavigate: (path: string)
     <div
       data-testid="live-circadian-banner"
       aria-label="Gợi ý nhịp sinh học theo giờ thiết bị"
-      className="bg-[#EFECE4] border-b border-[#E2DDD2]"
+      className="bg-[#ECEFE9] border-b border-[#DCE2D7]"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Icon className="w-4 h-4 text-[#1A4731] shrink-0" aria-hidden="true" />
-          <span className="font-mono tabular-nums font-semibold text-[#1A4731] shrink-0">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2.5 text-xs">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <Icon className="w-4 h-4 text-[#1E4D3B] shrink-0" aria-hidden="true" />
+          <span className="font-mono tabular-nums font-semibold text-[#1E4D3B] shrink-0">
             {hh}:{mm}
           </span>
-          <span className="hidden sm:inline font-semibold text-[#1C1B18] shrink-0">
+          <span className="font-semibold text-[#1D241F] truncate sm:shrink-0">
             {slot.label}
           </span>
-          <span className="text-[#57534A] truncate">{slot.suggestion}</span>
+          <span aria-hidden="true" className="hidden md:inline text-[#536058]">
+            ·
+          </span>
+          <span className="hidden md:inline text-[#536058] truncate">{slot.suggestion}</span>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          {slot.suggestNightMode && !warmNight && (
-            <button
-              type="button"
-              onClick={toggleWarmNight}
-              className="text-xs font-medium text-[#1A4731] underline underline-offset-2 hover:opacity-80 whitespace-nowrap"
-            >
-              Bật Đêm Ấm
-            </button>
-          )}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={toggleWarmNight}
+            aria-label={warmNight ? 'Chuyển sang ánh sáng Ban ngày dịu nhẹ' : 'Bật Chế độ Đọc Đêm Ấm'}
+            aria-pressed={warmNight}
+            data-testid="warm-night-toggle"
+            className="min-h-[32px] px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#DCE2D7] bg-[#FCFDFB] text-xs font-medium text-[#536058] hover:text-[#1E4D3B] hover:border-[#1E4D3B]/40 transition-colors whitespace-nowrap"
+          >
+            {warmNight ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-[#DFB169]" aria-hidden="true" />
+                <span>Ban ngày</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-[#1E4D3B]" aria-hidden="true" />
+                <span>Đêm ấm</span>
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={() => onNavigate(slot.route)}
-            className="inline-flex items-center gap-1 font-semibold text-[#1A4731] hover:underline whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1 font-semibold text-[#1E4D3B] hover:underline whitespace-nowrap"
           >
             <span>{slot.actionLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

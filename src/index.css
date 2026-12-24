@@ -5,61 +5,84 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-paper: #F8F6F1;
-  --color-paper-soft: #EFECE4;
-  --color-ink: #1C1B18;
-  --color-ink-muted: #57534A;
-  --color-forest: #1A4731;
-  --color-forest-deep: #133524;
-  --color-sage: #4A6B58;
-  --color-crimson: #9F2B2B;
-  --color-hairline: #E2DDD2;
+  /* Morning Dew & Botanical Sanctuary (60-30-10 Nature Palette) */
+  --color-paper: #F6F7F4;
+  --color-paper-soft: #ECEFE9;
+  --color-ink: #1D241F;
+  --color-ink-muted: #536058;
+  --color-forest: #1E4D3B;
+  --color-forest-deep: #163B2D;
+  --color-sage: #52735F;
+  --color-crimson: #9A3434;
+  --color-hairline: #DCE2D7;
 }
 
 :root {
-  --article-font-size: 17px;
-  --article-line-height: 1.82;
-  --cl-cream: #FAF8F5;
-  --cl-surface: #FFFFFF;
-  --cl-ink: #1C1B18;
-  --cl-ink-muted: #57534A;
-  --cl-leaf: #1A4731;
-  --cl-leaf-soft: #3D634E;
-  --cl-badge-bg: #1A4731;
-  --cl-border: #DDD7CB;
-  --cl-warn: #8C5A2B;
-  --cl-warn-bg: #FBF4E7;
-  --cl-danger: #9F2B2B;
-  --cl-danger-bg: #FDF4F4;
+  --article-font-size: 17.5px;
+  --article-line-height: 1.85;
+  --cl-canvas: #F6F7F4;
+  --cl-cream: #F1F4EE;
+  --cl-surface: #FCFDFB;
+  --cl-surface-soft: #ECEFE9;
+  --cl-tint-sage: #E6EFE9;
+  --cl-ink: #1D241F;
+  --cl-ink-muted: #536058;
+  --cl-leaf: #1E4D3B;
+  --cl-leaf-soft: #52735F;
+  --cl-badge-bg: #1E4D3B;
+  --cl-border: #DCE2D7;
+  --cl-border-strong: #C8D2C2;
+  --cl-warn: #8A5A2B;
+  --cl-warn-bg: #F9F4EB;
+  --cl-danger: #9A3434;
+  --cl-danger-bg: #FBF2F2;
+  --cl-ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html[data-font-scale="sm"] {
   --article-font-size: 15.5px;
-  --article-line-height: 1.75;
+  --article-line-height: 1.78;
 }
 
 html[data-font-scale="md"] {
   --article-font-size: 17.5px;
-  --article-line-height: 1.82;
+  --article-line-height: 1.85;
 }
 
 html[data-font-scale="lg"] {
   --article-font-size: 20px;
-  --article-line-height: 1.88;
+  --article-line-height: 1.9;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background-color: var(--cl-canvas);
+    color: var(--cl-ink);
     scroll-behavior: smooth;
-    transition: background-color 220ms ease, color 220ms ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 260ms ease, color 260ms ease;
+  }
+
+  body {
+    background-color: var(--cl-canvas);
+    color: var(--cl-ink);
   }
 
   h1, h2, h3, .font-editorial {
     font-family: var(--font-serif);
     text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--cl-leaf);
+  }
+
+  ::selection {
+    background-color: rgba(30, 77, 59, 0.16);
+    color: var(--cl-ink);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -68,6 +91,7 @@ html[data-font-scale="lg"] {
     }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -79,112 +103,227 @@ html[data-font-scale="lg"] {
   line-height: var(--article-line-height);
 }
 
-/* Warm Night Mode (Sepia-Night — blue-light friendly evening reading) */
-html[data-theme="sepia-night"] {
-  --color-paper: #1C1915;
-  --color-paper-soft: #26211B;
-  --color-ink: #EDE6D8;
-  --color-ink-muted: #B9AFA0;
-  --color-hairline: #3A332A;
-  --cl-cream: #221E19;
-  --cl-surface: #28231D;
-  --cl-ink: #EDE6D8;
-  --cl-ink-muted: #B9AFA0;
-  --cl-leaf: #8FC0A2;
-  --cl-leaf-soft: #2E5440;
-  --cl-badge-bg: #1F4E37;
-  --cl-border: #3E372D;
-  --cl-warn: #D9A75A;
-  --cl-warn-bg: #2E251A;
-  --cl-danger: #F09595;
-  --cl-danger-bg: #341E1E;
+/* Soft botanical card hover & calm sanctuary surfaces */
+.sanctuary-card {
+  background-color: var(--cl-surface);
+  border: 1px solid var(--cl-border);
+  transition:
+    transform 240ms var(--cl-ease-calm),
+    border-color 220ms ease,
+    box-shadow 260ms var(--cl-ease-calm),
+    background-color 220ms ease;
+}
+
+.sanctuary-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--cl-leaf) 36%, var(--cl-border));
+  box-shadow: 0 12px 30px -16px rgba(29, 36, 31, 0.14);
+}
+
+/* Subtle nature-inspired ambient backdrop on hero */
+.sanctuary-mist-hero {
+  background-image:
+    radial-gradient(62% 70% at 12% 10%, rgba(169, 198, 177, 0.22) 0%, rgba(246, 247, 244, 0) 68%),
+    radial-gradient(48% 58% at 88% 18%, rgba(226, 214, 188, 0.20) 0%, rgba(246, 247, 244, 0) 70%);
+}
+
+/* Restful Forest Night Mode (Supports both data-theme="sepia-night" and data-theme="night") */
+html[data-theme="sepia-night"],
+html[data-theme="night"] {
+  --color-paper: #151A17;
+  --color-paper-soft: #1E2520;
+  --color-ink: #EAE5DA;
+  --color-ink-muted: #AEB7B0;
+  --color-hairline: #303A33;
+  --cl-canvas: #151A17;
+  --cl-cream: #1C231E;
+  --cl-surface: #1B211D;
+  --cl-surface-soft: #232B26;
+  --cl-tint-sage: #203128;
+  --cl-ink: #EAE5DA;
+  --cl-ink-muted: #AEB7B0;
+  --cl-leaf: #8BC4A4;
+  --cl-leaf-soft: #3D6B52;
+  --cl-badge-bg: #1F4D3A;
+  --cl-border: #303A33;
+  --cl-border-strong: #3E4B42;
+  --cl-warn: #DFB169;
+  --cl-warn-bg: #272219;
+  --cl-danger: #EE9B9B;
+  --cl-danger-bg: #2E1D1D;
   color-scheme: dark;
+  letter-spacing: 0.008em;
+}
+
+html[data-theme="sepia-night"] .sanctuary-mist-hero,
+html[data-theme="night"] .sanctuary-mist-hero {
+  background-image:
+    radial-gradient(60% 70% at 15% 12%, rgba(61, 107, 82, 0.22) 0%, rgba(21, 26, 23, 0) 70%),
+    radial-gradient(48% 55% at 86% 20%, rgba(164, 134, 88, 0.12) 0%, rgba(21, 26, 23, 0) 70%);
+}
+
+html[data-theme="sepia-night"] .sanctuary-card-interactive:hover,
+html[data-theme="night"] .sanctuary-card-interactive:hover {
+  box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.55);
 }
 
 html[data-theme="sepia-night"] body,
+html[data-theme="night"] body,
+html[data-theme="sepia-night"] .bg-\[\#F6F7F4\],
+html[data-theme="night"] .bg-\[\#F6F7F4\],
+html[data-theme="sepia-night"] .bg-\[\#F6F7F4\]\/92,
+html[data-theme="night"] .bg-\[\#F6F7F4\]\/92,
 html[data-theme="sepia-night"] .bg-\[\#F8F6F1\],
-html[data-theme="sepia-night"] .bg-\[\#F8F6F1\]\/95 {
-  background-color: #1C1915 !important;
-  color: #EDE6D8;
+html[data-theme="night"] .bg-\[\#F8F6F1\],
+html[data-theme="sepia-night"] .bg-\[\#F8F6F1\]\/95,
+html[data-theme="night"] .bg-\[\#F8F6F1\]\/95 {
+  background-color: #151A17 !important;
+  color: #EAE5DA;
 }
 
-html[data-theme="sepia-night"] .bg-white {
-  background-color: #25201A !important;
-  color: #EDE6D8;
+html[data-theme="sepia-night"] .bg-white,
+html[data-theme="night"] .bg-white,
+html[data-theme="sepia-night"] .bg-\[\#FCFDFB\],
+html[data-theme="night"] .bg-\[\#FCFDFB\] {
+  background-color: #1B211D !important;
+  color: #EAE5DA;
 }
 
+html[data-theme="sepia-night"] .bg-\[\#ECEFE9\],
+html[data-theme="night"] .bg-\[\#ECEFE9\],
+html[data-theme="sepia-night"] .bg-\[\#EEF1EB\],
+html[data-theme="night"] .bg-\[\#EEF1EB\],
+html[data-theme="sepia-night"] .bg-\[\#F1F4EE\],
+html[data-theme="night"] .bg-\[\#F1F4EE\],
 html[data-theme="sepia-night"] .bg-\[\#EFECE4\],
+html[data-theme="night"] .bg-\[\#EFECE4\],
 html[data-theme="sepia-night"] .bg-\[\#F3F0E8\],
-html[data-theme="sepia-night"] .bg-\[\#FAF8F5\] {
-  background-color: #2B261F !important;
+html[data-theme="night"] .bg-\[\#F3F0E8\],
+html[data-theme="sepia-night"] .bg-\[\#FAF8F5\],
+html[data-theme="night"] .bg-\[\#FAF8F5\] {
+  background-color: #232B26 !important;
 }
 
+html[data-theme="sepia-night"] .bg-\[\#E6EFE9\],
+html[data-theme="night"] .bg-\[\#E6EFE9\],
+html[data-theme="sepia-night"] .bg-\[\#E8EFEA\],
+html[data-theme="night"] .bg-\[\#E8EFEA\],
 html[data-theme="sepia-night"] .bg-\[\#EDF5F0\],
-html[data-theme="sepia-night"] .bg-\[\#EEF5F1\] {
-  background-color: #1E2E25 !important;
+html[data-theme="night"] .bg-\[\#EDF5F0\],
+html[data-theme="sepia-night"] .bg-\[\#EEF5F1\],
+html[data-theme="night"] .bg-\[\#EEF5F1\] {
+  background-color: #1F3128 !important;
 }
 
-html[data-theme="sepia-night"] .bg-\[\#FDF4F4\] {
-  background-color: #341E1E !important;
+html[data-theme="sepia-night"] .bg-\[\#FBF2F2\],
+html[data-theme="night"] .bg-\[\#FBF2F2\],
+html[data-theme="sepia-night"] .bg-\[\#FDF4F4\],
+html[data-theme="night"] .bg-\[\#FDF4F4\] {
+  background-color: #2E1D1D !important;
 }
 
-html[data-theme="sepia-night"] .text-\[\#1C1B18\] {
-  color: #EDE6D8 !important;
+html[data-theme="sepia-night"] .text-\[\#1D241F\],
+html[data-theme="night"] .text-\[\#1D241F\],
+html[data-theme="sepia-night"] .text-\[\#1C1B18\],
+html[data-theme="night"] .text-\[\#1C1B18\] {
+  color: #EAE5DA !important;
 }
 
+html[data-theme="sepia-night"] .text-\[\#536058\],
+html[data-theme="night"] .text-\[\#536058\],
+html[data-theme="sepia-night"] .text-\[\#6B7870\],
+html[data-theme="night"] .text-\[\#6B7870\],
 html[data-theme="sepia-night"] .text-\[\#57534A\],
-html[data-theme="sepia-night"] .text-\[\#6E695E\] {
-  color: #B9AFA0 !important;
+html[data-theme="night"] .text-\[\#57534A\],
+html[data-theme="sepia-night"] .text-\[\#6E695E\],
+html[data-theme="night"] .text-\[\#6E695E\] {
+  color: #AEB7B0 !important;
 }
 
-html[data-theme="sepia-night"] .text-\[\#1A4731\] {
-  color: #8FC0A2 !important;
+html[data-theme="sepia-night"] .text-\[\#1E4D3B\],
+html[data-theme="night"] .text-\[\#1E4D3B\],
+html[data-theme="sepia-night"] .text-\[\#1A4731\],
+html[data-theme="night"] .text-\[\#1A4731\] {
+  color: #8BC4A4 !important;
 }
 
-html[data-theme="sepia-night"] .text-\[\#9F2B2B\] {
-  color: #F09595 !important;
+html[data-theme="sepia-night"] .text-\[\#9A3434\],
+html[data-theme="night"] .text-\[\#9A3434\],
+html[data-theme="sepia-night"] .text-\[\#9F2B2B\],
+html[data-theme="night"] .text-\[\#9F2B2B\],
+html[data-theme="sepia-night"] .text-\[\#7A2020\],
+html[data-theme="night"] .text-\[\#7A2020\] {
+  color: #EE9B9B !important;
 }
 
-html[data-theme="sepia-night"] .text-\[\#4E1A1A\] {
-  color: #F3C4C4 !important;
+html[data-theme="sepia-night"] .text-\[\#4E1A1A\],
+html[data-theme="night"] .text-\[\#4E1A1A\],
+html[data-theme="sepia-night"] .text-\[\#572121\],
+html[data-theme="night"] .text-\[\#572121\] {
+  color: #F2C9C9 !important;
 }
 
+html[data-theme="sepia-night"] .border-\[\#DCE2D7\],
+html[data-theme="night"] .border-\[\#DCE2D7\],
+html[data-theme="sepia-night"] .border-\[\#CDD6C7\],
+html[data-theme="night"] .border-\[\#CDD6C7\],
+html[data-theme="sepia-night"] .border-\[\#C8D2C2\],
+html[data-theme="night"] .border-\[\#C8D2C2\],
 html[data-theme="sepia-night"] .border-\[\#E2DDD2\],
+html[data-theme="night"] .border-\[\#E2DDD2\],
 html[data-theme="sepia-night"] .border-\[\#D8D1C2\],
-html[data-theme="sepia-night"] .divide-\[\#E2DDD2\] > :not([hidden]) ~ :not([hidden]) {
-  border-color: #3A332A !important;
+html[data-theme="night"] .border-\[\#D8D1C2\],
+html[data-theme="sepia-night"] .divide-\[\#DCE2D7\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="night"] .divide-\[\#DCE2D7\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="sepia-night"] .divide-\[\#E2DDD2\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="night"] .divide-\[\#E2DDD2\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #303A33 !important;
 }
 
-html[data-theme="sepia-night"] .border-\[\#E5B8B8\] {
-  border-color: #6E3434 !important;
+html[data-theme="sepia-night"] .border-\[\#C6DFD0\],
+html[data-theme="night"] .border-\[\#C6DFD0\],
+html[data-theme="sepia-night"] .border-\[\#BDD6C6\],
+html[data-theme="night"] .border-\[\#BDD6C6\] {
+  border-color: #355846 !important;
+}
+
+html[data-theme="sepia-night"] .border-\[\#E6CACA\],
+html[data-theme="night"] .border-\[\#E6CACA\],
+html[data-theme="sepia-night"] .border-\[\#E5B8B8\],
+html[data-theme="night"] .border-\[\#E5B8B8\] {
+  border-color: #6B3636 !important;
 }
 
 /* Inline Glossary Tooltip Trigger */
 abbr.gl {
-  text-decoration: underline dotted #4A6B58;
-  text-underline-offset: 3px;
+  text-decoration: underline dotted var(--cl-leaf-soft);
+  text-underline-offset: 4px;
   text-decoration-thickness: 1.5px;
   cursor: help;
   color: inherit;
-  border-radius: 2px;
-  transition: background-color 150ms ease;
+  border-radius: 3px;
+  padding: 0 1px;
+  transition: background-color 160ms ease;
 }
 
 abbr.gl:hover,
 abbr.gl:focus-visible {
-  background-color: rgba(26, 71, 49, 0.1);
-  outline: 2px solid #1A4731;
+  background-color: rgba(30, 77, 59, 0.1);
+  outline: 2px solid var(--cl-leaf);
   outline-offset: 2px;
 }
 
-html[data-theme="sepia-night"] abbr.gl {
-  text-decoration-color: #8FC0A2;
+html[data-theme="sepia-night"] abbr.gl,
+html[data-theme="night"] abbr.gl {
+  text-decoration-color: #8BC4A4;
 }
 
 html[data-theme="sepia-night"] abbr.gl:hover,
-html[data-theme="sepia-night"] abbr.gl:focus-visible {
-  background-color: rgba(143, 192, 162, 0.16);
-  outline-color: #8FC0A2;
+html[data-theme="night"] abbr.gl:hover,
+html[data-theme="sepia-night"] abbr.gl:focus-visible,
+html[data-theme="night"] abbr.gl:focus-visible {
+  background-color: rgba(139, 196, 164, 0.16);
+  outline-color: #8BC4A4;
 }
 
 /* Responsive Table-to-Card Transformation on Mobile (<= 640px) */
@@ -216,10 +355,10 @@ html[data-theme="sepia-night"] abbr.gl:focus-visible {
 
   .responsive-card-table tr {
     margin-bottom: 12px;
-    border: 1px solid var(--color-hairline);
-    border-radius: 12px;
+    border: 1px solid var(--cl-border);
+    border-radius: 14px;
     padding: 12px 14px;
-    background-color: var(--color-paper);
+    background-color: var(--cl-canvas);
   }
 
   .responsive-card-table td {
@@ -228,7 +367,7 @@ html[data-theme="sepia-night"] abbr.gl:focus-visible {
     gap: 2px;
     padding: 7px 0 !important;
     border: 0 !important;
-    border-bottom: 1px dashed var(--color-hairline) !important;
+    border-bottom: 1px dashed var(--cl-border) !important;
     text-align: left !important;
   }
 
@@ -241,18 +380,19 @@ html[data-theme="sepia-night"] abbr.gl:focus-visible {
     content: attr(data-label);
     font-size: 11px;
     font-weight: 700;
-    color: var(--color-ink-muted);
-    letter-spacing: 0.02em;
+    color: var(--cl-ink-muted);
+    letter-spacing: 0.01em;
   }
 }
 
-/* Magazine Editorial Blocks (Spec 13: Story, Steel-manning Counterpoint, 3-7 Day Self-Experiment) */
+/* Editorial Sanctuary Callout Blocks (No thick left borders — calm all-around hairline framing) */
 .cl-story,
 .cl-counterpoint,
-.cl-experiment {
-  border-radius: 14px;
-  padding: 20px 22px;
-  margin: 24px 0;
+.cl-experiment,
+.cl-redflag {
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin: 28px 0;
   border: 1px solid var(--cl-border);
   transition: background-color 220ms ease, border-color 220ms ease;
 }
@@ -263,21 +403,25 @@ html[data-theme="sepia-night"] abbr.gl:focus-visible {
 
 .cl-counterpoint {
   background-color: var(--cl-warn-bg);
-  border-color: color-mix(in srgb, var(--cl-warn) 32%, var(--cl-border));
+  border-color: color-mix(in srgb, var(--cl-warn) 28%, var(--cl-border));
 }
 
 .cl-experiment {
-  background-color: color-mix(in srgb, var(--cl-leaf) 7%, var(--cl-surface));
-  border-color: color-mix(in srgb, var(--cl-leaf) 30%, var(--cl-border));
+  background-color: var(--cl-tint-sage);
+  border-color: color-mix(in srgb, var(--cl-leaf) 26%, var(--cl-border));
+}
+
+.cl-redflag {
+  background-color: var(--cl-danger-bg);
+  border-color: color-mix(in srgb, var(--cl-danger) 30%, var(--cl-border));
 }
 
 .cl-block-label {
   font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin-bottom: 10px;
 }
 
 .cl-story .cl-block-label {
@@ -292,14 +436,14 @@ html[data-theme="sepia-night"] abbr.gl:focus-visible {
   color: var(--cl-leaf);
 }
 
-.cl-redflag {
-  background-color: var(--cl-danger-bg);
-  border: 1px solid color-mix(in srgb, var(--cl-danger) 28%, var(--cl-border));
-  border-left: 4px solid var(--cl-danger);
-  border-radius: 14px;
-  padding: 20px 22px;
-  margin: 24px 0;
-  transition: background-color 220ms ease, border-color 220ms ease;
+.cl-redflag .cl-block-label {
+  color: var(--cl-danger);
+}
+
+/* Compositor-only breathing circle transitions */
+.breath-orb {
+  will-change: transform, opacity;
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1), opacity 950ms ease;
 }
 
 .pb-safe {

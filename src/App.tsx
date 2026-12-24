@@ -79,7 +79,7 @@ function preloadRoute(path: string): void {
 
 function PageFallback() {
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 text-sm text-[#57534A]">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 text-sm text-[#536058]">
       Đang tải chuyên mục...
     </div>
   );
@@ -283,7 +283,7 @@ function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F6F1] text-[#1C1B18]">
+    <div className="min-h-screen flex flex-col bg-[#F6F7F4] text-[#1D241F]">
       <TopHeader
         currentPath={currentPath}
         onNavigate={navigate}
@@ -291,7 +291,7 @@ function AppShell() {
         onPrefetchRoute={preloadRoute}
       />
       {!isAdminRoute && <LiveCircadianBanner onNavigate={navigate} />}
-      <main className="flex-1 pb-10">{renderPage()}</main>
+      <main className="flex-1 pb-12">{renderPage()}</main>
       <SiteFooter onNavigate={navigate} />
       <MobileBottomNav currentPath={currentPath} onNavigate={navigate} />
       <SearchDialog

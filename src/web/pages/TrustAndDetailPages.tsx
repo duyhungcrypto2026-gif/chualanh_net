@@ -165,26 +165,26 @@ export function TrustPageView({
   const Icon = page.icon;
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
+    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-8">
       <button
         type="button"
         onClick={() => onNavigate('/')}
-        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#57534A] hover:text-[#1A4731] transition-colors"
+        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#536058] hover:text-[#1E4D3B] transition-colors"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         <span>Quay lại Trang chủ</span>
       </button>
 
-      <header className="space-y-4 border-b border-[#E2DDD2] pb-6">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#1A4731]">
+      <header className="space-y-4 border-b border-[#DCE2D7] pb-6">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#1E4D3B]">
           <Icon className="w-4 h-4" aria-hidden="true" />
           <span>{page.kicker}</span>
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-[#1C1B18]">
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-[#1D241F]">
           {page.title}
         </h1>
-        <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{page.lead}</p>
-        <p className="text-xs text-[#57534A]">
+        <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{page.lead}</p>
+        <p className="text-xs text-[#536058]">
           Ban Biên Tập chualanh.net · Rà soát lần cuối: 2026-12-20
         </p>
       </header>
@@ -192,9 +192,9 @@ export function TrustPageView({
       <div className="space-y-8">
         {page.sections.map((sec, idx) => (
           <section key={idx} className="space-y-3">
-            <h2 className="font-serif text-2xl font-semibold text-[#1C1B18]">{sec.heading}</h2>
+            <h2 className="font-serif text-2xl font-semibold text-[#1D241F]">{sec.heading}</h2>
             {sec.paragraphs.map((p, pi) => (
-              <p key={pi} className="text-base leading-[1.8] text-[#1C1B18]">
+              <p key={pi} className="text-base leading-[1.82] text-[#1D241F]">
                 {p}
               </p>
             ))}
@@ -219,33 +219,33 @@ export function NotFoundPage({
       aria-label="Không tìm thấy trang"
       className="max-w-2xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center space-y-6"
     >
-      <p className="text-xs font-semibold uppercase tracking-wider text-[#57534A]">Mã lỗi 404</p>
-      <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">
+      <p className="text-xs font-semibold text-[#536058]">Mã lỗi 404</p>
+      <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F]">
         Không tìm thấy trang bạn yêu cầu
       </h1>
-      <p className="text-base leading-relaxed text-[#57534A]">
-        Đường dẫn <code className="text-[#1C1B18] bg-[#EFECE4] px-2 py-0.5 rounded">{pathname}</code>{' '}
+      <p className="text-base leading-relaxed text-[#536058]">
+        Đường dẫn <code className="text-[#1D241F] bg-[#ECEFE9] px-2 py-0.5 rounded-lg">{pathname}</code>{' '}
         không tồn tại hoặc đã được chuyển vị trí trong thư viện chualanh.net.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#1A4731] text-white text-sm font-semibold hover:bg-[#133524] transition-colors"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E4D3B] text-white text-sm font-semibold hover:bg-[#163B2D] transition-colors"
         >
           Về Trang chủ
         </button>
         <button
           type="button"
           onClick={() => onNavigate('/thuc-pham')}
-          className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#D8D1C2] bg-white text-sm font-semibold text-[#1C1B18] hover:border-[#1A4731] transition-colors"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl border border-[#DCE2D7] bg-[#FCFDFB] text-sm font-semibold text-[#1D241F] hover:border-[#1E4D3B] transition-colors"
         >
           Tra cứu Thực phẩm
         </button>
         <button
           type="button"
           onClick={() => onNavigate('/duoc-thao-uc')}
-          className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#D8D1C2] bg-white text-sm font-semibold text-[#1C1B18] hover:border-[#1A4731] transition-colors"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl border border-[#DCE2D7] bg-[#FCFDFB] text-sm font-semibold text-[#1D241F] hover:border-[#1E4D3B] transition-colors"
         >
           Hồ sơ Dược thảo Úc
         </button>
@@ -281,40 +281,40 @@ export function FoodDetailPage({
       : 'Nhóm dùng có điều kiện';
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
+    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-8">
       <button
         type="button"
         onClick={() => onNavigate('/thuc-pham')}
-        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#57534A] hover:text-[#1A4731]"
+        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#536058] hover:text-[#1E4D3B]"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         <span>Quay lại bảng Thực phẩm Câu 3 &amp; Câu 5</span>
       </button>
 
-      <header className="space-y-3 border-b border-[#E2DDD2] pb-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534A]">
-          <span className="font-semibold text-[#1A4731]">{classLabel}</span>
+      <header className="space-y-3 border-b border-[#DCE2D7] pb-6">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#536058]">
+          <span className="font-semibold text-[#1E4D3B]">{classLabel}</span>
           <span aria-hidden="true">·</span>
           <span>{food.food_group}</span>
           <span aria-hidden="true">·</span>
           <span>Rà soát lần cuối: {(food.updated_at || '2026-12-20').slice(0, 10)}</span>
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">{food.name}</h1>
-        <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{food.summary}</p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F]">{food.name}</h1>
+        <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{food.summary}</p>
       </header>
 
       {food.image_url && (
-        <div className="rounded-2xl overflow-hidden border border-[#E2DDD2]">
+        <div className="rounded-3xl overflow-hidden border border-[#DCE2D7]">
           <EditorialImage src={food.image_url} alt={food.name} aspectClass="aspect-[16/9]" />
         </div>
       )}
 
-      <section className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4">
-        <h2 className="font-serif text-xl font-semibold text-[#1C1B18]">Gợi ý chế biến &amp; sử dụng</h2>
-        <p className="text-base leading-relaxed text-[#1C1B18]">{food.cooking_tip}</p>
+      <section className="sanctuary-card rounded-2xl p-6 space-y-4">
+        <h2 className="font-serif text-xl font-semibold text-[#1D241F]">Gợi ý chế biến &amp; sử dụng</h2>
+        <p className="text-base leading-relaxed text-[#1D241F]">{food.cooking_tip}</p>
         {food.caution_note && (
-          <div className="pt-4 border-t border-[#E2DDD2] text-sm text-[#57534A]">
-            <strong className="font-semibold text-[#1C1B18]">Lưu ý thể trạng: </strong>
+          <div className="pt-4 border-t border-[#DCE2D7] text-sm text-[#536058]">
+            <strong className="font-semibold text-[#1D241F]">Lưu ý thể trạng: </strong>
             {food.caution_note}
           </div>
         )}
@@ -346,26 +346,26 @@ export function HerbDetailPage({
   const matchedCta = safeCtaSlug ? ctas.find((c) => c.cta_slug === safeCtaSlug) || null : null;
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
+    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-8">
       <button
         type="button"
         onClick={() => onNavigate('/duoc-thao-uc')}
-        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#57534A] hover:text-[#1A4731]"
+        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#536058] hover:text-[#1E4D3B]"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         <span>Quay lại Hồ sơ Dược thảo Úc</span>
       </button>
 
-      <header className="space-y-3 border-b border-[#E2DDD2] pb-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534A]">
-          <span className="font-semibold text-[#1A4731]">{herb.organ_system}</span>
+      <header className="space-y-3 border-b border-[#DCE2D7] pb-6">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#536058]">
+          <span className="font-semibold text-[#1E4D3B]">{herb.organ_system}</span>
           <span aria-hidden="true">·</span>
           <span>{herb.english_name}</span>
           <span aria-hidden="true">·</span>
           <span>Rà soát lần cuối: {(herb.updated_at || '2026-12-20').slice(0, 10)}</span>
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">{herb.name}</h1>
-        <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{herb.summary}</p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F]">{herb.name}</h1>
+        <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{herb.summary}</p>
       </header>
 
       {herb.risk_level === 'high_toxicity_risk' && (
@@ -373,17 +373,17 @@ export function HerbDetailPage({
       )}
 
       {herb.image_url && (
-        <div className="rounded-2xl overflow-hidden border border-[#E2DDD2]">
+        <div className="rounded-3xl overflow-hidden border border-[#DCE2D7]">
           <EditorialImage src={herb.image_url} alt={herb.name} aspectClass="aspect-[16/9]" />
         </div>
       )}
 
-      <section className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4">
-        <h2 className="font-serif text-xl font-semibold text-[#1C1B18]">Hướng dẫn tham khảo &amp; Ranh giới an toàn</h2>
-        <p className="text-base leading-relaxed text-[#1C1B18]">{herb.usage_guide}</p>
+      <section className="sanctuary-card rounded-2xl p-6 space-y-4">
+        <h2 className="font-serif text-xl font-semibold text-[#1D241F]">Hướng dẫn tham khảo &amp; Ranh giới an toàn</h2>
+        <p className="text-base leading-relaxed text-[#1D241F]">{herb.usage_guide}</p>
         {herb.risk_level !== 'high_toxicity_risk' && (
-          <p className="pt-4 border-t border-[#E2DDD2] text-sm text-[#57534A]">
-            <strong className="font-semibold text-[#1C1B18]">Cảnh báo tương tác: </strong>
+          <p className="pt-4 border-t border-[#DCE2D7] text-sm text-[#536058]">
+            <strong className="font-semibold text-[#1D241F]">Cảnh báo tương tác: </strong>
             {herb.safety_warning}
           </p>
         )}
@@ -408,47 +408,47 @@ export function ProtocolDetailPage({
   if (!protocol) return <NotFoundPage pathname={`/phac-do/${slug}`} onNavigate={onNavigate} />;
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
+    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-8">
       <button
         type="button"
         onClick={() => onNavigate('/phac-do')}
-        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#57534A] hover:text-[#1A4731]"
+        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#536058] hover:text-[#1E4D3B]"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         <span>Mở Checklist 7 bước thực hành</span>
       </button>
 
-      <header className="space-y-3 border-b border-[#E2DDD2] pb-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534A]">
-          <span className="font-semibold text-[#1A4731]">{protocol.category}</span>
+      <header className="space-y-3 border-b border-[#DCE2D7] pb-6">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#536058]">
+          <span className="font-semibold text-[#1E4D3B]">{protocol.category}</span>
           <span aria-hidden="true">·</span>
           <span>Lộ trình {protocol.duration_days} ngày</span>
           <span aria-hidden="true">·</span>
           <span>Rà soát lần cuối: {(protocol.updated_at || '2026-12-20').slice(0, 10)}</span>
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F]">
           {protocol.title}
         </h1>
-        <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{protocol.geo_direct_answer}</p>
+        <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{protocol.geo_direct_answer}</p>
       </header>
 
       <ol className="space-y-4">
         {protocol.steps.map((step) => (
           <li
             key={step.id}
-            className="bg-white border border-[#E2DDD2] rounded-xl p-5 flex items-start gap-4"
+            className="sanctuary-card rounded-2xl p-5 flex items-start gap-4"
           >
-            <CheckCircle2 className="w-5 h-5 text-[#1A4731] shrink-0 mt-0.5" aria-hidden="true" />
+            <CheckCircle2 className="w-5 h-5 text-[#1E4D3B] shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
               <div className="flex flex-wrap items-baseline gap-2">
-                <h2 className="font-semibold text-[#1C1B18]">
+                <h2 className="font-semibold text-[#1D241F]">
                   Bước {step.step_number}: {step.title}
                 </h2>
                 {step.time_window && (
-                  <span className="text-xs text-[#57534A]">({step.time_window})</span>
+                  <span className="text-xs text-[#536058]">({step.time_window})</span>
                 )}
               </div>
-              <p className="text-sm leading-relaxed text-[#57534A]">{step.action_detail}</p>
+              <p className="text-sm leading-relaxed text-[#536058]">{step.action_detail}</p>
             </div>
           </li>
         ))}
@@ -482,31 +482,31 @@ export function ConditionDetailPage({
     : null;
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
+    <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-8">
       <button
         type="button"
         onClick={() => onNavigate('/phac-do')}
-        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#57534A] hover:text-[#1A4731]"
+        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#536058] hover:text-[#1E4D3B]"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         <span>Quay lại Phác đồ &amp; Hồ sơ Lối sống</span>
       </button>
 
-      <header className="space-y-3 border-b border-[#E2DDD2] pb-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534A]">
-          <span className="font-semibold text-[#1A4731]">{condition.organ_system}</span>
+      <header className="space-y-3 border-b border-[#DCE2D7] pb-6">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#536058]">
+          <span className="font-semibold text-[#1E4D3B]">{condition.organ_system}</span>
           <span aria-hidden="true">·</span>
           <span>Rà soát lần cuối: {(condition.updated_at || '2026-12-20').slice(0, 10)}</span>
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F]">
           {condition.name}
         </h1>
-        <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{condition.summary}</p>
+        <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{condition.summary}</p>
       </header>
 
-      <section className="bg-[#EFECE4] border border-[#D8D1C2] rounded-xl p-6 space-y-2">
-        <p className="text-xs font-semibold text-[#1A4731]">Tóm tắt trọng tâm (Answer-First)</p>
-        <p className="text-base leading-relaxed text-[#1C1B18]">{condition.geo_direct_answer}</p>
+      <section className="bg-[#ECEFE9] border border-[#DCE2D7] rounded-2xl p-6 space-y-2">
+        <p className="text-xs font-semibold text-[#1E4D3B]">Tóm tắt trọng tâm (Answer-First)</p>
+        <p className="text-base leading-relaxed text-[#1D241F]">{condition.geo_direct_answer}</p>
       </section>
 
       <ThreePillarPathway
@@ -519,11 +519,11 @@ export function ConditionDetailPage({
         onNavigate={onNavigate}
       />
 
-      <section className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-3">
-        <h2 className="font-serif text-xl font-semibold text-[#1C1B18]">Trọng tâm điều chỉnh lối sống</h2>
-        <p className="text-base leading-relaxed text-[#1C1B18]">{condition.lifestyle_focus}</p>
-        <p className="pt-4 border-t border-[#E2DDD2] text-sm text-[#57534A]">
-          <strong className="font-semibold text-[#1C1B18]">Ranh giới y khoa: </strong>
+      <section className="sanctuary-card rounded-2xl p-6 space-y-3">
+        <h2 className="font-serif text-xl font-semibold text-[#1D241F]">Trọng tâm điều chỉnh lối sống</h2>
+        <p className="text-base leading-relaxed text-[#1D241F]">{condition.lifestyle_focus}</p>
+        <p className="pt-4 border-t border-[#DCE2D7] text-sm text-[#536058]">
+          <strong className="font-semibold text-[#1D241F]">Ranh giới y khoa: </strong>
           {condition.medical_disclaimer}
         </p>
       </section>

@@ -72,7 +72,7 @@ function LiteYouTube({ videoId, title }: { videoId: string; title: string }) {
   if (!safeId) return null;
 
   return (
-    <figure className="my-6 rounded-xl overflow-hidden border border-[#E2DDD2] bg-[#EFECE4]">
+    <figure className="my-6 rounded-2xl overflow-hidden border border-[#DCE2D7] bg-[#ECEFE9]">
       <div className="aspect-video relative">
         {activated ? (
           <iframe
@@ -86,9 +86,9 @@ function LiteYouTube({ videoId, title }: { videoId: string; title: string }) {
           <button
             type="button"
             onClick={() => setActivated(true)}
-            className="w-full h-full flex flex-col items-center justify-center gap-3 bg-[#1C1B18] text-white px-6 text-center hover:bg-[#133524] transition-colors"
+            className="w-full h-full flex flex-col items-center justify-center gap-3 bg-[#1D241F] text-white px-6 text-center hover:bg-[#163B2D] transition-colors"
           >
-            <span className="w-14 h-14 rounded-full bg-[#1A4731] flex items-center justify-center shadow-lg">
+            <span className="w-14 h-14 rounded-full bg-[#1E4D3B] flex items-center justify-center shadow-lg">
               <Play className="w-6 h-6 fill-white text-white ml-0.5" aria-hidden="true" />
             </span>
             <span className="font-serif text-lg font-semibold">{title}</span>
@@ -129,7 +129,7 @@ function renderInlineMarkdown(
                 onNavigate(href);
               }
             }}
-            className="font-medium text-[#1A4731] underline decoration-[#1A4731]/40 underline-offset-2 hover:decoration-[#1A4731]"
+            className="font-medium text-[#1E4D3B] underline decoration-[#1E4D3B]/40 underline-offset-2 hover:decoration-[#1E4D3B]"
           >
             {label}
           </a>
@@ -141,7 +141,7 @@ function renderInlineMarkdown(
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-[#1A4731] underline decoration-[#1A4731]/40 underline-offset-2 hover:decoration-[#1A4731]"
+          className="font-medium text-[#1E4D3B] underline decoration-[#1E4D3B]/40 underline-offset-2 hover:decoration-[#1E4D3B]"
         >
           {label}
         </a>
@@ -149,7 +149,7 @@ function renderInlineMarkdown(
     }
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
-        <strong key={idx} className="font-semibold text-[#1C1B18]">
+        <strong key={idx} className="font-semibold text-[#1D241F]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -220,7 +220,7 @@ function SafeMarkdownContent({
   let h2Counter = 0;
 
   return (
-    <div className="article-prose space-y-5 text-[#1C1B18]">
+    <div className="article-prose space-y-5 text-[#1D241F]">
       {blocks.map((block, index) => {
         // Semantic magazine blocks: :::story | :::counterpoint | :::experiment
         const fenceMatch = /^:::(story|counterpoint|experiment)([^\n]*)\n([\s\S]*?)\n:::$/.exec(
@@ -248,7 +248,7 @@ function SafeMarkdownContent({
               className={`cl-${kind}`}
             >
               <p className="cl-block-label">{label}</p>
-              <div className="space-y-3 text-[#1C1B18]">
+              <div className="space-y-3 text-[#1D241F]">
                 {bodyParts.map((part, pi) => {
                   const subLines = part.split('\n').map((l) => l.trim()).filter(Boolean);
                   const isBulletList =
@@ -297,7 +297,7 @@ function SafeMarkdownContent({
             <h2
               key={index}
               id={id}
-              className="font-serif text-2xl font-semibold text-[#1C1B18] pt-4 scroll-mt-24"
+              className="font-serif text-2xl sm:text-[26px] font-semibold text-[#1D241F] pt-5 scroll-mt-24"
             >
               {text}
             </h2>
@@ -307,7 +307,7 @@ function SafeMarkdownContent({
           return (
             <h3
               key={index}
-              className="font-serif text-xl font-semibold text-[#1C1B18] pt-3"
+              className="font-serif text-xl font-semibold text-[#1D241F] pt-3"
             >
               {block.slice(4)}
             </h3>
@@ -324,10 +324,10 @@ function SafeMarkdownContent({
             <figure
               key={index}
               data-testid={`article-diagram-${found.slug}`}
-              className="my-7 bg-white border border-[#E2DDD2] rounded-2xl p-4 sm:p-5 space-y-3"
+              className="my-8 sanctuary-card rounded-2xl p-4 sm:p-6 space-y-3"
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold text-[#1A4731]">{found.title}</p>
+                <p className="text-xs font-semibold text-[#1E4D3B]">{found.title}</p>
                 <button
                   type="button"
                   onClick={() =>
@@ -338,9 +338,9 @@ function SafeMarkdownContent({
                       caption,
                     })
                   }
-                  className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#E2DDD2] bg-[#F8F6F1] text-xs font-medium text-[#1C1B18] hover:border-[#1A4731]"
+                  className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-[#DCE2D7] bg-[#F6F7F4] text-xs font-medium text-[#1D241F] hover:border-[#1E4D3B] transition-colors"
                 >
-                  <Maximize2 className="w-3.5 h-3.5 text-[#1A4731]" aria-hidden="true" />
+                  <Maximize2 className="w-3.5 h-3.5 text-[#1E4D3B]" aria-hidden="true" />
                   <span>Phóng to</span>
                 </button>
               </div>
@@ -349,7 +349,7 @@ function SafeMarkdownContent({
                 dangerouslySetInnerHTML={{ __html: sanitizeSvgMarkup(found.svg_content) }}
               />
               {caption && (
-                <figcaption className="text-xs leading-relaxed text-[#57534A] text-center">
+                <figcaption className="text-xs font-serif italic leading-relaxed text-[#536058] text-center">
                   {caption}
                 </figcaption>
               )}
@@ -377,30 +377,30 @@ function SafeMarkdownContent({
           return (
             <div
               key={index}
-              className="my-6 rounded-xl border border-[#E2DDD2] bg-white overflow-hidden"
+              className="my-7 rounded-2xl border border-[#DCE2D7] bg-[#FCFDFB] overflow-hidden"
             >
               <table className="responsive-card-table text-sm">
-                <thead className="bg-[#EFECE4] border-b border-[#E2DDD2]">
+                <thead className="bg-[#ECEFE9] border-b border-[#DCE2D7]">
                   <tr>
                     {table.headers.map((header, hi) => (
                       <th
                         key={hi}
                         scope="col"
-                        className="text-left px-4 py-3 text-xs font-semibold text-[#1C1B18]"
+                        className="text-left px-4 py-3 text-xs font-semibold text-[#1D241F]"
                       >
                         {header}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2DDD2]">
+                <tbody className="divide-y divide-[#DCE2D7]">
                   {table.rows.map((row, ri) => (
                     <tr key={ri}>
                       {table.headers.map((header, ci) => (
                         <td
                           key={ci}
                           data-label={header}
-                          className="px-4 py-3 text-sm text-[#1C1B18] align-top"
+                          className="px-4 py-3 text-sm text-[#1D241F] align-top"
                         >
                           {renderInlineMarkdown(row[ci] || '—', onNavigate)}
                         </td>
@@ -427,19 +427,23 @@ function SafeMarkdownContent({
               className={
                 isRedFlag
                   ? 'cl-redflag space-y-2.5'
-                  : 'my-6 rounded-xl border border-[#E2DDD2] border-l-4 border-l-[#1A4731] bg-[#F8F6F1] p-5 space-y-2.5'
+                  : 'my-7 rounded-2xl border border-[#DCE2D7] bg-[#F1F4EE] p-5 sm:p-6 space-y-2.5'
               }
             >
               {headerLines.map((line, hi) => (
                 <p
                   key={`h-${hi}`}
-                  className={isRedFlag ? 'text-sm sm:text-[15px] text-[#7A2020]' : 'text-sm sm:text-[15px] text-[#1C1B18]'}
+                  className={
+                    isRedFlag
+                      ? 'text-sm sm:text-[15px] text-[#9A3434]'
+                      : 'text-sm sm:text-[15px] font-serif italic text-[#1D241F]'
+                  }
                 >
                   {renderInlineMarkdown(line, onNavigate)}
                 </p>
               ))}
               {bulletItems.length > 0 && (
-                <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-[#1C1B18]">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-[#1D241F]">
                   {bulletItems.map((item, bi) => (
                     <li key={`b-${bi}`}>
                       {renderInlineMarkdown(item.replace(/^- /, ''), onNavigate)}
@@ -460,7 +464,7 @@ function SafeMarkdownContent({
               className={`space-y-2.5 pl-6 ${ordered ? 'list-decimal' : 'list-disc'}`}
             >
               {lines.map((line, li) => (
-                <li key={li} className="text-[#1C1B18]">
+                <li key={li} className="text-[#1D241F]">
                   {renderInlineMarkdown(line.trim().replace(/^(- |\d+\.\s)/, ''), onNavigate)}
                 </li>
               ))}
@@ -682,7 +686,7 @@ export function ArticleDetailPage({
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 text-sm text-[#57534A]">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 text-sm text-[#536058]">
         Đang tải bài chuyên đề...
       </div>
     );
@@ -691,13 +695,13 @@ export function ArticleDetailPage({
   if (!article) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 space-y-4">
-        <h1 className="font-serif text-3xl font-semibold text-[#1C1B18]">
+        <h1 className="font-serif text-3xl font-semibold text-[#1D241F]">
           Không tìm thấy bài viết
         </h1>
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#1A4731] hover:underline"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#1E4D3B] hover:underline"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Quay về trang chủ</span>
@@ -719,17 +723,17 @@ export function ArticleDetailPage({
         className="fixed top-14 md:top-16 left-0 right-0 z-30 h-0.5 bg-transparent pointer-events-none"
       >
         <div
-          className="h-full bg-[#1A4731] transition-[width] duration-150"
+          className="h-full bg-[#1E4D3B] transition-[width] duration-150"
           style={{ width: `${readingProgress}%` }}
         />
       </div>
 
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-8">
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#57534A] hover:text-[#1A4731] transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-[#536058] hover:text-[#1E4D3B] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Quay lại Thư viện</span>
@@ -742,7 +746,7 @@ export function ArticleDetailPage({
               onClick={() => stepFontScale('smaller')}
               disabled={fontScale === 'sm'}
               aria-label="Giảm cỡ chữ"
-              className="min-h-[38px] min-w-[38px] px-2.5 rounded-lg border border-[#E2DDD2] bg-white text-xs font-semibold text-[#1C1B18] disabled:opacity-40 hover:border-[#1A4731]"
+              className="min-h-[38px] min-w-[38px] px-2.5 rounded-xl border border-[#DCE2D7] bg-[#FCFDFB] text-xs font-semibold text-[#1D241F] disabled:opacity-40 hover:border-[#1E4D3B] transition-colors"
             >
               A-
             </button>
@@ -751,7 +755,7 @@ export function ArticleDetailPage({
               onClick={() => stepFontScale('larger')}
               disabled={fontScale === 'lg'}
               aria-label="Tăng cỡ chữ"
-              className="min-h-[38px] min-w-[38px] px-2.5 rounded-lg border border-[#E2DDD2] bg-white text-xs font-semibold text-[#1C1B18] disabled:opacity-40 hover:border-[#1A4731]"
+              className="min-h-[38px] min-w-[38px] px-2.5 rounded-xl border border-[#DCE2D7] bg-[#FCFDFB] text-xs font-semibold text-[#1D241F] disabled:opacity-40 hover:border-[#1E4D3B] transition-colors"
             >
               A+
             </button>
@@ -759,10 +763,10 @@ export function ArticleDetailPage({
               type="button"
               onClick={toggleWarmNight}
               aria-label="Đổi chế độ Đọc Đêm Ấm"
-              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-[#E2DDD2] bg-white text-[#57534A] hover:border-[#1A4731]"
+              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-[#DCE2D7] bg-[#FCFDFB] text-[#536058] hover:border-[#1E4D3B] transition-colors"
             >
               {warmNight ? (
-                <Sun className="w-4 h-4 text-[#D9A75A]" aria-hidden="true" />
+                <Sun className="w-4 h-4 text-[#DFB169]" aria-hidden="true" />
               ) : (
                 <Moon className="w-4 h-4" aria-hidden="true" />
               )}
@@ -771,10 +775,10 @@ export function ArticleDetailPage({
               type="button"
               onClick={() => toggleSavedSlug(article.slug)}
               aria-pressed={saved}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-lg border text-xs font-medium transition-colors ${
+              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-xl border text-xs font-medium transition-colors ${
                 saved
-                  ? 'border-[#1A4731] bg-[#EDF5F0] text-[#1A4731]'
-                  : 'border-[#E2DDD2] bg-white text-[#57534A] hover:border-[#1A4731]'
+                  ? 'border-[#1E4D3B] bg-[#E6EFE9] text-[#1E4D3B]'
+                  : 'border-[#DCE2D7] bg-[#FCFDFB] text-[#536058] hover:border-[#1E4D3B]'
               }`}
             >
               {saved ? (
@@ -787,10 +791,10 @@ export function ArticleDetailPage({
             <button
               type="button"
               onClick={handleShare}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#E2DDD2] bg-white text-xs font-medium text-[#57534A] hover:border-[#1A4731]"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#DCE2D7] bg-[#FCFDFB] text-xs font-medium text-[#536058] hover:border-[#1E4D3B] transition-colors"
             >
               {shareFeedback ? (
-                <Check className="w-3.5 h-3.5 text-[#1A4731]" aria-hidden="true" />
+                <Check className="w-3.5 h-3.5 text-[#1E4D3B]" aria-hidden="true" />
               ) : (
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
               )}
@@ -799,9 +803,9 @@ export function ArticleDetailPage({
           </div>
         </div>
 
-        <header className="space-y-4 border-b border-[#E2DDD2] pb-6">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534A]">
-            <span className="font-semibold text-[#1A4731]">{article.category_name}</span>
+        <header className="space-y-4 border-b border-[#DCE2D7] pb-6">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#536058]">
+            <span className="font-semibold text-[#1E4D3B]">{article.category_name}</span>
             <span aria-hidden="true">·</span>
             <span>{article.author_name}</span>
             <span aria-hidden="true">·</span>
@@ -813,19 +817,19 @@ export function ArticleDetailPage({
             </span>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-[#1C1B18]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-[#1D241F]">
             {article.title}
           </h1>
-          <p className="text-base sm:text-lg leading-relaxed text-[#57534A]">{article.excerpt}</p>
+          <p className="text-base sm:text-lg leading-relaxed text-[#536058]">{article.excerpt}</p>
 
           {(article.reviewed_by_note ||
             (article.source_ku_codes && article.source_ku_codes.length > 0)) && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#57534A] pt-1">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#536058] pt-1">
               {article.reviewed_by_note && <span>{article.reviewed_by_note}</span>}
               {article.source_ku_codes && article.source_ku_codes.length > 0 && (
                 <span>
                   Nguồn nội bộ:{' '}
-                  <strong className="font-medium text-[#1C1B18]">
+                  <strong className="font-medium text-[#1D241F]">
                     {article.source_ku_codes.join(', ')}
                   </strong>
                 </span>
@@ -844,10 +848,10 @@ export function ArticleDetailPage({
         {/* GEO Answer-First Summary Block */}
         <section
           aria-label="Tóm tắt trả lời nhanh"
-          className="bg-[#EFECE4] border border-[#D8D1C2] rounded-xl p-5 sm:p-6 space-y-2"
+          className="bg-[#ECEFE9] border border-[#DCE2D7] rounded-2xl p-5 sm:p-7 space-y-2"
         >
-          <p className="text-xs font-semibold text-[#1A4731]">Tóm tắt trọng tâm (Answer-First)</p>
-          <p className="text-[15px] sm:text-base leading-relaxed text-[#1C1B18]">
+          <p className="text-xs font-semibold text-[#1E4D3B]">Tóm tắt trọng tâm (Answer-First)</p>
+          <p className="text-[15px] sm:text-base leading-relaxed text-[#1D241F]">
             {article.geo_direct_answer}
           </p>
         </section>
@@ -857,20 +861,28 @@ export function ArticleDetailPage({
           <nav
             aria-label="Mục lục bài viết"
             data-testid="article-toc"
-            className="bg-white border border-[#E2DDD2] rounded-xl p-5 space-y-2.5"
+            className="sanctuary-card rounded-2xl p-5 sm:p-6 space-y-3"
           >
-            <p className="text-xs font-semibold text-[#57534A]">Nội dung chính trong bài</p>
-            <ol className="space-y-1.5 text-sm">
-              {tocHeadings.map((h) => (
-                <li key={h.id}>
-                  <a
-                    href={`#${h.id}`}
-                    className="text-[#1A4731] hover:underline inline-flex items-center gap-1.5"
-                  >
-                    <span>{h.text}</span>
-                  </a>
-                </li>
-              ))}
+            <p className="text-xs font-semibold text-[#536058]">Nội dung chính trong bài</p>
+            <ol className="space-y-2 text-sm">
+              {tocHeadings.map((h, idx) => {
+                const alreadyNumbered = /^\d+[.)]\s/.test(h.text);
+                return (
+                  <li key={h.id}>
+                    <a
+                      href={`#${h.id}`}
+                      className="text-[#1E4D3B] hover:underline inline-flex items-baseline gap-2"
+                    >
+                      {!alreadyNumbered && (
+                        <span className="font-mono text-xs text-[#536058] tabular-nums">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                      )}
+                      <span>{h.text}</span>
+                    </a>
+                  </li>
+                );
+              })}
             </ol>
           </nav>
         )}
@@ -887,14 +899,15 @@ export function ArticleDetailPage({
               })
             }
             aria-label="Phóng to ảnh bìa bài viết"
-            className="block w-full text-left rounded-2xl overflow-hidden border border-[#E2DDD2] group relative"
+            className="block w-full text-left rounded-3xl overflow-hidden border border-[#DCE2D7] group relative"
           >
             <EditorialImage
               src={article.cover_image_url}
               alt={article.title}
               aspectClass="aspect-[16/9]"
+              hoverZoom
             />
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1C1B18]/75 text-white text-xs font-medium opacity-90 group-hover:opacity-100">
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1D241F]/75 text-white text-xs font-medium opacity-90 group-hover:opacity-100">
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Phóng to ảnh</span>
             </span>
@@ -902,7 +915,7 @@ export function ArticleDetailPage({
         )}
 
         {glossaryTerms.length > 0 && (
-          <p className="text-xs text-[#57534A]">
+          <p className="text-xs text-[#536058]">
             Mẹo đọc nhanh: Chạm vào các thuật ngữ có gạch chấm mảnh (ví dụ <em>Câu số 5</em>,{' '}
             <em>Miso</em>, <em>Giấc ngủ Giờ Vàng</em>) để xem giải thích ngắn ngay tại chỗ.
           </p>
@@ -922,19 +935,16 @@ export function ArticleDetailPage({
         {seo && seo.faq.length > 0 && (
           <section
             aria-label="Câu hỏi thường gặp"
-            className="space-y-4 pt-4 border-t border-[#E2DDD2]"
+            className="space-y-4 pt-6 border-t border-[#DCE2D7]"
           >
-            <h2 className="font-serif text-2xl font-semibold text-[#1C1B18]">
+            <h2 className="font-serif text-2xl font-semibold text-[#1D241F]">
               Câu hỏi thường gặp
             </h2>
             <dl className="space-y-4">
               {seo.faq.map((qa, i) => (
-                <div
-                  key={i}
-                  className="bg-white border border-[#E2DDD2] rounded-xl p-5 space-y-1.5"
-                >
-                  <dt className="font-semibold text-[#1C1B18]">{qa.q}</dt>
-                  <dd className="text-sm leading-relaxed text-[#57534A]">{qa.a}</dd>
+                <div key={i} className="sanctuary-card rounded-2xl p-5 sm:p-6 space-y-2">
+                  <dt className="font-semibold text-[#1D241F]">{qa.q}</dt>
+                  <dd className="text-sm leading-relaxed text-[#536058]">{qa.a}</dd>
                 </div>
               ))}
             </dl>
@@ -951,14 +961,14 @@ export function ArticleDetailPage({
           role="dialog"
           aria-label={`Từ điển thuật ngữ: ${activeTerm.term}`}
           data-testid="glossary-popover"
-          className="fixed bottom-16 md:bottom-6 right-4 left-4 sm:left-auto sm:w-[400px] z-40 bg-white border border-[#1A4731]/30 rounded-2xl p-5 shadow-2xl space-y-3"
+          className="fixed bottom-16 md:bottom-6 right-4 left-4 sm:left-auto sm:w-[400px] z-40 bg-[#FCFDFB] border border-[#1E4D3B]/30 rounded-2xl p-5 shadow-2xl space-y-3"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1A4731]">
+              <p className="text-xs font-semibold text-[#1E4D3B]">
                 Từ điển thuật ngữ chualanh.net
               </p>
-              <h3 className="font-serif text-lg font-semibold text-[#1C1B18] mt-0.5">
+              <h3 className="font-serif text-lg font-semibold text-[#1D241F] mt-0.5">
                 {activeTerm.term}
               </h3>
             </div>
@@ -966,12 +976,12 @@ export function ArticleDetailPage({
               type="button"
               onClick={() => setActiveTerm(null)}
               aria-label="Đóng giải thích thuật ngữ"
-              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#57534A] hover:bg-[#EFECE4]"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-[#536058] hover:bg-[#ECEFE9]"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
-          <p className="text-sm leading-relaxed text-[#57534A]">{activeTerm.short_definition}</p>
+          <p className="text-sm leading-relaxed text-[#536058]">{activeTerm.short_definition}</p>
           {activeTerm.related_route && (
             <button
               type="button"
@@ -980,7 +990,7 @@ export function ArticleDetailPage({
                 setActiveTerm(null);
                 onNavigate(route);
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A4731] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4D3B] hover:underline"
             >
               <span>Xem chuyên mục liên quan</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

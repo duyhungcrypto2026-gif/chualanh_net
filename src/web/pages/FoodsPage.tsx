@@ -40,21 +40,21 @@ export function FoodsPage({
   const foodCta = ctas.find((c) => c.cta_slug === 'mua-thuc-pham-cau-5') || null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-10">
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-12">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div className="lg:col-span-7 space-y-4">
-          <p className="text-xs font-medium text-[#57534A]">
+          <p className="text-xs font-semibold text-[#1E4D3B]">
             Thực dưỡng hiện đại · Ban Biên Tập chualanh.net
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F] leading-tight">
             Tra cứu Thực phẩm Câu số 3 &amp; Câu số 5
           </h1>
-          <p className="text-base leading-relaxed text-[#57534A] max-w-2xl">
+          <p className="text-base leading-[1.75] text-[#536058] max-w-2xl">
             Lọc nhanh thực phẩm theo nhóm ưu tiên hằng ngày (Câu 5), nhóm nên tạm giảm trong giai
             đoạn lập lại quân bình (Câu 3) và nhóm dùng linh hoạt theo thể trạng.
           </p>
         </div>
-        <div className="lg:col-span-5 rounded-xl overflow-hidden border border-[#E2DDD2]">
+        <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-[#DCE2D7] bg-[#FCFDFB]">
           <EditorialImage
             src={EDITORIAL_IMAGES.foods}
             alt="Gạo lứt đỏ nguyên cám, muối mè đen, tương Miso và củ sen tươi"
@@ -67,7 +67,7 @@ export function FoodsPage({
       <div
         role="tablist"
         aria-label="Lọc nhóm thực phẩm thực dưỡng"
-        className="flex flex-wrap items-center gap-2 p-1.5 bg-[#EFECE4] rounded-xl w-full sm:w-fit"
+        className="flex flex-wrap items-center gap-2 p-1.5 bg-[#ECEFE9] border border-[#DCE2D7] rounded-2xl w-full sm:w-fit"
       >
         {(
           [
@@ -94,10 +94,10 @@ export function FoodsPage({
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(tab.id)}
-              className={`min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-white text-[#1A4731] font-semibold shadow-sm'
-                  : 'text-[#57534A] hover:text-[#1C1B18]'
+                  ? 'bg-[#FCFDFB] text-[#1E4D3B] font-semibold shadow-sm'
+                  : 'text-[#536058] hover:text-[#1D241F]'
               }`}
             >
               {tab.label}
@@ -113,39 +113,43 @@ export function FoodsPage({
           return (
             <article
               key={item.id}
-              className="bg-white border border-[#E2DDD2] rounded-xl p-6 flex flex-col justify-between space-y-5"
+              className="sanctuary-card sanctuary-card-interactive rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-5"
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span
                     className={
-                      isAvoid ? 'font-semibold text-[#9F2B2B]' : 'font-semibold text-[#1A4731]'
+                      isAvoid ? 'font-semibold text-[#9A3434]' : 'font-semibold text-[#1E4D3B]'
                     }
                   >
                     {CLASSIFICATION_LABELS[item.classification]}
                   </span>
-                  <span aria-hidden="true" className="text-[#57534A]">
+                  <span aria-hidden="true" className="text-[#536058]">
                     ·
                   </span>
-                  <span className="text-[#57534A]">Tính chất: {YIN_YANG_LABELS[item.yin_yang_score]}</span>
-                  <span aria-hidden="true" className="text-[#57534A]">
+                  <span className="text-[#536058]">
+                    Tính chất: {YIN_YANG_LABELS[item.yin_yang_score]}
+                  </span>
+                  <span aria-hidden="true" className="text-[#536058]">
                     ·
                   </span>
-                  <span className="text-[#57534A]">{item.food_group}</span>
+                  <span className="text-[#536058]">{item.food_group}</span>
                 </div>
 
-                <h2 className="font-serif text-xl font-semibold text-[#1C1B18]">{item.name}</h2>
-                <p className="text-[15px] leading-relaxed text-[#57534A]">{item.summary}</p>
+                <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1D241F]">
+                  {item.name}
+                </h2>
+                <p className="text-[15px] leading-relaxed text-[#536058]">{item.summary}</p>
               </div>
 
-              <div className="pt-4 border-t border-[#E2DDD2] space-y-2.5 text-sm">
-                <p className="text-[#1C1B18] leading-relaxed">
+              <div className="pt-4 border-t border-[#DCE2D7] space-y-2.5 text-sm">
+                <p className="text-[#1D241F] leading-relaxed">
                   <strong className="font-semibold">Cách chế biến &amp; áp dụng: </strong>
                   {item.cooking_tip}
                 </p>
                 {item.caution_note && (
-                  <p className="text-[#57534A] leading-relaxed">
-                    <strong className="font-semibold text-[#1C1B18]">Lưu ý thể trạng: </strong>
+                  <p className="text-[#536058] leading-relaxed">
+                    <strong className="font-semibold text-[#1D241F]">Lưu ý thể trạng: </strong>
                     {item.caution_note}
                   </p>
                 )}

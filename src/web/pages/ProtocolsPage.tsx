@@ -76,7 +76,11 @@ export function ProtocolsPage({
       null,
       2
     );
-    triggerFileDownload('chualanh-checklist-7-ngay.json', payload, 'application/json;charset=utf-8');
+    triggerFileDownload(
+      'chualanh-checklist-7-ngay.json',
+      payload,
+      'application/json;charset=utf-8'
+    );
     setBackupNotice('Đã tải xuống bản sao lưu JSON tiến độ 7 ngày.');
   };
 
@@ -102,7 +106,11 @@ export function ProtocolsPage({
   };
 
   const handleDownloadIcs = () => {
-    triggerFileDownload('chualanh-nhac-ngu-som-21h15.ics', buildSleepReminderIcs(), 'text/calendar;charset=utf-8');
+    triggerFileDownload(
+      'chualanh-nhac-ngu-som-21h15.ics',
+      buildSleepReminderIcs(),
+      'text/calendar;charset=utf-8'
+    );
     setBackupNotice('Đã tải tệp lịch nhắc ngủ sớm 21:15 hằng ngày (.ics).');
   };
 
@@ -117,22 +125,22 @@ export function ProtocolsPage({
   const consultCta = ctas.find((c) => c.cta_slug === 'tu-van-lo-trinh-7-ngay') || null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-12">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-12">
       {/* Header */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div className="lg:col-span-7 space-y-4">
-          <p className="text-xs font-medium text-[#57534A]">
+          <p className="text-xs font-semibold text-[#1E4D3B]">
             Hệ điều hành Thói quen 7 ngày · Lưu trực tiếp trên trình duyệt
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1B18]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1D241F] leading-tight">
             Phác đồ Quân bình &amp; Checklist Thực hành Mỗi ngày
           </h1>
-          <p className="text-base leading-relaxed text-[#57534A] max-w-2xl">
+          <p className="text-base leading-[1.75] text-[#536058] max-w-2xl">
             Chạm để đánh dấu từng thói quen thuận tự nhiên bạn hoàn thành trong ngày. Tiến độ được
             lưu tự động trên thiết bị mà không cần đăng ký tài khoản.
           </p>
         </div>
-        <div className="lg:col-span-5 rounded-xl overflow-hidden border border-[#E2DDD2]">
+        <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-[#DCE2D7] bg-[#FCFDFB]">
           <EditorialImage
             src={EDITORIAL_IMAGES.protocol}
             alt="Nhật ký thói quen buổi sáng và tách trà ấm bên ánh nắng sớm"
@@ -142,7 +150,7 @@ export function ProtocolsPage({
       </section>
 
       {/* Protocol Switcher */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#EFECE4] rounded-xl w-full sm:w-fit">
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#ECEFE9] border border-[#DCE2D7] rounded-2xl w-full sm:w-fit">
         {protocols.map((proto) => {
           const active = proto.id === currentProtocol?.id;
           return (
@@ -150,10 +158,10 @@ export function ProtocolsPage({
               key={proto.id}
               type="button"
               onClick={() => setActiveProtocolId(proto.id)}
-              className={`min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-white text-[#1A4731] font-semibold shadow-sm'
-                  : 'text-[#57534A] hover:text-[#1C1B18]'
+                  ? 'bg-[#FCFDFB] text-[#1E4D3B] font-semibold shadow-sm'
+                  : 'text-[#536058] hover:text-[#1D241F]'
               }`}
             >
               {proto.title}
@@ -166,27 +174,27 @@ export function ProtocolsPage({
       {currentProtocol && (
         <section
           aria-label="Checklist thực hành 7 ngày"
-          className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-8 space-y-6"
+          className="sanctuary-card rounded-3xl p-6 sm:p-8 space-y-6"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2DDD2] pb-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#DCE2D7] pb-5">
             <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-medium text-[#57534A]">
+              <p className="text-xs font-medium text-[#536058]">
                 {currentProtocol.category} · Lộ trình {currentProtocol.duration_days} ngày
               </p>
-              <h2 className="font-serif text-2xl font-semibold text-[#1C1B18]">
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1D241F]">
                 {currentProtocol.title}
               </h2>
-              <p className="text-sm leading-relaxed text-[#57534A]">
+              <p className="text-sm leading-relaxed text-[#536058]">
                 {currentProtocol.geo_direct_answer}
               </p>
             </div>
 
             <div className="flex items-center gap-5 shrink-0">
               <div className="text-left md:text-right">
-                <p className="text-xs text-[#57534A]">Ngày {selectedDay} hoàn thành</p>
+                <p className="text-xs text-[#536058]">Ngày {selectedDay} hoàn thành</p>
                 <p
                   data-testid="habit-progress-summary"
-                  className="font-mono tabular-nums text-2xl font-semibold text-[#1A4731]"
+                  className="font-mono tabular-nums text-2xl font-semibold text-[#1E4D3B]"
                 >
                   {doneInProtocolToday}/{totalSteps} ({percentToday}%)
                 </p>
@@ -195,11 +203,24 @@ export function ProtocolsPage({
                 type="button"
                 onClick={resetProgress}
                 aria-label="Đặt lại toàn bộ tiến độ 7 ngày"
-                className="min-h-[44px] px-3 py-2 rounded-lg border border-[#E2DDD2] text-xs font-medium text-[#57534A] hover:text-[#1C1B18] hover:bg-[#F8F6F1] inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE2D7] text-xs font-medium text-[#536058] hover:text-[#1D241F] hover:bg-[#F6F7F4] inline-flex items-center gap-1.5 transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Đặt lại</span>
               </button>
+            </div>
+          </div>
+
+          {/* Gentle Daily Completion Bar */}
+          <div className="space-y-2">
+            <div
+              aria-hidden="true"
+              className="h-2 w-full rounded-full bg-[#ECEFE9] overflow-hidden"
+            >
+              <div
+                className="h-full rounded-full bg-[#1E4D3B] transition-[width] duration-300 ease-out"
+                style={{ width: `${percentToday}%` }}
+              />
             </div>
           </div>
 
@@ -212,10 +233,10 @@ export function ProtocolsPage({
                   key={day}
                   type="button"
                   onClick={() => setSelectedDay(day)}
-                  className={`min-h-[44px] min-w-[76px] px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                  className={`min-h-[44px] min-w-[78px] px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                     active
-                      ? 'bg-[#1A4731] text-white font-semibold'
-                      : 'bg-[#F8F6F1] text-[#57534A] border border-[#E2DDD2] hover:border-[#1A4731]/40'
+                      ? 'bg-[#1E4D3B] text-white font-semibold'
+                      : 'bg-[#F6F7F4] text-[#536058] border border-[#DCE2D7] hover:border-[#1E4D3B]/40'
                   }`}
                 >
                   Ngày {day}
@@ -225,7 +246,7 @@ export function ProtocolsPage({
           </div>
 
           {/* Step Checkboxes */}
-          <ul className="divide-y divide-[#E2DDD2]">
+          <ul className="divide-y divide-[#DCE2D7]">
             {currentProtocol.steps.map((step) => {
               const checked = completedToday.includes(step.habit_key);
               return (
@@ -240,10 +261,10 @@ export function ProtocolsPage({
                       />
                       <span
                         aria-hidden="true"
-                        className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors ${
+                        className={`w-7 h-7 rounded-xl border flex items-center justify-center transition-colors ${
                           checked
-                            ? 'bg-[#1A4731] border-[#1A4731] text-white'
-                            : 'bg-[#F8F6F1] border-[#C9C1B0] group-hover:border-[#1A4731]'
+                            ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
+                            : 'bg-[#F6F7F4] border-[#C8D2C2] group-hover:border-[#1E4D3B]'
                         }`}
                       >
                         {checked && <Check className="w-4 h-4" />}
@@ -253,19 +274,19 @@ export function ProtocolsPage({
                     <div className="flex-1 space-y-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span
-                          className={`text-base font-semibold ${
-                            checked ? 'line-through text-[#57534A]' : 'text-[#1C1B18]'
+                          className={`text-base font-semibold transition-colors ${
+                            checked ? 'line-through text-[#536058]' : 'text-[#1D241F]'
                           }`}
                         >
                           {String(step.step_number).padStart(2, '0')}. {step.title}
                         </span>
                         {step.time_window && (
-                          <span className="font-mono text-xs text-[#57534A] tabular-nums">
+                          <span className="font-mono text-xs text-[#536058] tabular-nums">
                             {step.time_window}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm leading-relaxed text-[#57534A]">{step.action_detail}</p>
+                      <p className="text-sm leading-relaxed text-[#536058]">{step.action_detail}</p>
                     </div>
                   </label>
                 </li>
@@ -273,21 +294,22 @@ export function ProtocolsPage({
             })}
           </ul>
 
-          <div className="pt-4 border-t border-[#E2DDD2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-xs text-[#57534A] tabular-nums">
-              Tổng lượt thói quen bạn đã hoàn thành trong 7 ngày: <strong>{totalCompletedAllDays}</strong>
+          <div className="pt-4 border-t border-[#DCE2D7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-xs text-[#536058] tabular-nums">
+              Tổng lượt thói quen bạn đã hoàn thành trong 7 ngày:{' '}
+              <strong className="text-[#1D241F]">{totalCompletedAllDays}</strong>
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8D1C2] bg-[#F8F6F1] text-xs font-medium text-[#1C1B18] hover:border-[#1A4731]"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#C8D2C2] bg-[#F6F7F4] text-xs font-medium text-[#1D241F] hover:border-[#1E4D3B] transition-colors"
               >
-                <Download className="w-3.5 h-3.5 text-[#1A4731]" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-[#1E4D3B]" aria-hidden="true" />
                 <span>Xuất sao lưu JSON</span>
               </button>
-              <label className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8D1C2] bg-[#F8F6F1] text-xs font-medium text-[#1C1B18] hover:border-[#1A4731] cursor-pointer">
-                <Upload className="w-3.5 h-3.5 text-[#1A4731]" aria-hidden="true" />
+              <label className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#C8D2C2] bg-[#F6F7F4] text-xs font-medium text-[#1D241F] hover:border-[#1E4D3B] cursor-pointer transition-colors">
+                <Upload className="w-3.5 h-3.5 text-[#1E4D3B]" aria-hidden="true" />
                 <span>Nhập JSON</span>
                 <input
                   type="file"
@@ -299,7 +321,7 @@ export function ProtocolsPage({
               <button
                 type="button"
                 onClick={handleDownloadIcs}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1A4731] text-xs font-semibold text-[#1A4731] hover:bg-[#1A4731]/5"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#1E4D3B] text-xs font-semibold text-[#1E4D3B] hover:bg-[#E6EFE9]/60 transition-colors"
               >
                 <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Lịch nhắc ngủ 21:15 (.ics)</span>
@@ -308,7 +330,7 @@ export function ProtocolsPage({
           </div>
 
           {backupNotice && (
-            <p className="text-xs text-[#1A4731] bg-[#EDF5F0] border border-[#C6DFD0] rounded-lg px-3.5 py-2.5">
+            <p className="text-xs text-[#1E4D3B] bg-[#E6EFE9] border border-[#BDD6C6] rounded-xl px-4 py-2.5">
               {backupNotice}
             </p>
           )}
@@ -320,23 +342,23 @@ export function ProtocolsPage({
         <section
           aria-label="Thói quen nhỏ bạn đã cam kết thử hôm nay"
           data-testid="committed-habits-section"
-          className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-8 space-y-4"
+          className="sanctuary-card rounded-3xl p-6 sm:p-8 space-y-4"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#DCE2D7]">
             <div>
-              <p className="text-xs font-medium text-[#1A4731]">
+              <p className="text-xs font-semibold text-[#1E4D3B]">
                 Cam kết 1 chạm từ bài viết &amp; Lộ trình 3 cột
               </p>
-              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1B18]">
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1D241F]">
                 Thói quen nhỏ bạn đã lưu (Ngày {selectedDay})
               </h2>
             </div>
-            <span className="font-mono text-xs text-[#57534A] tabular-nums">
+            <span className="font-mono text-xs text-[#536058] tabular-nums">
               {committedHabits.length} mục đã lưu
             </span>
           </div>
 
-          <ul className="divide-y divide-[#E2DDD2]">
+          <ul className="divide-y divide-[#DCE2D7]">
             {committedHabits.map((item) => {
               const checked = completedToday.includes(item.id);
               return (
@@ -351,10 +373,10 @@ export function ProtocolsPage({
                       />
                       <span
                         aria-hidden="true"
-                        className={`w-6 h-6 rounded-md border flex items-center justify-center transition-colors ${
+                        className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
                           checked
-                            ? 'bg-[#1A4731] border-[#1A4731] text-white'
-                            : 'bg-[#F8F6F1] border-[#C9C1B0] group-hover:border-[#1A4731]'
+                            ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
+                            : 'bg-[#F6F7F4] border-[#C8D2C2] group-hover:border-[#1E4D3B]'
                         }`}
                       >
                         {checked && <Check className="w-3.5 h-3.5" />}
@@ -363,12 +385,12 @@ export function ProtocolsPage({
                     <div className="space-y-1">
                       <p
                         className={`text-sm sm:text-base font-semibold ${
-                          checked ? 'line-through text-[#57534A]' : 'text-[#1C1B18]'
+                          checked ? 'line-through text-[#536058]' : 'text-[#1D241F]'
                         }`}
                       >
                         {item.title}
                       </p>
-                      <p className="text-xs sm:text-sm text-[#57534A] leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#536058] leading-relaxed">
                         {item.detail}
                       </p>
                     </div>
@@ -378,7 +400,7 @@ export function ProtocolsPage({
                     type="button"
                     onClick={() => removeCommittedHabit(item.id)}
                     aria-label={`Xóa thói quen ${item.title}`}
-                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#57534A] hover:text-[#9F2B2B] hover:bg-[#FDF4F4]"
+                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-[#536058] hover:text-[#9A3434] hover:bg-[#FBF2F2] transition-colors"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -392,30 +414,27 @@ export function ProtocolsPage({
       {/* Health Conditions Educational Reference */}
       <section aria-label="Tình trạng sức khỏe tham khảo lối sống" className="space-y-5">
         <div className="space-y-1">
-          <h2 className="font-serif text-2xl font-semibold text-[#1C1B18]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1D241F]">
             Hồ sơ Lối sống theo Tình trạng Thường gặp
           </h2>
-          <p className="text-sm text-[#57534A]">
+          <p className="text-sm text-[#536058]">
             Gợi ý điều chỉnh bữa ăn và nhịp sinh học bổ trợ (luôn song hành cùng thăm khám y khoa).
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {conditions.map((cond) => (
-            <article
-              key={cond.id}
-              className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4"
-            >
+            <article key={cond.id} className="sanctuary-card rounded-2xl p-6 space-y-4">
               <div className="space-y-1.5">
-                <p className="text-xs font-medium text-[#1A4731]">{cond.organ_system}</p>
-                <h3 className="font-serif text-xl font-semibold text-[#1C1B18]">{cond.name}</h3>
+                <p className="text-xs font-semibold text-[#1E4D3B]">{cond.organ_system}</p>
+                <h3 className="font-serif text-xl font-semibold text-[#1D241F]">{cond.name}</h3>
               </div>
-              <p className="text-sm leading-relaxed text-[#57534A]">{cond.geo_direct_answer}</p>
-              <p className="text-sm leading-relaxed text-[#1C1B18]">
+              <p className="text-sm leading-relaxed text-[#536058]">{cond.geo_direct_answer}</p>
+              <p className="text-sm leading-relaxed text-[#1D241F]">
                 <strong className="font-semibold">Trọng tâm thói quen: </strong>
                 {cond.lifestyle_focus}
               </p>
-              <p className="text-xs leading-relaxed text-[#57534A] pt-3 border-t border-[#E2DDD2]">
+              <p className="text-xs leading-relaxed text-[#536058] pt-3 border-t border-[#DCE2D7]">
                 {cond.medical_disclaimer}
               </p>
             </article>
